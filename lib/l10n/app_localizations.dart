@@ -10497,6 +10497,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'~{seconds} seconds'**
   String onboardingTimeEstimateSeconds(int seconds);
+
+  /// Topic Learning Hub section heading above the lesson card (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get lessonHubSectionTitle;
+
+  /// Topic Learning Hub lesson card subtitle (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Explanations, worked examples and practice'**
+  String get lessonHubCardReason;
+
+  /// Shown on a lesson whose content has not yet been independently reviewed (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Draft lesson: awaiting educational review'**
+  String get lessonReviewPendingLabel;
+
+  /// Shown when the lesson text is not written in the learner's language (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson is currently only available in English.'**
+  String get lessonEnglishContentNotice;
+
+  /// Lesson screen heading above the learning objectives (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'You will learn to'**
+  String get lessonObjectivesHeading;
+
+  /// Lesson screen heading above the prerequisites (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get lessonPrerequisitesHeading;
+
+  /// Label for the key point box in a lesson section (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Key point'**
+  String get lessonKeyPointLabel;
+
+  /// Lesson screen button that opens the worked examples (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Worked examples'**
+  String get lessonWorkedExamplesButton;
+
+  /// Button that opens the lesson practice (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Practise'**
+  String get lessonPracticeButton;
+
+  /// Button on a lesson section that opens a linked Studio activity (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Open activity'**
+  String get lessonStudioLinkButton;
+
+  /// Shown on a lesson the learner has finished (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson completed'**
+  String get lessonCompletedLabel;
+
+  /// Label for one step of a worked example (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String lessonStepLabel(int number);
+
+  /// Label before the final answer of a worked example (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get lessonAnswerLabel;
+
+  /// Button at the end of the worked examples that records the lesson as finished and opens practice (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Finish lesson and practise'**
+  String get lessonFinishAndPractise;
+
+  /// Button that returns from lesson practice or results to the lesson (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Back to lesson'**
+  String get lessonBackToLesson;
+
+  /// App bar title of the lesson practice screen (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson practice'**
+  String get lessonPracticeTitle;
+
+  /// Progress through a lesson practice session (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String lessonPracticeProgress(int current, int total);
+
+  /// Lesson practice button that marks the chosen answer (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Check answer'**
+  String get lessonPracticeCheck;
+
+  /// Lesson practice button that moves to the next question (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Next question'**
+  String get lessonPracticeNext;
+
+  /// Lesson practice button after the last question (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get lessonPracticeSeeResults;
+
+  /// Feedback after a correct lesson practice answer (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get lessonAnswerCorrect;
+
+  /// Feedback after an incorrect lesson practice answer (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. The correct answer is {answer}.'**
+  String lessonAnswerIncorrect(String answer);
+
+  /// Accessibility value on the correct option after Check (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get lessonOptionCorrect;
+
+  /// Accessibility value on the learner's incorrect option after Check (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get lessonOptionYourAnswer;
+
+  /// Heading above the step-by-step explanation in lesson practice (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'How to work it out'**
+  String get lessonExplanationHeading;
+
+  /// Shown when none of a lesson's practice questions can be loaded (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Practice for this lesson is not available right now.'**
+  String get lessonPracticeUnavailable;
+
+  /// Heading of the lesson practice results (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get lessonResultsTitle;
+
+  /// Score on the lesson practice results (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} correct'**
+  String lessonResultsScore(int correct, int total);
+
+  /// Heading of the objective evidence on lesson practice results (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence so far'**
+  String get lessonEvidenceHeading;
+
+  /// Objective evidence: nothing answered yet (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'No practice answers yet'**
+  String get lessonEvidenceNoEvidence;
+
+  /// Objective evidence: some answers, rule not yet met (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Developing: keep practising'**
+  String get lessonEvidenceDeveloping;
+
+  /// Objective evidence: mastery evidence rule met (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Shown securely in practice'**
+  String get lessonEvidenceDemonstrated;
+
+  /// Explains what the objective evidence is based on (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on your practice answers, not on reading the lesson.'**
+  String get lessonEvidenceNote;
+
+  /// Lesson practice results button that starts another session (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Practise again'**
+  String get lessonPractiseAgain;
+
+  /// Shown when a lesson cannot be loaded (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson is not available right now.'**
+  String get lessonUnavailable;
 }
 
 class _AppLocalizationsDelegate

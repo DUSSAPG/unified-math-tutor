@@ -5168,5 +5168,171 @@
         "type": "int"
       }
     }
+  },
+  "lessonHubSectionTitle": "Lesson",
+  "@lessonHubSectionTitle": {
+    "description": "Topic Learning Hub section heading above the lesson card (LC-1)"
+  },
+  "lessonHubCardReason": "Explanations, worked examples and practice",
+  "@lessonHubCardReason": {
+    "description": "Topic Learning Hub lesson card subtitle (LC-1)"
+  },
+  "lessonReviewPendingLabel": "Draft lesson: awaiting educational review",
+  "@lessonReviewPendingLabel": {
+    "description": "Shown on a lesson whose content has not yet been independently reviewed (LC-1)"
+  },
+  "lessonEnglishContentNotice": "This lesson is currently only available in English.",
+  "@lessonEnglishContentNotice": {
+    "description": "Shown when the lesson text is not written in the learner's language (LC-1)"
+  },
+  "lessonObjectivesHeading": "You will learn to",
+  "@lessonObjectivesHeading": {
+    "description": "Lesson screen heading above the learning objectives (LC-1)"
+  },
+  "lessonPrerequisitesHeading": "Before you start",
+  "@lessonPrerequisitesHeading": {
+    "description": "Lesson screen heading above the prerequisites (LC-1)"
+  },
+  "lessonKeyPointLabel": "Key point",
+  "@lessonKeyPointLabel": {
+    "description": "Label for the key point box in a lesson section (LC-1)"
+  },
+  "lessonWorkedExamplesButton": "Worked examples",
+  "@lessonWorkedExamplesButton": {
+    "description": "Lesson screen button that opens the worked examples (LC-1)"
+  },
+  "lessonPracticeButton": "Practise",
+  "@lessonPracticeButton": {
+    "description": "Button that opens the lesson practice (LC-1)"
+  },
+  "lessonStudioLinkButton": "Open activity",
+  "@lessonStudioLinkButton": {
+    "description": "Button on a lesson section that opens a linked Studio activity (LC-1)"
+  },
+  "lessonCompletedLabel": "Lesson completed",
+  "@lessonCompletedLabel": {
+    "description": "Shown on a lesson the learner has finished (LC-1)"
+  },
+  "lessonStepLabel": "Step {number}",
+  "@lessonStepLabel": {
+    "description": "Label for one step of a worked example (LC-1)",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonAnswerLabel": "Answer",
+  "@lessonAnswerLabel": {
+    "description": "Label before the final answer of a worked example (LC-1)"
+  },
+  "lessonFinishAndPractise": "Finish lesson and practise",
+  "@lessonFinishAndPractise": {
+    "description": "Button at the end of the worked examples that records the lesson as finished and opens practice (LC-1)"
+  },
+  "lessonBackToLesson": "Back to lesson",
+  "@lessonBackToLesson": {
+    "description": "Button that returns from lesson practice or results to the lesson (LC-1)"
+  },
+  "lessonPracticeTitle": "Lesson practice",
+  "@lessonPracticeTitle": {
+    "description": "App bar title of the lesson practice screen (LC-1)"
+  },
+  "lessonPracticeProgress": "Question {current} of {total}",
+  "@lessonPracticeProgress": {
+    "description": "Progress through a lesson practice session (LC-1)",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonPracticeCheck": "Check answer",
+  "@lessonPracticeCheck": {
+    "description": "Lesson practice button that marks the chosen answer (LC-1)"
+  },
+  "lessonPracticeNext": "Next question",
+  "@lessonPracticeNext": {
+    "description": "Lesson practice button that moves to the next question (LC-1)"
+  },
+  "lessonPracticeSeeResults": "See results",
+  "@lessonPracticeSeeResults": {
+    "description": "Lesson practice button after the last question (LC-1)"
+  },
+  "lessonAnswerCorrect": "Correct",
+  "@lessonAnswerCorrect": {
+    "description": "Feedback after a correct lesson practice answer (LC-1)"
+  },
+  "lessonAnswerIncorrect": "Not quite. The correct answer is {answer}.",
+  "@lessonAnswerIncorrect": {
+    "description": "Feedback after an incorrect lesson practice answer (LC-1)",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonOptionCorrect": "Correct answer",
+  "@lessonOptionCorrect": {
+    "description": "Accessibility value on the correct option after Check (LC-1)"
+  },
+  "lessonOptionYourAnswer": "Your answer",
+  "@lessonOptionYourAnswer": {
+    "description": "Accessibility value on the learner's incorrect option after Check (LC-1)"
+  },
+  "lessonExplanationHeading": "How to work it out",
+  "@lessonExplanationHeading": {
+    "description": "Heading above the step-by-step explanation in lesson practice (LC-1)"
+  },
+  "lessonPracticeUnavailable": "Practice for this lesson is not available right now.",
+  "@lessonPracticeUnavailable": {
+    "description": "Shown when none of a lesson's practice questions can be loaded (LC-1)"
+  },
+  "lessonResultsTitle": "Results",
+  "@lessonResultsTitle": {
+    "description": "Heading of the lesson practice results (LC-1)"
+  },
+  "lessonResultsScore": "{correct} of {total} correct",
+  "@lessonResultsScore": {
+    "description": "Score on the lesson practice results (LC-1)",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceHeading": "Evidence so far",
+  "@lessonEvidenceHeading": {
+    "description": "Heading of the objective evidence on lesson practice results (LC-1)"
+  },
+  "lessonEvidenceNoEvidence": "No practice answers yet",
+  "@lessonEvidenceNoEvidence": {
+    "description": "Objective evidence: nothing answered yet (LC-1)"
+  },
+  "lessonEvidenceDeveloping": "Developing: keep practising",
+  "@lessonEvidenceDeveloping": {
+    "description": "Objective evidence: some answers, rule not yet met (LC-1)"
+  },
+  "lessonEvidenceDemonstrated": "Shown securely in practice",
+  "@lessonEvidenceDemonstrated": {
+    "description": "Objective evidence: mastery evidence rule met (LC-1)"
+  },
+  "lessonEvidenceNote": "Based only on your practice answers, not on reading the lesson.",
+  "@lessonEvidenceNote": {
+    "description": "Explains what the objective evidence is based on (LC-1)"
+  },
+  "lessonPractiseAgain": "Practise again",
+  "@lessonPractiseAgain": {
+    "description": "Lesson practice results button that starts another session (LC-1)"
+  },
+  "lessonUnavailable": "This lesson is not available right now.",
+  "@lessonUnavailable": {
+    "description": "Shown when a lesson cannot be loaded (LC-1)"
   }
 }

@@ -6323,4 +6323,122 @@ class AppLocalizationsEs extends AppLocalizations {
   String onboardingTimeEstimateSeconds(int seconds) {
     return '~$seconds seconds';
   }
+
+  @override
+  String get lessonHubSectionTitle => 'Lesson';
+
+  @override
+  String get lessonHubCardReason =>
+      'Explanations, worked examples and practice';
+
+  @override
+  String get lessonReviewPendingLabel =>
+      'Draft lesson: awaiting educational review';
+
+  @override
+  String get lessonEnglishContentNotice =>
+      'This lesson is currently only available in English.';
+
+  @override
+  String get lessonObjectivesHeading => 'You will learn to';
+
+  @override
+  String get lessonPrerequisitesHeading => 'Before you start';
+
+  @override
+  String get lessonKeyPointLabel => 'Key point';
+
+  @override
+  String get lessonWorkedExamplesButton => 'Worked examples';
+
+  @override
+  String get lessonPracticeButton => 'Practise';
+
+  @override
+  String get lessonStudioLinkButton => 'Open activity';
+
+  @override
+  String get lessonCompletedLabel => 'Lesson completed';
+
+  @override
+  String lessonStepLabel(int number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get lessonAnswerLabel => 'Answer';
+
+  @override
+  String get lessonFinishAndPractise => 'Finish lesson and practise';
+
+  @override
+  String get lessonBackToLesson => 'Back to lesson';
+
+  @override
+  String get lessonPracticeTitle => 'Lesson practice';
+
+  @override
+  String lessonPracticeProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get lessonPracticeCheck => 'Check answer';
+
+  @override
+  String get lessonPracticeNext => 'Next question';
+
+  @override
+  String get lessonPracticeSeeResults => 'See results';
+
+  @override
+  String get lessonAnswerCorrect => 'Correct';
+
+  @override
+  String lessonAnswerIncorrect(String answer) {
+    return 'Not quite. The correct answer is $answer.';
+  }
+
+  @override
+  String get lessonOptionCorrect => 'Correct answer';
+
+  @override
+  String get lessonOptionYourAnswer => 'Your answer';
+
+  @override
+  String get lessonExplanationHeading => 'How to work it out';
+
+  @override
+  String get lessonPracticeUnavailable =>
+      'Practice for this lesson is not available right now.';
+
+  @override
+  String get lessonResultsTitle => 'Results';
+
+  @override
+  String lessonResultsScore(int correct, int total) {
+    return '$correct of $total correct';
+  }
+
+  @override
+  String get lessonEvidenceHeading => 'Evidence so far';
+
+  @override
+  String get lessonEvidenceNoEvidence => 'No practice answers yet';
+
+  @override
+  String get lessonEvidenceDeveloping => 'Developing: keep practising';
+
+  @override
+  String get lessonEvidenceDemonstrated => 'Shown securely in practice';
+
+  @override
+  String get lessonEvidenceNote =>
+      'Based only on your practice answers, not on reading the lesson.';
+
+  @override
+  String get lessonPractiseAgain => 'Practise again';
+
+  @override
+  String get lessonUnavailable => 'This lesson is not available right now.';
 }

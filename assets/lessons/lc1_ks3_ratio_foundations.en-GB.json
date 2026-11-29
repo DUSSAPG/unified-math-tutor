@@ -1,0 +1,193 @@
+{
+  "lessonId": "lc1_ks3_ratio_foundations",
+  "locale": "en-GB",
+  "contentVersion": 1,
+  "title": "Ratio: notation, simplifying and sharing",
+  "summary": "Learn what a ratio means, how to write it in its simplest form, how to find equivalent ratios, and how to share an amount in a given ratio.",
+  "objectives": {
+    "ks3_ratio.notation": "Use ratio notation a:b to compare two quantities, keeping the parts in the right order.",
+    "ks3_ratio.simplify": "Write a ratio in its simplest form by dividing both parts by a common factor.",
+    "ks3_ratio.equivalent": "Recognise equivalent ratios and use a scale factor to find a missing value.",
+    "ks3_ratio.share": "Share a total amount in a given ratio."
+  },
+  "prerequisites": {
+    "number.times_tables_and_division": "Recall multiplication facts and use division to share equally.",
+    "number.common_factors": "Find a common factor, and the highest common factor, of two whole numbers."
+  },
+  "sections": {
+    "notation": {
+      "heading": "What a ratio tells you",
+      "paragraphs": [
+        "A ratio compares two quantities. A bag with 3 red counters and 5 blue counters has red to blue in the ratio 3:5. You read 3:5 as \"3 to 5\".",
+        "The order matters. Red to blue is 3:5, but blue to red is 5:3. Always write the parts in the order the words give them.",
+        "A ratio compares part with part. Together the bag has 3 + 5 = 8 counters, so red is 3 out of 8, or 3/8 of the whole bag."
+      ],
+      "keyPoint": "a:b compares the first quantity with the second, in that order."
+    },
+    "simplify": {
+      "heading": "Simplifying a ratio",
+      "paragraphs": [
+        "You can divide both parts of a ratio by the same number without changing the comparison. For example, 10:15 becomes 2:3 when you divide both parts by 5.",
+        "A ratio is in its simplest form when the only whole number that divides both parts is 1. Dividing by the highest common factor gets there in one step.",
+        "Both parts must use the same unit first. To compare 50 cm with 2 m, change 2 m to 200 cm. Then 50:200 simplifies to 1:4."
+      ],
+      "keyPoint": "Divide both parts by the same number. Stop when they share no common factor except 1."
+    },
+    "equivalent": {
+      "heading": "Equivalent ratios",
+      "paragraphs": [
+        "Ratios are equivalent when one is the other with both parts multiplied, or both divided, by the same number. 2:3, 4:6 and 10:15 are all equivalent.",
+        "To find a missing value, work out the scale factor from the part you know, then use the same factor on the other part. If 2:3 = 8:?, the first part was multiplied by 4, so the missing part is 3 × 4 = 12."
+      ],
+      "keyPoint": "Whatever you do to one part, do the same to the other."
+    },
+    "share": {
+      "heading": "Sharing in a ratio",
+      "paragraphs": [
+        "To share an amount in a ratio, first add the parts to find how many equal parts there are altogether.",
+        "Divide the total by that number to find the size of one part. Then multiply by each part of the ratio.",
+        "Check that the shares add back up to the total."
+      ],
+      "keyPoint": "Add the parts, find one part, then multiply."
+    }
+  },
+  "studioLinks": {
+    "ratio_foundations": "Practise scaling equivalent ratios step by step in Ratio Foundations."
+  },
+  "workedExamples": {
+    "we1_simplify": {
+      "title": "Worked example 1: simplest form",
+      "problem": "A bread recipe uses 18 g of yeast and 24 g of sugar. Write the ratio of yeast to sugar in its simplest form.",
+      "steps": [
+        {
+          "explanation": "Write the ratio in the order the question asks: yeast first, then sugar. Both are in grams.",
+          "working": "18:24"
+        },
+        {
+          "explanation": "Find the highest common factor of 18 and 24. Both are in the 6 times table, and no larger number divides both.",
+          "working": "HCF = 6"
+        },
+        {
+          "explanation": "Divide both parts by 6.",
+          "working": "18 ÷ 6 = 3 and 24 ÷ 6 = 4"
+        },
+        {
+          "explanation": "Check: 3 and 4 have no common factor except 1, so the ratio is in its simplest form.",
+          "working": "18:24 = 3:4"
+        }
+      ],
+      "answer": "Yeast to sugar is 3:4."
+    },
+    "we2_equivalent": {
+      "title": "Worked example 2: finding a missing value",
+      "problem": "Blue and white paint are mixed in the ratio 2:7. Priya uses 10 litres of blue paint. How much white paint does she need?",
+      "steps": [
+        {
+          "explanation": "Line up the ratio with what you know. Blue is the first part.",
+          "working": "2:7 = 10:?"
+        },
+        {
+          "explanation": "Find the scale factor that takes the blue part from 2 to 10.",
+          "working": "10 ÷ 2 = 5"
+        },
+        {
+          "explanation": "Multiply the white part by the same scale factor.",
+          "working": "7 × 5 = 35"
+        },
+        {
+          "explanation": "Check: 10:35 divided by 5 gives 2:7 again, so the ratios are equivalent.",
+          "working": "10:35 = 2:7"
+        }
+      ],
+      "answer": "Priya needs 35 litres of white paint."
+    },
+    "we3_share": {
+      "title": "Worked example 3: sharing an amount",
+      "problem": "Jo and Sam share £96 in the ratio 5:3. How much does each person get?",
+      "steps": [
+        {
+          "explanation": "Add the parts to find how many equal parts there are.",
+          "working": "5 + 3 = 8 parts"
+        },
+        {
+          "explanation": "Divide the total by the number of parts to find one part.",
+          "working": "£96 ÷ 8 = £12"
+        },
+        {
+          "explanation": "Multiply one part by each number in the ratio.",
+          "working": "Jo: 5 × £12 = £60; Sam: 3 × £12 = £36"
+        },
+        {
+          "explanation": "Check that the shares add up to the total.",
+          "working": "£60 + £36 = £96"
+        }
+      ],
+      "answer": "Jo gets £60 and Sam gets £36."
+    }
+  },
+  "practiceExplanations": {
+    "lc1_ks3_ratio_foundations.practice.q01": [
+      "Red has 4 parts and blue has 6 parts, so there are 4 + 6 = 10 equal parts altogether.",
+      "Share the total equally between the parts: one part is 50 ÷ 10 = 5 beads.",
+      "Red is 4 parts, so red has 4 × 5 = 20 beads.",
+      "Check: blue is 6 × 5 = 30 beads, and 20 + 30 = 50, which matches the total.",
+      "Tip: 4:6 simplifies to 2:3. Using 2 + 3 = 5 parts gives the same answer, because each of those parts is 50 ÷ 5 = 10 beads and 2 × 10 = 20."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q02": [
+      "Red has 2 parts and blue has 4 parts, so there are 2 + 4 = 6 equal parts altogether.",
+      "Share the total equally between the parts: one part is 90 ÷ 6 = 15 beads.",
+      "Red is 2 parts, so red has 2 × 15 = 30 beads.",
+      "Check: blue is 4 × 15 = 60 beads, and 30 + 60 = 90, which matches the total.",
+      "Tip: 2:4 simplifies to 1:2. Using 1 + 2 = 3 parts gives the same answer, because each of those parts is 90 ÷ 3 = 30 beads and 1 × 30 = 30."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q03": [
+      "Red has 5 parts and blue has 4 parts, so there are 5 + 4 = 9 equal parts altogether.",
+      "Share the total equally between the parts: one part is 72 ÷ 9 = 8 beads.",
+      "Red is 5 parts, so red has 5 × 8 = 40 beads.",
+      "Check: blue is 4 × 8 = 32 beads, and 40 + 32 = 72, which matches the total."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q04": [
+      "Red has 3 parts and blue has 5 parts, so there are 3 + 5 = 8 equal parts altogether.",
+      "Share the total equally between the parts: one part is 32 ÷ 8 = 4 beads.",
+      "Red is 3 parts, so red has 3 × 4 = 12 beads.",
+      "Check: blue is 5 × 4 = 20 beads, and 12 + 20 = 32, which matches the total."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q05": [
+      "Red has 7 parts and blue has 6 parts, so there are 7 + 6 = 13 equal parts altogether.",
+      "Share the total equally between the parts: one part is 52 ÷ 13 = 4 beads.",
+      "Red is 7 parts, so red has 7 × 4 = 28 beads.",
+      "Check: blue is 6 × 4 = 24 beads, and 28 + 24 = 52, which matches the total."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q06": [
+      "Red has 4 parts and blue has 5 parts, so there are 4 + 5 = 9 equal parts altogether.",
+      "Share the total equally between the parts: one part is 36 ÷ 9 = 4 beads.",
+      "Red is 4 parts, so red has 4 × 4 = 16 beads.",
+      "Check: blue is 5 × 4 = 20 beads, and 16 + 20 = 36, which matches the total."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q07": [
+      "Red has 5 parts and blue has 6 parts, so there are 5 + 6 = 11 equal parts altogether.",
+      "Share the total equally between the parts: one part is 33 ÷ 11 = 3 beads.",
+      "Red is 5 parts, so red has 5 × 3 = 15 beads.",
+      "Check: blue is 6 × 3 = 18 beads, and 15 + 18 = 33, which matches the total."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q08": [
+      "Red has 8 parts and blue has 6 parts, so there are 8 + 6 = 14 equal parts altogether.",
+      "Share the total equally between the parts: one part is 140 ÷ 14 = 10 beads.",
+      "Red is 8 parts, so red has 8 × 10 = 80 beads.",
+      "Check: blue is 6 × 10 = 60 beads, and 80 + 60 = 140, which matches the total.",
+      "Tip: 8:6 simplifies to 4:3. Using 4 + 3 = 7 parts gives the same answer, because each of those parts is 140 ÷ 7 = 20 beads and 4 × 20 = 80."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q09": [
+      "Red has 4 parts and blue has 9 parts, so there are 4 + 9 = 13 equal parts altogether.",
+      "Share the total equally between the parts: one part is 156 ÷ 13 = 12 beads.",
+      "Red is 4 parts, so red has 4 × 12 = 48 beads.",
+      "Check: blue is 9 × 12 = 108 beads, and 48 + 108 = 156, which matches the total."
+    ],
+    "lc1_ks3_ratio_foundations.practice.q10": [
+      "Red has 5 parts and blue has 8 parts, so there are 5 + 8 = 13 equal parts altogether.",
+      "Share the total equally between the parts: one part is 130 ÷ 13 = 10 beads.",
+      "Red is 5 parts, so red has 5 × 10 = 50 beads.",
+      "Check: blue is 8 × 10 = 80 beads, and 50 + 80 = 130, which matches the total."
+    ]
+  }
+}

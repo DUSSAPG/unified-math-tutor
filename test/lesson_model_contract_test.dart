@@ -1,0 +1,248 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show Locale;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:unified_math_tutor/models/lesson/lesson.dart';
+import 'package:unified_math_tutor/services/lesson_catalog_service.dart';
+
+/// LC-1: lesson contract, stable identifiers, curriculum/topic mapping and
+/// the structure/text split. Pure file reads; no widget tree.
+const _lessonId = 'lc1_ks3_ratio_foundations';
+
+Map<String, dynamic> _json(String path) =>
+    jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+
+Map<String, dynamic> _structure() => _json('assets/lessons/$_lessonId.json');
+Map<String, dynamic> _text() => _json('assets/lessons/$_lessonId.en-GB.json');
+
+Map<String, dynamic> _deepCopy(Map<String, dynamic> m) =>
+    jsonDecode(jsonEncode(m)) as Map<String, dynamic>;
+
+void main() {
+  late Lesson lesson;
+  setUpAll(() => lesson = Lesson.bind(_structure(), _text()));
+
+  group('index', () {
+    test('lists the lesson once with an en-GB text asset that exists', () {
+      final index = _json('assets/lessons/index.json');
+      expect(index['schemaVersion'], 1);
+      final lessons = (index['lessons'] as List).cast<Map<String, dynamic>>();
+      expect(lessons.map((l) => l['lessonId']), [_lessonId]);
+      final entry = lessons.single;
+      expect(File(entry['structureAsset'] as String).existsSync(), isTrue);
+      final texts = (entry['textAssets'] as Map).cast<String, String>();
+      expect(texts.keys, ['en-GB']);
+      expect(File(texts['en-GB']!).existsSync(), isTrue);
+      expect(entry['topicId'], lesson.topicId);
+      expect(entry['stage'], lesson.stage);
+    });
+
+    test('pubspec declares the lessons asset folder', () {
+      expect(File('pubspec.yaml').readAsStringSync(),
+          contains('    - assets/lessons/'));
+    });
+  });
+
+  group('contract', () {
+    test('stable ids, versions and review status', () {
+      expect(lesson.lessonId, _lessonId);
+      expect(lesson.schemaVersion, Lesson.supportedSchemaVersion);
+      expect(lesson.contentVersion, 1);
+      expect(lesson.reviewStatus, LessonReviewStatus.pendingEducationalReview,
+          reason: 'newly authored content stays pending until reviewed');
+      expect(lesson.locale, 'en-GB');
+      expect(lesson.objectives.map((o) => o.id), [
+        'ks3_ratio.notation',
+        'ks3_ratio.simplify',
+        'ks3_ratio.equivalent',
+        'ks3_ratio.share',
+      ]);
+      expect(lesson.sections.map((s) => s.id),
+          ['notation', 'simplify', 'equivalent', 'share']);
+      expect(lesson.workedExamples.map((e) => e.id),
+          ['we1_simplify', 'we2_equivalent', 'we3_share']);
+      expect(lesson.practice.setId, '$_lessonId.practice_v1');
+      for (var i = 0; i < lesson.practice.items.length; i++) {
+        expect(lesson.practice.items[i].contentRef,
+            '$_lessonId.practice.q${(i + 1).toString().padLeft(2, '0')}');
+      }
+    });
+
+    test('maps to England KS3 Ratio & Proportion only, no Swiss claim', () {
+      expect(lesson.curriculumMapping, 'england_national_curriculum');
+      expect(lesson.topicId, 'ratio_proportion');
+      expect(lesson.stage, 'KS3');
+      expect(lesson.curriculumObjectiveIds, [
+        'eng_nc.ks3.ratio.notation_and_simplest_form',
+        'eng_nc.ks3.ratio.divide_in_a_ratio',
+      ]);
+      for (final o in lesson.objectives) {
+        expect(
+            lesson.curriculumObjectiveIds, contains(o.curriculumObjectiveId));
+      }
+      final raw = File('assets/lessons/$_lessonId.json').readAsStringSync();
+      expect(raw.toLowerCase(), isNot(contains('lehrplan')));
+      expect(raw, isNot(contains('-CH')));
+      expect(_structure()['textLocales'], ['en-GB']);
+    });
+
+    test('topic/stage is a real, drillable curriculum manifest cell', () {
+      final manifest = _json('assets/config/curriculum_manifest.json');
+      final record = (manifest['topicStageRecords'] as List)
+          .cast<Map<String, dynamic>>()
+          .singleWhere(
+              (r) => r['topicId'] == 'ratio_proportion' && r['stage'] == 'KS3');
+      expect(record['curriculumMapping'], lesson.curriculumMapping);
+      expect(
+          (record['activityAvailability'] as Map)['topicDrill'], 'available');
+    });
+
+    test('practice and Studio link reference real objectives and routes', () {
+      expect(lesson.practice.objectiveId, 'ks3_ratio.share');
+      final link = lesson.studioLink('ratio_foundations')!;
+      expect(link.route, '/topics/hub/ratio-foundations');
+      expect(link.objectiveIds, ['ks3_ratio.equivalent']);
+      expect(
+          lesson.sections
+              .singleWhere((s) => s.id == 'equivalent')
+              .studioLinkIds,
+          ['ratio_foundations']);
+      // The linked activity's own objective really is ratio scaling and
+      // equivalence (lib/services/ratio_foundations_progress_service.dart).
+      final rf = File('lib/services/ratio_foundations_progress_service.dart')
+          .readAsStringSync();
+      expect(rf, contains("objectiveId = 'ratio_scaling_and_equivalence'"));
+      expect(File('lib/app/router.dart').readAsStringSync(),
+          contains("path: 'ratio-foundations'"));
+    });
+
+    test('provenance is original with no external sources', () {
+      expect(lesson.provenance.authorship, 'original');
+      expect(lesson.provenance.sources, isEmpty);
+      final all = File('assets/lessons/$_lessonId.json').readAsStringSync() +
+          File('assets/lessons/$_lessonId.en-GB.json').readAsStringSync();
+      for (final banned in [
+        'z-lib',
+        'z-library',
+        'Meltzer',
+        'CGP',
+        'No Problem'
+      ]) {
+        expect(all, isNot(contains(banned)));
+      }
+    });
+
+    test('structure holds no learner-facing prose; text holds no structure',
+        () {
+      final structure = _structure();
+      expect(structure.containsKey('title'), isFalse);
+      for (final s in (structure['sections'] as List).cast<Map>()) {
+        expect(
+            {'id', 'objectiveIds', 'studioLinkIds'}.containsAll(s.keys), isTrue,
+            reason: 'section ${s['id']} must not carry prose');
+      }
+      final text = _text();
+      expect(text.containsKey('practice'), isFalse);
+      expect(text.containsKey('curriculumMapping'), isFalse);
+    });
+  });
+
+  group('bind fails loudly on incomplete or inconsistent content', () {
+    void expectBindError(
+        void Function(Map<String, dynamic> s, Map<String, dynamic> t) mutate) {
+      final s = _deepCopy(_structure());
+      final t = _deepCopy(_text());
+      mutate(s, t);
+      expect(() => Lesson.bind(s, t), throwsFormatException);
+    }
+
+    test(
+        'missing objective text',
+        () => expectBindError(
+            (s, t) => (t['objectives'] as Map).remove('ks3_ratio.share')));
+    test(
+        'missing practice explanation',
+        () => expectBindError((s, t) => (t['practiceExplanations'] as Map)
+            .remove('$_lessonId.practice.q03')));
+    test(
+        'missing worked example text',
+        () => expectBindError(
+            (s, t) => (t['workedExamples'] as Map).remove('we2_equivalent')));
+    test(
+        'unknown objective reference',
+        () => expectBindError((s, t) =>
+            ((s['sections'] as List).first as Map)['objectiveIds'] = ['nope']));
+    test(
+        'session repeating an item',
+        () => expectBindError((s, t) {
+              final p = s['practice'] as Map;
+              final first = (p['sessions'] as List).first as List;
+              first[1] = first[0];
+            }));
+    test(
+        'session referencing an unknown item',
+        () => expectBindError((s, t) =>
+            (((s['practice'] as Map)['sessions'] as List).first as List)[0] =
+                'x'));
+    test(
+        'duplicate contentRef',
+        () => expectBindError((s, t) {
+              final items = (s['practice'] as Map)['items'] as List;
+              (items[1] as Map)['contentRef'] = (items[0] as Map)['contentRef'];
+            }));
+    test('text for a different lesson',
+        () => expectBindError((s, t) => t['lessonId'] = 'other'));
+    test('text for another content version',
+        () => expectBindError((s, t) => t['contentVersion'] = 2));
+    test('unsupported schema',
+        () => expectBindError((s, t) => s['schemaVersion'] = 2));
+    test('unknown review status',
+        () => expectBindError((s, t) => s['reviewStatus'] = 'reviewed?'));
+  });
+
+  group('text locale resolution', () {
+    const entry = LessonIndexEntry(
+      lessonId: _lessonId,
+      topicId: 'ratio_proportion',
+      stage: 'KS3',
+      structureAsset: 'x',
+      textAssets: {'en-GB': 'y'},
+    );
+    test('exact, same-language and fallback', () {
+      expect(
+          LessonCatalogService.resolveTextLocale(
+              entry, const Locale('en', 'GB')),
+          'en-GB');
+      expect(LessonCatalogService.resolveTextLocale(entry, const Locale('en')),
+          'en-GB');
+      expect(
+          LessonCatalogService.resolveTextLocale(
+              entry, const Locale('en', 'US')),
+          'en-GB');
+      expect(
+          LessonCatalogService.resolveTextLocale(
+              entry, const Locale('de', 'CH')),
+          'en-GB');
+      expect(
+          LessonCatalogService.resolveTextLocale(
+              entry, const Locale('fr', 'CH')),
+          'en-GB');
+    });
+    test('a future locale file is picked without copying the structure', () {
+      const withDe = LessonIndexEntry(
+        lessonId: _lessonId,
+        topicId: 'ratio_proportion',
+        stage: 'KS3',
+        structureAsset: 'x',
+        textAssets: {'en-GB': 'y', 'de-CH': 'z'},
+      );
+      expect(
+          LessonCatalogService.resolveTextLocale(
+              withDe, const Locale('de', 'CH')),
+          'de-CH');
+      expect(LessonCatalogService.resolveTextLocale(withDe, const Locale('de')),
+          'de-CH');
+    });
+  });
+}

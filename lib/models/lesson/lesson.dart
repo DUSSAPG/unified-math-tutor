@@ -1,0 +1,495 @@
+/// Typed, offline lesson contract (LC-1).
+///
+/// A lesson is split into two assets so that adding a locale never copies
+/// the lesson's structure:
+///
+/// * the **structure** (`assets/lessons/<lessonId>.json`): stable ids, the
+///   curriculum and topic/stage mapping, objectives, prerequisites, section
+///   and worked-example ids with machine-checkable data, practice references
+///   and Studio links, content version and review status. It holds no
+///   learner-facing prose.
+/// * one **text** asset per locale (`assets/lessons/<lessonId>.<locale>.json`):
+///   only learner-facing strings, keyed by the structure's ids.
+///
+/// [Lesson.bind] joins the two and fails loudly if any id lacks text, so a
+/// partial translation can never ship silently. Educational content lives in
+/// these assets, never in widgets.
+library;
+
+/// Whether newly authored content has been independently checked.
+enum LessonReviewStatus {
+  pendingEducationalReview('pending_educational_review'),
+  approved('approved');
+
+  const LessonReviewStatus(this.wireValue);
+  final String wireValue;
+
+  static LessonReviewStatus parse(String value) => values.firstWhere(
+        (s) => s.wireValue == value,
+        orElse: () => throw FormatException('Unknown reviewStatus "$value".'),
+      );
+}
+
+class LessonObjective {
+  const LessonObjective({
+    required this.id,
+    required this.curriculumObjectiveId,
+    required this.text,
+  });
+
+  final String id;
+  final String curriculumObjectiveId;
+  final String text;
+}
+
+class LessonPrerequisite {
+  const LessonPrerequisite({
+    required this.id,
+    required this.text,
+    this.topicId,
+  });
+
+  final String id;
+  final String text;
+
+  /// The canonical topic the prerequisite belongs to, when there is one.
+  /// Informational only: prerequisites never lock a lesson.
+  final String? topicId;
+}
+
+class LessonSection {
+  const LessonSection({
+    required this.id,
+    required this.objectiveIds,
+    required this.heading,
+    required this.paragraphs,
+    required this.keyPoint,
+    this.studioLinkIds = const [],
+  });
+
+  final String id;
+  final List<String> objectiveIds;
+  final String heading;
+  final List<String> paragraphs;
+  final String keyPoint;
+  final List<String> studioLinkIds;
+}
+
+class WorkedExampleStep {
+  const WorkedExampleStep({required this.explanation, required this.working});
+
+  final String explanation;
+  final String working;
+}
+
+class WorkedExample {
+  const WorkedExample({
+    required this.id,
+    required this.objectiveIds,
+    required this.check,
+    required this.title,
+    required this.problem,
+    required this.steps,
+    required this.answer,
+  });
+
+  final String id;
+  final List<String> objectiveIds;
+
+  /// Machine-checkable data behind the example (kind, inputs and result),
+  /// recomputed by tests so the prose can never drift from correct maths.
+  final Map<String, dynamic> check;
+  final String title;
+  final String problem;
+  final List<WorkedExampleStep> steps;
+  final String answer;
+}
+
+/// One curated practice item: a stable lesson-owned reference to an
+/// existing, unchanged question-pack record plus original explanation steps.
+class LessonPracticeItem {
+  const LessonPracticeItem({
+    required this.contentRef,
+    required this.sourceQuestionId,
+    required this.explanationSteps,
+  });
+
+  final String contentRef;
+  final String sourceQuestionId;
+  final List<String> explanationSteps;
+}
+
+class LessonPracticeSet {
+  const LessonPracticeSet({
+    required this.setId,
+    required this.objectiveId,
+    required this.sourcePackId,
+    required this.sourceStage,
+    required this.sourceTopicId,
+    required this.sourceLocale,
+    required this.selectionRule,
+    required this.items,
+    required this.sessions,
+  });
+
+  final String setId;
+  final String objectiveId;
+  final String sourcePackId;
+  final String sourceStage;
+  final String sourceTopicId;
+  final String sourceLocale;
+  final String selectionRule;
+  final List<LessonPracticeItem> items;
+
+  /// Fixed session compositions (lists of [LessonPracticeItem.contentRef]).
+  /// Authored so no session repeats a question or a near-duplicate.
+  final List<List<String>> sessions;
+
+  LessonPracticeItem itemFor(String contentRef) =>
+      items.firstWhere((i) => i.contentRef == contentRef);
+}
+
+class LessonStudioLink {
+  const LessonStudioLink({
+    required this.id,
+    required this.route,
+    required this.objectiveIds,
+    required this.text,
+  });
+
+  final String id;
+  final String route;
+  final List<String> objectiveIds;
+  final String text;
+}
+
+class LessonProvenance {
+  const LessonProvenance({
+    required this.authorship,
+    required this.sources,
+    required this.note,
+  });
+
+  final String authorship;
+  final List<String> sources;
+  final String note;
+}
+
+class Lesson {
+  const Lesson({
+    required this.lessonId,
+    required this.schemaVersion,
+    required this.contentVersion,
+    required this.reviewStatus,
+    required this.curriculumMapping,
+    required this.topicId,
+    required this.stage,
+    required this.curriculumObjectiveIds,
+    required this.provenance,
+    required this.locale,
+    required this.title,
+    required this.summary,
+    required this.objectives,
+    required this.prerequisites,
+    required this.sections,
+    required this.workedExamples,
+    required this.practice,
+    required this.studioLinks,
+  });
+
+  final String lessonId;
+  final int schemaVersion;
+  final int contentVersion;
+  final LessonReviewStatus reviewStatus;
+  final String curriculumMapping;
+  final String topicId;
+  final String stage;
+  final List<String> curriculumObjectiveIds;
+  final LessonProvenance provenance;
+
+  /// The locale whose text was bound (may differ from the UI locale when the
+  /// lesson has not been written in the learner's language).
+  final String locale;
+  final String title;
+  final String summary;
+  final List<LessonObjective> objectives;
+  final List<LessonPrerequisite> prerequisites;
+  final List<LessonSection> sections;
+  final List<WorkedExample> workedExamples;
+  final LessonPracticeSet practice;
+  final List<LessonStudioLink> studioLinks;
+
+  static const supportedSchemaVersion = 1;
+
+  LessonStudioLink? studioLink(String id) {
+    for (final link in studioLinks) {
+      if (link.id == id) return link;
+    }
+    return null;
+  }
+
+  /// Joins a structure asset with one locale's text asset.
+  static Lesson bind(
+    Map<String, dynamic> structure,
+    Map<String, dynamic> text,
+  ) {
+    final lessonId = _str(structure, 'lessonId');
+    final schemaVersion = structure['schemaVersion'];
+    if (schemaVersion != supportedSchemaVersion) {
+      throw FormatException(
+          'Lesson $lessonId: unsupported schemaVersion $schemaVersion.');
+    }
+    if (text['lessonId'] != lessonId) {
+      throw FormatException(
+          'Lesson $lessonId: text asset belongs to "${text['lessonId']}".');
+    }
+    final contentVersion = structure['contentVersion'] as int;
+    if (text['contentVersion'] != contentVersion) {
+      throw FormatException(
+          'Lesson $lessonId: text contentVersion ${text['contentVersion']} '
+          'does not match structure $contentVersion.');
+    }
+
+    final objectiveText = _map(text, 'objectives');
+    final prerequisiteText = _map(text, 'prerequisites');
+    final sectionText = _map(text, 'sections');
+    final exampleText = _map(text, 'workedExamples');
+    final explanationText = _map(text, 'practiceExplanations');
+    final linkText = _map(text, 'studioLinks');
+
+    String need(Map<String, dynamic> m, String id, String what) {
+      final value = m[id];
+      if (value is! String || value.trim().isEmpty) {
+        throw FormatException(
+            'Lesson $lessonId: missing $what text for "$id".');
+      }
+      return value;
+    }
+
+    Map<String, dynamic> needMap(
+        Map<String, dynamic> m, String id, String what) {
+      final value = m[id];
+      if (value is! Map<String, dynamic>) {
+        throw FormatException(
+            'Lesson $lessonId: missing $what text for "$id".');
+      }
+      return value;
+    }
+
+    final objectives = [
+      for (final o in _list(structure, 'objectives'))
+        LessonObjective(
+          id: _str(o, 'id'),
+          curriculumObjectiveId: _str(o, 'curriculumObjectiveId'),
+          text: need(objectiveText, _str(o, 'id'), 'objective'),
+        ),
+    ];
+    final objectiveIds = {for (final o in objectives) o.id};
+
+    List<String> objectiveRefs(Map<String, dynamic> m, String owner) {
+      final ids = _strings(m, 'objectiveIds');
+      for (final id in ids) {
+        if (!objectiveIds.contains(id)) {
+          throw FormatException(
+              'Lesson $lessonId: $owner references unknown objective "$id".');
+        }
+      }
+      return ids;
+    }
+
+    final studioLinks = [
+      for (final l in _list(structure, 'studioLinks'))
+        LessonStudioLink(
+          id: _str(l, 'id'),
+          route: _str(l, 'route'),
+          objectiveIds: objectiveRefs(l, 'studio link ${l['id']}'),
+          text: need(linkText, _str(l, 'id'), 'studio link'),
+        ),
+    ];
+    final linkIds = {for (final l in studioLinks) l.id};
+
+    final sections = <LessonSection>[];
+    for (final s in _list(structure, 'sections')) {
+      final id = _str(s, 'id');
+      final t = needMap(sectionText, id, 'section');
+      final links = s['studioLinkIds'] == null
+          ? const <String>[]
+          : _strings(s, 'studioLinkIds');
+      for (final link in links) {
+        if (!linkIds.contains(link)) {
+          throw FormatException(
+              'Lesson $lessonId: section $id references unknown link "$link".');
+        }
+      }
+      final paragraphs = _strings(t, 'paragraphs');
+      if (paragraphs.isEmpty) {
+        throw FormatException('Lesson $lessonId: section $id has no text.');
+      }
+      sections.add(LessonSection(
+        id: id,
+        objectiveIds: objectiveRefs(s, 'section $id'),
+        heading: need(t, 'heading', 'section $id heading'),
+        paragraphs: paragraphs,
+        keyPoint: need(t, 'keyPoint', 'section $id key point'),
+        studioLinkIds: links,
+      ));
+    }
+
+    final workedExamples = <WorkedExample>[];
+    for (final e in _list(structure, 'workedExamples')) {
+      final id = _str(e, 'id');
+      final t = needMap(exampleText, id, 'worked example');
+      final steps = [
+        for (final step in _list(t, 'steps'))
+          WorkedExampleStep(
+            explanation: need(step, 'explanation', 'example $id step'),
+            working: need(step, 'working', 'example $id working'),
+          ),
+      ];
+      if (steps.isEmpty) {
+        throw FormatException('Lesson $lessonId: example $id has no steps.');
+      }
+      workedExamples.add(WorkedExample(
+        id: id,
+        objectiveIds: objectiveRefs(e, 'worked example $id'),
+        check: Map<String, dynamic>.unmodifiable(e['check'] as Map),
+        title: need(t, 'title', 'example $id title'),
+        problem: need(t, 'problem', 'example $id problem'),
+        steps: steps,
+        answer: need(t, 'answer', 'example $id answer'),
+      ));
+    }
+
+    final p = structure['practice'] as Map<String, dynamic>;
+    final practiceObjective = _str(p, 'objectiveId');
+    if (!objectiveIds.contains(practiceObjective)) {
+      throw FormatException('Lesson $lessonId: practice objective '
+          '"$practiceObjective" is not a lesson objective.');
+    }
+    final items = <LessonPracticeItem>[];
+    for (final i in _list(p, 'items')) {
+      final ref = _str(i, 'contentRef');
+      final steps = explanationText[ref];
+      if (steps is! List || steps.isEmpty) {
+        throw FormatException(
+            'Lesson $lessonId: missing practice explanation for "$ref".');
+      }
+      items.add(LessonPracticeItem(
+        contentRef: ref,
+        sourceQuestionId: _str(i, 'sourceQuestionId'),
+        explanationSteps: List.unmodifiable(steps.cast<String>()),
+      ));
+    }
+    final refs = {for (final i in items) i.contentRef};
+    if (refs.length != items.length) {
+      throw FormatException('Lesson $lessonId: duplicate practice contentRef.');
+    }
+    final rawSessions = p['sessions'];
+    if (rawSessions is! List) {
+      throw FormatException('Lesson $lessonId: practice sessions missing.');
+    }
+    final sessions = [
+      for (final s in rawSessions)
+        if (s is List)
+          List<String>.unmodifiable(s.cast<String>())
+        else
+          throw FormatException('Lesson $lessonId: malformed session.'),
+    ];
+    for (final s in sessions) {
+      if (s.isEmpty || s.toSet().length != s.length) {
+        throw FormatException(
+            'Lesson $lessonId: a practice session is empty or repeats an item.');
+      }
+      for (final ref in s) {
+        if (!refs.contains(ref)) {
+          throw FormatException(
+              'Lesson $lessonId: session references unknown item "$ref".');
+        }
+      }
+    }
+    if (sessions.isEmpty) {
+      throw FormatException('Lesson $lessonId: no practice sessions.');
+    }
+
+    final provenance = structure['provenance'] as Map<String, dynamic>;
+    return Lesson(
+      lessonId: lessonId,
+      schemaVersion: schemaVersion as int,
+      contentVersion: contentVersion,
+      reviewStatus: LessonReviewStatus.parse(_str(structure, 'reviewStatus')),
+      curriculumMapping: _str(structure, 'curriculumMapping'),
+      topicId: _str(structure, 'topicId'),
+      stage: _str(structure, 'stage'),
+      curriculumObjectiveIds: _strings(structure, 'curriculumObjectiveIds'),
+      provenance: LessonProvenance(
+        authorship: _str(provenance, 'authorship'),
+        sources: _strings(provenance, 'sources'),
+        note: _str(provenance, 'note'),
+      ),
+      locale: _str(text, 'locale'),
+      title: need(text, 'title', 'lesson title'),
+      summary: need(text, 'summary', 'lesson summary'),
+      objectives: List.unmodifiable(objectives),
+      prerequisites: List.unmodifiable([
+        for (final r in _list(structure, 'prerequisites'))
+          LessonPrerequisite(
+            id: _str(r, 'id'),
+            topicId: r['topicId'] as String?,
+            text: need(prerequisiteText, _str(r, 'id'), 'prerequisite'),
+          ),
+      ]),
+      sections: List.unmodifiable(sections),
+      workedExamples: List.unmodifiable(workedExamples),
+      practice: LessonPracticeSet(
+        setId: _str(p, 'setId'),
+        objectiveId: practiceObjective,
+        sourcePackId: _str(p, 'sourcePackId'),
+        sourceStage: _str(p, 'sourceStage'),
+        sourceTopicId: _str(p, 'sourceTopicId'),
+        sourceLocale: _str(p, 'sourceLocale'),
+        selectionRule: _str(p, 'selectionRule'),
+        items: List.unmodifiable(items),
+        sessions: List.unmodifiable(sessions),
+      ),
+      studioLinks: List.unmodifiable(studioLinks),
+    );
+  }
+
+  static String _str(Map<String, dynamic> m, String key) {
+    final value = m[key];
+    if (value is! String || value.trim().isEmpty) {
+      throw FormatException('Lesson field "$key" must be a non-empty string.');
+    }
+    return value;
+  }
+
+  static List<String> _strings(Map<String, dynamic> m, String key) {
+    final value = m[key];
+    if (value is! List) {
+      throw FormatException('Lesson field "$key" must be a list.');
+    }
+    return List.unmodifiable(value.cast<String>());
+  }
+
+  static List<Map<String, dynamic>> _list(Map<String, dynamic> m, String key) {
+    final value = m[key];
+    if (value is! List) {
+      throw FormatException('Lesson field "$key" must be a list.');
+    }
+    return [
+      for (final v in value)
+        if (v is Map<String, dynamic>)
+          v
+        else
+          throw FormatException('Lesson field "$key" has a malformed entry.'),
+    ];
+  }
+
+  static Map<String, dynamic> _map(Map<String, dynamic> m, String key) {
+    final value = m[key];
+    if (value is! Map<String, dynamic>) {
+      throw FormatException('Lesson text field "$key" must be an object.');
+    }
+    return value;
+  }
+}
