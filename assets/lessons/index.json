@@ -8,6 +8,13 @@
       "structureAsset": "assets/lessons/lc1_ks3_ratio_foundations.json",
       "textAssets": {
         "en-GB": "assets/lessons/lc1_ks3_ratio_foundations.en-GB.json"
+      },
+      "assessment": {
+        "packId": "lc2_ks3_ratio_assessment",
+        "structureAsset": "assets/lessons/lc2_ks3_ratio_assessment.json",
+        "textAssets": {
+          "en-GB": "assets/lessons/lc2_ks3_ratio_assessment.en-GB.json"
+        }
       }
     }
   ]

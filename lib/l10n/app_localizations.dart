@@ -10672,29 +10672,23 @@ abstract class AppLocalizations {
   /// **'Evidence by objective'**
   String get lessonEvidenceHeading;
 
-  /// Objective evidence state: the lesson has no practice for this objective, so it cannot be judged (LC-1R)
+  /// Objective evidence state: no counted evidence for this objective yet (LC-2)
   ///
   /// In en, this message translates to:
-  /// **'Not assessed: this lesson has no practice for this yet'**
+  /// **'Not assessed yet'**
   String get lessonEvidenceNotAssessed;
 
-  /// Objective evidence state: practice exists but nothing answered yet (LC-1)
+  /// Objective evidence state: some counted answers, too few to judge (LC-2)
   ///
   /// In en, this message translates to:
-  /// **'No practice answers yet'**
-  String get lessonEvidenceNoEvidence;
+  /// **'Attempted: not enough evidence to judge yet'**
+  String get lessonEvidenceAttempted;
 
-  /// Objective evidence state: some answers, too few to judge (LC-1R)
+  /// Objective evidence state: enough evidence to judge, threshold not met (LC-2)
   ///
   /// In en, this message translates to:
-  /// **'Practice attempted: not enough answers to judge yet'**
-  String get lessonEvidencePracticeAttempted;
-
-  /// Objective evidence state: enough answers, threshold not met (LC-1R)
-  ///
-  /// In en, this message translates to:
-  /// **'Evidence below the threshold: keep practising'**
-  String get lessonEvidenceBelowThreshold;
+  /// **'Developing: keep practising'**
+  String get lessonEvidenceDeveloping;
 
   /// Objective evidence state: threshold met by the lesson's own practice; not a mastery claim (LC-1R)
   ///
@@ -10702,11 +10696,59 @@ abstract class AppLocalizations {
   /// **'Evidence threshold met in this practice'**
   String get lessonEvidenceThresholdMet;
 
-  /// Explains the evidence threshold used on lesson practice results (LC-1R)
+  /// Objective evidence state: threshold met before but not by the current evidence (LC-2)
   ///
   /// In en, this message translates to:
-  /// **'The threshold is at least {distinct} different questions right, and at least {recentCorrect} of your last {window} answers right.'**
-  String lessonEvidenceThreshold(int distinct, int recentCorrect, int window);
+  /// **'Check again: newer answers or updated questions mean this needs reassessing'**
+  String get lessonEvidenceReassessment;
+
+  /// Counted evidence for one objective on lesson results (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Question types answered first time: {correct} right out of {counted}'**
+  String lessonEvidenceCounts(int correct, int counted);
+
+  /// Explains the evidence threshold used on lesson practice results (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'The threshold is at least {groups} different question types right first time, including at least one typed answer, and at least {recentCorrect} of the last {window} counted answers right. Repeats and near-identical questions only count once.'**
+  String lessonEvidenceThreshold(int groups, int recentCorrect, int window);
+
+  /// Names the objective the current lesson practice question assesses (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Objective: {objective}'**
+  String lessonPracticeObjective(String objective);
+
+  /// Helper text under a typed whole-number answer field (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Type a whole number'**
+  String get lessonTypedIntegerHint;
+
+  /// Helper text under a typed ratio answer field (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Type a ratio, for example 3:4'**
+  String get lessonTypedRatioHint;
+
+  /// Shown when a typed whole-number answer cannot be read; the answer is not marked (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, for example 12.'**
+  String get lessonTypedInvalidInteger;
+
+  /// Shown when a typed ratio cannot be read, including a zero part; the answer is not marked (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a ratio of two whole numbers above zero, for example 3:4.'**
+  String get lessonTypedInvalidRatio;
+
+  /// Feedback when a typed ratio is equivalent but not simplest where simplest form was asked (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'That ratio is equivalent, but it is not in its simplest form. The answer is {answer}.'**
+  String lessonAnswerNotSimplest(String answer);
 
   /// Explains what the objective evidence is based on (LC-1)
   ///

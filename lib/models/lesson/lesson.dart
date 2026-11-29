@@ -16,6 +16,8 @@
 /// these assets, never in widgets.
 library;
 
+import 'lesson_assessment.dart';
+
 /// Whether newly authored content has been independently checked.
 enum LessonReviewStatus {
   pendingEducationalReview('pending_educational_review'),
@@ -172,6 +174,24 @@ class LessonPracticeSet {
       items.firstWhere((i) => i.contentRef == contentRef);
 }
 
+/// One playable practice session: a fixed list of refs from either the
+/// bank-referenced practice set or the original assessment pack.
+class LessonPracticeSessionRef {
+  const LessonPracticeSessionRef({
+    required this.setId,
+    required this.setSessionIndex,
+    required this.isAssessment,
+    required this.refs,
+  });
+
+  final String setId;
+
+  /// The session's index within its own set.
+  final int setSessionIndex;
+  final bool isAssessment;
+  final List<String> refs;
+}
+
 class LessonStudioLink {
   const LessonStudioLink({
     required this.id,
@@ -220,6 +240,7 @@ class Lesson {
     required this.workedExamples,
     required this.practice,
     required this.studioLinks,
+    this.assessment,
   });
 
   final String lessonId;
@@ -256,6 +277,60 @@ class Lesson {
   final LessonPracticeSet practice;
   final List<LessonStudioLink> studioLinks;
 
+  /// The lesson's original objective-assessment pack (LC-2), when it has
+  /// one. Attached by the catalogue after both are bound.
+  final LessonAssessmentPack? assessment;
+
+  /// Every practice session the learner can be given, in rotation order:
+  /// the assessment pack's sessions first (they cover every objective),
+  /// then the referenced bank sessions.
+  List<LessonPracticeSessionRef> get practiceSessions => [
+        if (assessment case final pack?)
+          for (var i = 0; i < pack.sessions.length; i++)
+            LessonPracticeSessionRef(
+              setId: pack.packId,
+              setSessionIndex: i,
+              isAssessment: true,
+              refs: pack.sessions[i],
+            ),
+        for (var i = 0; i < practice.sessions.length; i++)
+          LessonPracticeSessionRef(
+            setId: practice.setId,
+            setSessionIndex: i,
+            isAssessment: false,
+            refs: practice.sessions[i],
+          ),
+      ];
+
+  Lesson withAssessment(LessonAssessmentPack pack) {
+    if (pack.lessonId != lessonId) {
+      throw ArgumentError('Pack ${pack.packId} is not for lesson $lessonId.');
+    }
+    return Lesson(
+      lessonId: lessonId,
+      schemaVersion: schemaVersion,
+      contentVersion: contentVersion,
+      reviewStatus: reviewStatus,
+      curriculumMapping: curriculumMapping,
+      topicId: topicId,
+      stage: stage,
+      curriculumObjectiveIds: curriculumObjectiveIds,
+      curriculumObjectiveIdAuthority: curriculumObjectiveIdAuthority,
+      curriculumCoverage: curriculumCoverage,
+      provenance: provenance,
+      locale: locale,
+      title: title,
+      summary: summary,
+      objectives: objectives,
+      prerequisites: prerequisites,
+      sections: sections,
+      workedExamples: workedExamples,
+      practice: practice,
+      studioLinks: studioLinks,
+      assessment: pack,
+    );
+  }
+
   static const supportedSchemaVersion = 1;
   static const appInternalIdAuthority = 'app_internal';
 
@@ -263,7 +338,8 @@ class Lesson {
   /// [objectiveId]. Objectives without practice are reported as not
   /// assessed, never as unpractised or mastered.
   bool objectiveHasPractice(String objectiveId) =>
-      practice.objectiveId == objectiveId;
+      practice.objectiveId == objectiveId ||
+      (assessment?.items.any((i) => i.objectiveId == objectiveId) ?? false);
 
   LessonStudioLink? studioLink(String id) {
     for (final link in studioLinks) {

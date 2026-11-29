@@ -1,6 +1,7 @@
 import 'package:flutter_shared_models/question_item.dart';
 
 import '../models/lesson/lesson.dart';
+import '../models/lesson/lesson_assessment.dart';
 import 'practice_availability_resolver.dart';
 import 'practice_pack_question_mapper.dart';
 
@@ -27,6 +28,67 @@ class LessonPracticeQuestion {
 /// (`attempt.selectedIndex == attempt.correctIndex`).
 bool isLessonAnswerCorrect(QuestionItem question, int selectedIndex) =>
     selectedIndex == question.correctIndex;
+
+/// One question as the lesson practice screen plays it (LC-2): either a
+/// referenced bank question (multiple choice, marked by
+/// [isLessonAnswerCorrect]) or an original assessment item (multiple
+/// choice or typed, marked by the item's own deterministic rules).
+class LessonPracticeEntry {
+  LessonPracticeEntry.bank(LessonPracticeQuestion q, this.objectiveId)
+      : contentRef = q.item.contentRef,
+        sourceQuestionId = q.item.sourceQuestionId,
+        assessmentItem = null,
+        bankQuestion = q,
+        format = LessonAnswerFormat.multipleChoice,
+        prompt = q.question.question,
+        options = q.question.options,
+        correctIndex = q.question.correctIndex,
+        explanationSteps = q.item.explanationSteps,
+        answerText = q.question.options[q.question.correctIndex],
+        inputLabel = null;
+
+  LessonPracticeEntry.assessment(LessonAssessmentItem item)
+      : contentRef = item.id,
+        objectiveId = item.objectiveId,
+        sourceQuestionId = null,
+        assessmentItem = item,
+        bankQuestion = null,
+        format = item.format,
+        prompt = item.prompt,
+        options = [for (final o in item.options) o.value],
+        correctIndex = item.correctIndex,
+        explanationSteps = item.steps,
+        answerText = item.answerText,
+        inputLabel = item.inputLabel;
+
+  final String contentRef;
+  final String objectiveId;
+  final String? sourceQuestionId;
+  final LessonAssessmentItem? assessmentItem;
+  final LessonPracticeQuestion? bankQuestion;
+  final LessonAnswerFormat format;
+  final String prompt;
+  final List<String> options;
+  final int? correctIndex;
+  final List<String> explanationSteps;
+  final String answerText;
+  final String? inputLabel;
+
+  bool get isTyped => format.isConstructedResponse;
+
+  LessonAnswerOutcome markChoice(int index) {
+    final bank = bankQuestion;
+    if (bank != null) {
+      return isLessonAnswerCorrect(bank.question, index)
+          ? LessonAnswerOutcome.correct
+          : LessonAnswerOutcome.incorrect;
+    }
+    return assessmentItem!.markChoice(index);
+  }
+
+  LessonAnswerOutcome markTyped(String input) =>
+      assessmentItem?.markTyped(input) ?? LessonAnswerOutcome.invalid;
+}
 
 /// Resolves a lesson's curated practice items against the live question
 /// pack through [PracticeAvailabilityResolver] (the existing loader, with
@@ -68,5 +130,28 @@ class LessonPracticeResolver {
       ));
     }
     return resolved;
+  }
+
+  /// The playable entries of `lesson.practiceSessions[sessionIndex]`.
+  /// Assessment sessions need no I/O; bank sessions go through
+  /// [resolveSession] unchanged.
+  static Future<List<LessonPracticeEntry>> resolveEntries(
+    Lesson lesson,
+    int sessionIndex,
+  ) async {
+    final sessions = lesson.practiceSessions;
+    final session = sessions[sessionIndex % sessions.length];
+    if (session.isAssessment) {
+      final pack = lesson.assessment!;
+      return [
+        for (final ref in session.refs)
+          LessonPracticeEntry.assessment(pack.item(ref)!),
+      ];
+    }
+    final questions = await resolveSession(lesson, session.setSessionIndex);
+    return [
+      for (final q in questions)
+        LessonPracticeEntry.bank(q, lesson.practice.objectiveId),
+    ];
   }
 }

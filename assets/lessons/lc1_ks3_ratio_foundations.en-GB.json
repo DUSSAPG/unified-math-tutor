@@ -1,14 +1,14 @@
 {
   "lessonId": "lc1_ks3_ratio_foundations",
   "locale": "en-GB",
-  "contentVersion": 2,
+  "contentVersion": 3,
   "title": "Ratio: notation, simplifying and sharing",
-  "summary": "Learn what a ratio means, how to write it in its simplest form, how to find equivalent ratios, and how to share an amount in a part:part ratio.",
+  "summary": "Learn what a ratio means, how to write it in its simplest form, how to find equivalent ratios, and how to share an amount in a part:part or part:whole ratio.",
   "objectives": {
     "ks3_ratio.notation": "Use ratio notation a:b to compare two quantities, keeping the parts in the right order.",
     "ks3_ratio.simplify": "Write a ratio in its simplest form by dividing both parts by a common factor.",
     "ks3_ratio.equivalent": "Recognise equivalent ratios and use a scale factor to find a missing value.",
-    "ks3_ratio.share": "Share a total amount in a given part:part ratio, such as 5:3 between two people."
+    "ks3_ratio.share": "Share a total amount in a given ratio, either part:part (such as 5:3 between two people) or part:whole."
   },
   "prerequisites": {
     "number.times_tables_and_division": "Recall multiplication facts and use division to share equally.",
@@ -51,7 +51,7 @@
         "To share an amount in a ratio, first add the parts to find how many equal parts there are altogether.",
         "Divide the total by that number to find the size of one part. Then multiply by each part of the ratio.",
         "Check that the shares add back up to the total.",
-        "In this lesson the ratio always compares one share with another (part:part), so you add the parts to find the total number of parts.",
+        "When the ratio compares one share with another (part:part), add the parts to find the total number of parts.",
         "A part:whole ratio already gives the total number of parts. If red to all counters is 3:8 and there are 40 counters, one part is 40 ÷ 8 = 5, so 3 × 5 = 15 counters are red."
       ],
       "keyPoint": "Add the parts, find one part, then multiply."

@@ -1,0 +1,263 @@
+{
+  "packId": "lc2_ks3_ratio_assessment",
+  "locale": "en-GB",
+  "contentVersion": 1,
+  "objectiveLabels": {
+    "ks3_ratio.notation": "Ratio notation",
+    "ks3_ratio.simplify": "Simplifying ratios",
+    "ks3_ratio.equivalent": "Equivalent ratios",
+    "ks3_ratio.share": "Sharing in a ratio"
+  },
+  "objectiveEvidenceScopes": {
+    "ks3_ratio.notation": "Evidence comes from writing ratios in the right order, telling part:part from part:whole, and turning a ratio into a fraction of the whole.",
+    "ks3_ratio.simplify": "Evidence comes from simplifying ratios of whole numbers, including ratios given in different units.",
+    "ks3_ratio.equivalent": "Evidence comes from recognising equivalent ratios and finding missing values. Ratio Foundations answers from Rungs 2 and 3 also count, once per rung.",
+    "ks3_ratio.share": "Evidence comes from sharing in part:part and part:whole ratios, including from one share or from a difference. The lesson's bead questions count once in total."
+  },
+  "items": {
+    "lc2_ks3_ratio_assessment.notation_01": {
+      "prompt": "A pencil case holds 4 pencils and 9 pens. What is the ratio of pens to pencils?",
+      "steps": [
+        "The question asks for pens first, then pencils.",
+        "There are 9 pens and 4 pencils, so pens to pencils is 9:4.",
+        "4:9 would be pencils to pens: the order matters."
+      ],
+      "answerText": "9:4"
+    },
+    "lc2_ks3_ratio_assessment.notation_02": {
+      "prompt": "A netball team won 7 matches and lost 3. Write the ratio of wins to losses.",
+      "steps": [
+        "Wins come first in the question, then losses.",
+        "The team won 7 and lost 3, so wins to losses is 7:3.",
+        "7 and 3 have no common factor except 1, so 7:3 is already in its simplest form."
+      ],
+      "answerText": "7:3",
+      "inputLabel": "Ratio of wins to losses"
+    },
+    "lc2_ks3_ratio_assessment.notation_03": {
+      "prompt": "Orange juice and water are mixed in the ratio 3:5. What fraction of the drink is orange juice?",
+      "steps": [
+        "3:5 compares juice with water. It is a part:part ratio.",
+        "The whole drink has 3 + 5 = 8 equal parts.",
+        "Juice is 3 of those 8 parts, so juice is 3/8 of the drink.",
+        "3/5 compares juice with water only, not with the whole drink."
+      ],
+      "answerText": "3/8"
+    },
+    "lc2_ks3_ratio_assessment.notation_04": {
+      "prompt": "A class has 12 girls and 15 boys. Write the ratio of girls to the whole class.",
+      "steps": [
+        "This compares a part (the girls) with the whole class, so it is a part:whole ratio.",
+        "The whole class is 12 + 15 = 27 pupils.",
+        "Girls to the whole class is 12:27.",
+        "You may also simplify it: dividing both parts by 3 gives 4:9."
+      ],
+      "answerText": "12:27 (or 4:9)",
+      "inputLabel": "Ratio of girls to the whole class"
+    },
+    "lc2_ks3_ratio_assessment.notation_05": {
+      "prompt": "In a chess club, the ratio of adults to children is 2:3. What is the ratio of adults to all the members?",
+      "steps": [
+        "2:3 compares adults with children: it is part:part.",
+        "For every 2 adults there are 3 children, so every group of 2 + 3 = 5 members has 2 adults.",
+        "Adults to all the members is 2:5."
+      ],
+      "answerText": "2:5"
+    },
+    "lc2_ks3_ratio_assessment.notation_06": {
+      "prompt": "Every counter in a bag is either red or blue. The ratio of red counters to all the counters is 3:8. Write the ratio of red counters to blue counters.",
+      "steps": [
+        "3:8 compares red with all the counters: it is part:whole.",
+        "Out of every 8 counters, 3 are red, so 8 − 3 = 5 are blue.",
+        "Red to blue is 3:5."
+      ],
+      "answerText": "3:5",
+      "inputLabel": "Ratio of red to blue"
+    },
+    "lc2_ks3_ratio_assessment.simplify_01": {
+      "prompt": "Write 12:18 in its simplest form.",
+      "steps": [
+        "The highest common factor of 12 and 18 is 6.",
+        "Divide both parts by 6: 12 ÷ 6 = 2 and 18 ÷ 6 = 3.",
+        "2 and 3 have no common factor except 1, so the simplest form is 2:3.",
+        "4:6 and 6:9 are equivalent, but they can still be simplified."
+      ],
+      "answerText": "2:3"
+    },
+    "lc2_ks3_ratio_assessment.simplify_02": {
+      "prompt": "Write 15:25 in its simplest form.",
+      "steps": [
+        "The highest common factor of 15 and 25 is 5.",
+        "Divide both parts by 5: 15 ÷ 5 = 3 and 25 ÷ 5 = 5.",
+        "3 and 5 have no common factor except 1, so the simplest form is 3:5."
+      ],
+      "answerText": "3:5",
+      "inputLabel": "Simplest form"
+    },
+    "lc2_ks3_ratio_assessment.simplify_03": {
+      "prompt": "A school has 24 teachers and 36 teaching assistants. Write the ratio of teachers to teaching assistants in its simplest form.",
+      "steps": [
+        "Teachers come first: 24:36.",
+        "The highest common factor of 24 and 36 is 12.",
+        "Divide both parts by 12: 24 ÷ 12 = 2 and 36 ÷ 12 = 3.",
+        "The simplest form is 2:3. Dividing by 2, 3 or 6 instead leaves a ratio that can still be simplified."
+      ],
+      "answerText": "2:3",
+      "inputLabel": "Teachers to teaching assistants, simplest form"
+    },
+    "lc2_ks3_ratio_assessment.simplify_04": {
+      "prompt": "Write the ratio 40 cm : 2 m in its simplest form.",
+      "steps": [
+        "Both parts need the same unit. 2 m is 2 × 100 = 200 cm.",
+        "The ratio is 40:200.",
+        "The highest common factor of 40 and 200 is 40. Divide both parts by 40: 40 ÷ 40 = 1 and 200 ÷ 40 = 5.",
+        "The simplest form is 1:5. Without changing the units you would get 40:2 = 20:1, which compares different units."
+      ],
+      "answerText": "1:5"
+    },
+    "lc2_ks3_ratio_assessment.simplify_05": {
+      "prompt": "A film lasts 2 hours. The adverts before it last 45 minutes. Write the ratio of advert time to film time in its simplest form.",
+      "steps": [
+        "Both times need the same unit. 2 hours is 2 × 60 = 120 minutes.",
+        "Advert time comes first: 45:120.",
+        "The highest common factor of 45 and 120 is 15.",
+        "Divide both parts by 15: 45 ÷ 15 = 3 and 120 ÷ 15 = 8, so the simplest form is 3:8."
+      ],
+      "answerText": "3:8",
+      "inputLabel": "Advert time to film time, simplest form"
+    },
+    "lc2_ks3_ratio_assessment.simplify_06": {
+      "prompt": "Which of these ratios is already in its simplest form?",
+      "steps": [
+        "A ratio of whole numbers is in its simplest form when the only common factor of its parts is 1.",
+        "6:9 can be divided by 3, 4:10 by 2 and 14:7 by 7.",
+        "5 and 8 have no common factor except 1, so 5:8 is in its simplest form."
+      ],
+      "answerText": "5:8"
+    },
+    "lc2_ks3_ratio_assessment.equivalent_01": {
+      "prompt": "Which ratio is equivalent to 3:4?",
+      "steps": [
+        "Equivalent ratios multiply or divide both parts by the same non-zero number.",
+        "3 × 3 = 9 and 4 × 3 = 12, so 9:12 is equivalent to 3:4.",
+        "Adding the same number to both parts, as in 5:6 or 6:7, does not keep the ratio the same."
+      ],
+      "answerText": "9:12"
+    },
+    "lc2_ks3_ratio_assessment.equivalent_02": {
+      "prompt": "A recipe uses sugar and flour in the ratio 2:5. How many grams of flour go with 8 g of sugar?",
+      "steps": [
+        "Sugar is the first part of the ratio: 2:5 = 8:?",
+        "The scale factor from 2 to 8 is 8 ÷ 2 = 4.",
+        "Multiply the flour part by the same factor: 5 × 4 = 20.",
+        "Check: 8:20 divided by 4 is 2:5."
+      ],
+      "answerText": "20 g",
+      "inputLabel": "Flour in grams"
+    },
+    "lc2_ks3_ratio_assessment.equivalent_03": {
+      "prompt": "Yellow and blue paint are mixed in the ratio 3:7. A painter uses 28 litres of blue paint. How many litres of yellow paint are needed?",
+      "steps": [
+        "Blue is the second part of the ratio: 3:7 = ?:28.",
+        "The scale factor from 7 to 28 is 28 ÷ 7 = 4.",
+        "Multiply the yellow part by the same factor: 3 × 4 = 12.",
+        "Check: 12:28 divided by 4 is 3:7."
+      ],
+      "answerText": "12 litres",
+      "inputLabel": "Yellow paint in litres"
+    },
+    "lc2_ks3_ratio_assessment.equivalent_04": {
+      "prompt": "Complete the equivalent ratio: 12:16 = 3:?",
+      "steps": [
+        "The first part goes from 12 to 3, so it is divided by 12 ÷ 3 = 4.",
+        "Divide the second part by the same number: 16 ÷ 4 = 4.",
+        "So 12:16 = 3:4.",
+        "Subtracting 9 from both parts would give 3:7, which is not equivalent."
+      ],
+      "answerText": "4"
+    },
+    "lc2_ks3_ratio_assessment.equivalent_05": {
+      "prompt": "Complete the equivalent ratio: 4:6 = 10:?",
+      "steps": [
+        "4 does not go into 10 exactly, so first simplify 4:6. The highest common factor of 4 and 6 is 2: 4 ÷ 2 = 2 and 6 ÷ 2 = 3, so 4:6 = 2:3.",
+        "The scale factor from 2 to 10 is 10 ÷ 2 = 5.",
+        "Multiply the other part by the same factor: 3 × 5 = 15.",
+        "Check: 10:15 simplifies to 2:3, the same as 4:6."
+      ],
+      "answerText": "15",
+      "inputLabel": "Missing number"
+    },
+    "lc2_ks3_ratio_assessment.equivalent_06": {
+      "prompt": "A pancake recipe uses 4 cups of flour for every 3 cups of milk. How many cups of milk are needed with 12 cups of flour?",
+      "steps": [
+        "Flour to milk is 4:3, and flour is the part you know: 4:3 = 12:?",
+        "The scale factor from 4 to 12 is 12 ÷ 4 = 3.",
+        "Multiply the milk part by the same factor: 3 × 3 = 9.",
+        "Adding 8 to both parts would give 12:11, which is not equivalent to 4:3."
+      ],
+      "answerText": "9 cups"
+    },
+    "lc2_ks3_ratio_assessment.share_01": {
+      "prompt": "Amir and Bea share £45 in the ratio 2:7. How much does Bea get?",
+      "steps": [
+        "Add the parts: 2 + 7 = 9 equal parts.",
+        "Find one part: £45 ÷ 9 = £5.",
+        "Bea has 7 parts: 7 × £5 = £35.",
+        "Check: Amir gets 2 × £5 = £10, and £10 + £35 = £45."
+      ],
+      "answerText": "£35",
+      "inputLabel": "Bea's share in pounds"
+    },
+    "lc2_ks3_ratio_assessment.share_02": {
+      "prompt": "72 stickers are shared between Cal and Dee in the ratio 5:3. How many stickers does Cal get?",
+      "steps": [
+        "Add the parts: 5 + 3 = 8 equal parts.",
+        "Find one part: 72 ÷ 8 = 9 stickers.",
+        "Cal has 5 parts: 5 × 9 = 45 stickers.",
+        "Check: Dee gets 3 × 9 = 27, and 45 + 27 = 72."
+      ],
+      "answerText": "45"
+    },
+    "lc2_ks3_ratio_assessment.share_03": {
+      "prompt": "Red and white paint are mixed in the ratio 2:3. Ella uses 14 litres of red paint. How many litres of paint does she make altogether?",
+      "steps": [
+        "Red is 2 parts, and Ella uses 14 litres of red.",
+        "One part is 14 ÷ 2 = 7 litres.",
+        "The whole mix has 2 + 3 = 5 parts.",
+        "Altogether: 5 × 7 = 35 litres. Check: white is 3 × 7 = 21 litres, and 14 + 21 = 35."
+      ],
+      "answerText": "35 litres",
+      "inputLabel": "Total paint in litres"
+    },
+    "lc2_ks3_ratio_assessment.share_04": {
+      "prompt": "Fay and Gus share some sweets in the ratio 4:7. Gus gets 18 more sweets than Fay. How many sweets are there altogether?",
+      "steps": [
+        "Gus has 7 − 4 = 3 more parts than Fay.",
+        "Those 3 parts are 18 sweets, so one part is 18 ÷ 3 = 6 sweets.",
+        "Altogether there are 4 + 7 = 11 parts.",
+        "11 × 6 = 66 sweets. Check: Fay gets 24 and Gus gets 42, and 42 − 24 = 18."
+      ],
+      "answerText": "66"
+    },
+    "lc2_ks3_ratio_assessment.share_05": {
+      "prompt": "In a bag, the ratio of green counters to all the counters is 2:9. There are 54 counters. How many are green?",
+      "steps": [
+        "2:9 compares green with all the counters: it is part:whole. The 9 already stands for the whole bag, so do not add the parts.",
+        "One part is 54 ÷ 9 = 6 counters.",
+        "Green is 2 parts: 2 × 6 = 12 counters."
+      ],
+      "answerText": "12",
+      "inputLabel": "Number of green counters"
+    },
+    "lc2_ks3_ratio_assessment.share_06": {
+      "prompt": "The ratio of pupils who walk to school to all the pupils in a school is 3:10. There are 240 pupils. How many walk to school?",
+      "steps": [
+        "3:10 is part:whole: the 10 stands for all the pupils.",
+        "One part is 240 ÷ 10 = 24 pupils.",
+        "Pupils who walk are 3 parts: 3 × 24 = 72.",
+        "168 is the number of pupils who do not walk: 240 − 72 = 168."
+      ],
+      "answerText": "72"
+    }
+  }
+}

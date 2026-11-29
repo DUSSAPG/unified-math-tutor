@@ -4,6 +4,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter/services.dart';
 
 import '../models/lesson/lesson.dart';
+import '../models/lesson/lesson_assessment.dart';
 
 /// One row of `assets/lessons/index.json`.
 class LessonIndexEntry {
@@ -13,6 +14,7 @@ class LessonIndexEntry {
     required this.stage,
     required this.structureAsset,
     required this.textAssets,
+    this.assessment,
   });
 
   final String lessonId;
@@ -21,6 +23,22 @@ class LessonIndexEntry {
   final String structureAsset;
 
   /// Locale tag (e.g. `en-GB`) → text asset path.
+  final Map<String, String> textAssets;
+
+  /// The lesson's original assessment pack (LC-2), if it has one.
+  final LessonAssessmentIndexEntry? assessment;
+}
+
+/// The `assessment` object of an index row (LC-2).
+class LessonAssessmentIndexEntry {
+  const LessonAssessmentIndexEntry({
+    required this.packId,
+    required this.structureAsset,
+    required this.textAssets,
+  });
+
+  final String packId;
+  final String structureAsset;
   final Map<String, String> textAssets;
 }
 
@@ -64,12 +82,30 @@ class LessonCatalogService {
         throw FormatException(
             'Lesson index: "$id" has no $fallbackLocale text asset.');
       }
+      LessonAssessmentIndexEntry? assessment;
+      final a = e['assessment'];
+      if (a != null) {
+        if (a is! Map<String, dynamic>) {
+          throw FormatException('Lesson index: "$id" assessment malformed.');
+        }
+        final packTexts = (a['textAssets'] as Map).cast<String, String>();
+        if (!packTexts.containsKey(fallbackLocale)) {
+          throw FormatException('Lesson index: "$id" assessment has no '
+              '$fallbackLocale text asset.');
+        }
+        assessment = LessonAssessmentIndexEntry(
+          packId: a['packId'] as String,
+          structureAsset: a['structureAsset'] as String,
+          textAssets: Map.unmodifiable(packTexts),
+        );
+      }
       entries.add(LessonIndexEntry(
         lessonId: id,
         topicId: e['topicId'] as String,
         stage: e['stage'] as String,
         structureAsset: e['structureAsset'] as String,
         textAssets: Map.unmodifiable(texts),
+        assessment: assessment,
       ));
     }
     return List.unmodifiable(entries);
@@ -117,7 +153,26 @@ class LessonCatalogService {
         throw FormatException(
             'Lesson $lessonId: index mapping disagrees with its structure.');
       }
-      return lesson;
+      final a = entry.assessment;
+      if (a == null) return lesson;
+      // The pack's text follows the lesson's text locale where it exists,
+      // otherwise the fallback, so the two never mix languages silently.
+      final packLocale = a.textAssets.containsKey(lesson.locale)
+          ? lesson.locale
+          : fallbackLocale;
+      final packStructure =
+          jsonDecode(await _bundle.loadString(a.structureAsset))
+              as Map<String, dynamic>;
+      final packText =
+          jsonDecode(await _bundle.loadString(a.textAssets[packLocale]!))
+              as Map<String, dynamic>;
+      final pack = LessonAssessmentPack.bind(packStructure, packText, lesson);
+      if (pack.packId != a.packId) {
+        throw FormatException(
+            'Lesson $lessonId: index names pack "${a.packId}", '
+            'asset is "${pack.packId}".');
+      }
+      return lesson.withAssessment(pack);
     }();
   }
 

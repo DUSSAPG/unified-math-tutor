@@ -3,20 +3,23 @@ import 'package:go_router/go_router.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
 import '../../models/lesson/lesson.dart';
+import '../../models/lesson/lesson_assessment.dart';
 import '../../services/lesson_practice_resolver.dart';
 import '../../services/lesson_progress_service.dart';
+import '../../services/ratio_foundations_progress_service.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
 import 'lesson_widgets.dart';
 
-/// Practice and Results steps of the LC-1 journey.
+/// Practice and Results steps of the lesson journey.
 ///
-/// Plays one fixed session of the lesson's curated questions (rotating
-/// through the authored sessions), marks answers with the same rule as
-/// `PracticeScreen`, and shows the lesson's original step-by-step
-/// explanation after every Check. It does not use or change the main
-/// practice engine. Back, and "Back to lesson" on the results, return to
-/// the lesson.
+/// Plays one fixed session, rotating through `Lesson.practiceSessions`:
+/// the original assessment pack's sessions (LC-2; multiple choice and typed
+/// answers across every objective), then the referenced bank sessions
+/// (LC-1; marked with the same rule as `PracticeScreen`). The lesson's own
+/// step-by-step explanation is shown after every Check. It does not use or
+/// change the main practice engine. Back, and "Back to lesson" on the
+/// results, return to the lesson.
 class LessonPracticeScreen extends StatelessWidget {
   const LessonPracticeScreen({super.key, required this.lessonId});
 
@@ -39,91 +42,138 @@ class _PracticeView extends StatefulWidget {
 }
 
 class _PracticeViewState extends State<_PracticeView> {
-  List<LessonPracticeQuestion>? _questions;
-  int _sessionIndex = 0;
+  List<LessonPracticeEntry>? _entries;
+  LessonPracticeSessionRef? _session;
   int _index = 0;
   int? _selected;
-  bool _checked = false;
+  final TextEditingController _typed = TextEditingController();
+  bool _typedInvalid = false;
+  LessonAnswerOutcome? _outcome;
   bool _attemptRecorded = false;
   bool _showResults = false;
   final List<bool> _results = [];
 
   Lesson get _lesson => widget.lesson;
+  bool get _checked => _outcome != null;
 
   @override
   void initState() {
     super.initState();
+    _typed.addListener(_onTypedChanged);
     _startSession();
+  }
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  void _onTypedChanged() {
+    if (_typedInvalid) setState(() => _typedInvalid = false);
+    // Rebuild so Check enables as soon as there is something to check.
+    setState(() {});
   }
 
   Future<void> _startSession() async {
     final progress = LessonProgressService.instance;
     await progress.init();
     await progress.refreshForScopeChange();
-    final sessionIndex = progress.nextSessionIndex(
-        _lesson.lessonId, _lesson.practice.sessions.length);
-    final questions =
-        await LessonPracticeResolver.resolveSession(_lesson, sessionIndex);
+    // Ratio Foundations evidence is read (never written) for objectives
+    // the assessment pack maps it to.
+    final rf = RatioFoundationsProgressService.instance;
+    await rf.init();
+    await rf.refreshForScopeChange();
+    final sessions = _lesson.practiceSessions;
+    final sessionIndex =
+        progress.nextSessionIndex(_lesson.lessonId, sessions.length);
+    final entries =
+        await LessonPracticeResolver.resolveEntries(_lesson, sessionIndex);
     if (!mounted) return;
     setState(() {
-      _sessionIndex = sessionIndex;
-      _questions = questions;
+      _session = sessions[sessionIndex];
+      _entries = entries;
       _index = 0;
-      _selected = null;
-      _checked = false;
+      _resetQuestion();
       _attemptRecorded = false;
       _showResults = false;
       _results.clear();
     });
   }
 
+  void _resetQuestion() {
+    _selected = null;
+    _outcome = null;
+    _typedInvalid = false;
+    _typed.removeListener(_onTypedChanged);
+    _typed.clear();
+    _typed.addListener(_onTypedChanged);
+  }
+
+  bool get _canCheck {
+    if (_checked) return false;
+    final entry = _entries![_index];
+    return entry.isTyped ? _typed.text.trim().isNotEmpty : _selected != null;
+  }
+
   Future<void> _check() async {
-    final questions = _questions!;
-    final current = questions[_index];
-    final selected = _selected;
-    if (selected == null || _checked) return;
-    final correct = isLessonAnswerCorrect(current.question, selected);
+    if (!_canCheck) return;
+    final entry = _entries![_index];
+    final outcome = entry.isTyped
+        ? entry.markTyped(_typed.text)
+        : entry.markChoice(_selected!);
+    if (!outcome.isMarked) {
+      // Unreadable input is explained, not marked and not recorded.
+      setState(() => _typedInvalid = true);
+      return;
+    }
     setState(() {
-      _checked = true;
-      _results.add(correct);
+      _outcome = outcome;
+      _results.add(outcome.isCorrect);
     });
     final progress = LessonProgressService.instance;
+    final session = _session!;
     if (!_attemptRecorded) {
       _attemptRecorded = true;
       await progress.recordPracticeAttempted(
         lessonId: _lesson.lessonId,
         contentVersion: _lesson.contentVersion,
-        setId: _lesson.practice.setId,
-        sessionIndex: _sessionIndex,
+        setId: session.setId,
+        sessionIndex: session.setSessionIndex,
       );
     }
     await progress.recordQuestionAnswered(
       lessonId: _lesson.lessonId,
       contentVersion: _lesson.contentVersion,
-      objectiveId: _lesson.practice.objectiveId,
-      contentRef: current.item.contentRef,
-      sourceQuestionId: current.item.sourceQuestionId,
-      correct: correct,
+      objectiveId: entry.objectiveId,
+      contentRef: entry.contentRef,
+      sourceQuestionId: entry.sourceQuestionId,
+      correct: outcome.isCorrect,
+      itemContentVersion: entry.assessmentItem?.contentVersion,
+      answerFormat: entry.assessmentItem?.format.wireValue,
+      detail: outcome == LessonAnswerOutcome.equivalentNotSimplest
+          ? 'equivalent_not_simplest'
+          : null,
     );
   }
 
   Future<void> _next() async {
-    final questions = _questions!;
-    if (_index + 1 < questions.length) {
+    final entries = _entries!;
+    if (_index + 1 < entries.length) {
       setState(() {
         _index++;
-        _selected = null;
-        _checked = false;
+        _resetQuestion();
       });
       return;
     }
+    final session = _session!;
     await LessonProgressService.instance.recordPracticeSessionCompleted(
       lessonId: _lesson.lessonId,
       contentVersion: _lesson.contentVersion,
-      setId: _lesson.practice.setId,
-      sessionIndex: _sessionIndex,
+      setId: session.setId,
+      sessionIndex: session.setSessionIndex,
       correctCount: _results.where((r) => r).length,
-      questionCount: questions.length,
+      questionCount: entries.length,
     );
     if (!mounted) return;
     setState(() => _showResults = true);
@@ -141,13 +191,13 @@ class _PracticeViewState extends State<_PracticeView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
-    final questions = _questions;
+    final entries = _entries;
     final bottom = MediaQuery.viewPaddingOf(context).bottom + 24;
 
     Widget body;
-    if (questions == null) {
+    if (entries == null) {
       body = const Center(child: CircularProgressIndicator());
-    } else if (questions.isEmpty) {
+    } else if (entries.isEmpty) {
       body = Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -174,9 +224,9 @@ class _PracticeViewState extends State<_PracticeView> {
         child: _ResultsView(
           lesson: _lesson,
           correct: _results.where((r) => r).length,
-          total: questions.length,
+          total: entries.length,
           onAgain: () {
-            setState(() => _questions = null);
+            setState(() => _entries = null);
             _startSession();
           },
           onBack: _backToLesson,
@@ -189,11 +239,14 @@ class _PracticeViewState extends State<_PracticeView> {
         padding: EdgeInsets.fromLTRB(16, 12, 16, bottom),
         child: _QuestionView(
           lesson: _lesson,
-          question: questions[_index],
+          entry: entries[_index],
           index: _index,
-          total: questions.length,
+          total: entries.length,
           selected: _selected,
-          checked: _checked,
+          typed: _typed,
+          typedInvalid: _typedInvalid,
+          outcome: _outcome,
+          canCheck: _canCheck,
           onSelect: (i) => setState(() => _selected = i),
           onCheck: _check,
           onNext: _next,
@@ -212,22 +265,28 @@ class _PracticeViewState extends State<_PracticeView> {
 class _QuestionView extends StatelessWidget {
   const _QuestionView({
     required this.lesson,
-    required this.question,
+    required this.entry,
     required this.index,
     required this.total,
     required this.selected,
-    required this.checked,
+    required this.typed,
+    required this.typedInvalid,
+    required this.outcome,
+    required this.canCheck,
     required this.onSelect,
     required this.onCheck,
     required this.onNext,
   });
 
   final Lesson lesson;
-  final LessonPracticeQuestion question;
+  final LessonPracticeEntry entry;
   final int index;
   final int total;
   final int? selected;
-  final bool checked;
+  final TextEditingController typed;
+  final bool typedInvalid;
+  final LessonAnswerOutcome? outcome;
+  final bool canCheck;
   final ValueChanged<int> onSelect;
   final VoidCallback onCheck;
   final VoidCallback onNext;
@@ -236,14 +295,34 @@ class _QuestionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
-    final q = question.question;
-    final correct = selected != null && selected == q.correctIndex;
+    final checked = outcome != null;
     final isLast = index + 1 == total;
+    final objectiveLabel =
+        lesson.assessment?.objectiveLabels[entry.objectiveId];
+
+    final String feedback = switch (outcome) {
+      LessonAnswerOutcome.correct => l10n.lessonAnswerCorrect,
+      LessonAnswerOutcome.equivalentNotSimplest =>
+        l10n.lessonAnswerNotSimplest(entry.answerText),
+      _ => l10n.lessonAnswerIncorrect(entry.answerText),
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LessonStatusNotes(lesson: lesson),
+        if (objectiveLabel != null) ...[
+          Text(
+            l10n.lessonPracticeObjective(objectiveLabel),
+            key: const Key('lessonPracticeObjective'),
+            style: TextStyle(
+              color: colors.accent,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+        ],
         Text(
           l10n.lessonPracticeProgress(index + 1, total),
           key: const Key('lessonPracticeProgress'),
@@ -253,7 +332,7 @@ class _QuestionView extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            q.question,
+            entry.prompt,
             key: const Key('lessonPracticeStem'),
             style: TextStyle(
               color: colors.primaryText,
@@ -264,25 +343,34 @@ class _QuestionView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        for (var i = 0; i < q.options.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _OptionTile(
-              key: ValueKey('lessonPracticeOption-$i'),
-              text: q.options[i],
-              selected: selected == i,
-              checked: checked,
-              isCorrectOption: i == q.correctIndex,
-              onTap: checked ? null : () => onSelect(i),
+        if (entry.isTyped)
+          _TypedAnswerField(
+            entry: entry,
+            controller: typed,
+            invalid: typedInvalid,
+            enabled: !checked,
+            onSubmit: onCheck,
+          )
+        else
+          for (var i = 0; i < entry.options.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _OptionTile(
+                key: ValueKey('lessonPracticeOption-$i'),
+                text: entry.options[i],
+                selected: selected == i,
+                checked: checked,
+                isCorrectOption: i == entry.correctIndex,
+                onTap: checked ? null : () => onSelect(i),
+              ),
             ),
-          ),
         const SizedBox(height: AppSpacing.md),
         if (!checked)
           LessonPrimaryButton(
             key: const Key('lessonPracticeCheckButton'),
             label: l10n.lessonPracticeCheck,
             icon: Icons.check,
-            onPressed: selected == null ? null : onCheck,
+            onPressed: canCheck ? onCheck : null,
           )
         else ...[
           Semantics(
@@ -292,14 +380,12 @@ class _QuestionView extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: (correct ? colors.success : colors.warning)
+                color: (outcome!.isCorrect ? colors.success : colors.warning)
                     .withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                correct
-                    ? l10n.lessonAnswerCorrect
-                    : l10n.lessonAnswerIncorrect(q.options[q.correctIndex]),
+                feedback,
                 style: TextStyle(
                   color: colors.primaryText,
                   fontSize: 15,
@@ -316,7 +402,7 @@ class _QuestionView extends StatelessWidget {
               children: [
                 LessonHeading(l10n.lessonExplanationHeading, size: 16),
                 const SizedBox(height: 8),
-                for (var s = 0; s < question.item.explanationSteps.length; s++)
+                for (var s = 0; s < entry.explanationSteps.length; s++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: MergeSemantics(
@@ -332,7 +418,7 @@ class _QuestionView extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            question.item.explanationSteps[s],
+                            entry.explanationSteps[s],
                             style: TextStyle(
                               color: colors.primaryText,
                               fontSize: 15,
@@ -356,6 +442,57 @@ class _QuestionView extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Typed answer (LC-2). A labelled text field, so TalkBack announces the
+/// label, the helper text and any error; the keyboard's Done action runs
+/// Check. Unreadable input shows an error and is not marked.
+class _TypedAnswerField extends StatelessWidget {
+  const _TypedAnswerField({
+    required this.entry,
+    required this.controller,
+    required this.invalid,
+    required this.enabled,
+    required this.onSubmit,
+  });
+
+  final LessonPracticeEntry entry;
+  final TextEditingController controller;
+  final bool invalid;
+  final bool enabled;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final isRatio = entry.format == LessonAnswerFormat.ratio;
+    return TextField(
+      key: const Key('lessonPracticeTypedAnswer'),
+      controller: controller,
+      enabled: enabled,
+      // A ratio needs ':', which numeric keypads do not offer.
+      keyboardType: isRatio ? TextInputType.text : TextInputType.number,
+      textInputAction: TextInputAction.done,
+      autocorrect: false,
+      enableSuggestions: false,
+      onSubmitted: (_) => onSubmit(),
+      style: TextStyle(color: colors.primaryText, fontSize: 18),
+      decoration: InputDecoration(
+        labelText: entry.inputLabel,
+        helperText:
+            isRatio ? l10n.lessonTypedRatioHint : l10n.lessonTypedIntegerHint,
+        helperMaxLines: 3,
+        errorText: invalid
+            ? (isRatio
+                ? l10n.lessonTypedInvalidRatio
+                : l10n.lessonTypedInvalidInteger)
+            : null,
+        errorMaxLines: 3,
+        border: const OutlineInputBorder(),
+      ),
     );
   }
 }
@@ -507,10 +644,11 @@ class _ResultsView extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 l10n.lessonEvidenceThreshold(
-                  LessonProgressService.thresholdDistinctCorrect,
-                  LessonProgressService.thresholdRecentCorrect,
-                  LessonProgressService.thresholdRecentWindow,
+                  LessonEvidenceThreshold.minCorrectGroups,
+                  LessonEvidenceThreshold.minRecentCorrect,
+                  LessonEvidenceThreshold.recentWindow,
                 ),
+                key: const Key('lessonEvidenceThresholdText'),
                 style: TextStyle(color: colors.secondaryText, fontSize: 13),
               ),
               const SizedBox(height: 4),
@@ -540,10 +678,10 @@ class _ResultsView extends StatelessWidget {
   }
 }
 
-/// One lesson objective and its actual evidence state (LC-1R). Every
-/// objective is listed, so an objective without practice is visibly "Not
-/// assessed" rather than silently missing. Where the lesson has practice,
-/// the lesson's own scope text says exactly what that practice evidences.
+/// One lesson objective and its actual evidence state. Every objective is
+/// listed, so an objective without counted evidence is visibly "Not
+/// assessed yet" rather than silently missing. The pack's scope text says
+/// exactly what the objective's evidence comes from.
 class _ObjectiveEvidenceRow extends StatelessWidget {
   const _ObjectiveEvidenceRow({required this.lesson, required this.objective});
 
@@ -554,21 +692,26 @@ class _ObjectiveEvidenceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
-    final hasPractice = lesson.objectiveHasPractice(objective.id);
-    final state = LessonProgressService.instance.objectiveEvidence(
-      lessonId: lesson.lessonId,
+    final rf = RatioFoundationsProgressService.instance;
+    final summary = LessonProgressService.instance.objectiveEvidence(
+      lesson: lesson,
       objectiveId: objective.id,
-      objectiveHasPractice: hasPractice,
+      ratioFoundationsRecords:
+          rf.isInitialized ? rf.evidenceForCurrentScope : const [],
     );
+    final state = summary.state;
     final stateText = switch (state) {
       ObjectiveEvidenceState.notAssessed => l10n.lessonEvidenceNotAssessed,
-      ObjectiveEvidenceState.noEvidence => l10n.lessonEvidenceNoEvidence,
-      ObjectiveEvidenceState.practiceAttempted =>
-        l10n.lessonEvidencePracticeAttempted,
-      ObjectiveEvidenceState.belowThreshold =>
-        l10n.lessonEvidenceBelowThreshold,
+      ObjectiveEvidenceState.attempted => l10n.lessonEvidenceAttempted,
+      ObjectiveEvidenceState.developing => l10n.lessonEvidenceDeveloping,
       ObjectiveEvidenceState.thresholdMet => l10n.lessonEvidenceThresholdMet,
+      ObjectiveEvidenceState.reassessmentRequired =>
+        l10n.lessonEvidenceReassessment,
     };
+    final scope = lesson.assessment?.objectiveEvidenceScopes[objective.id] ??
+        (objective.id == lesson.practice.objectiveId
+            ? lesson.practice.evidenceScopeText
+            : null);
     return Padding(
       key: ValueKey('lessonObjectiveEvidence-${objective.id}'),
       padding: const EdgeInsets.only(top: 12),
@@ -590,10 +733,19 @@ class _ObjectiveEvidenceRow extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            if (hasPractice) ...[
+            if (summary.countedGroups > 0) ...[
               const SizedBox(height: 4),
               Text(
-                lesson.practice.evidenceScopeText,
+                l10n.lessonEvidenceCounts(
+                    summary.correctGroups, summary.countedGroups),
+                key: ValueKey('lessonEvidenceCounts-${objective.id}'),
+                style: TextStyle(color: colors.secondaryText, fontSize: 13),
+              ),
+            ],
+            if (scope != null && lesson.objectiveHasPractice(objective.id)) ...[
+              const SizedBox(height: 4),
+              Text(
+                scope,
                 key: ValueKey('lessonEvidenceScope-${objective.id}'),
                 style: TextStyle(color: colors.secondaryText, fontSize: 13),
               ),

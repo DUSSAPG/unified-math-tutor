@@ -5311,31 +5311,43 @@
   "@lessonEvidenceHeading": {
     "description": "Heading of the per-objective evidence list on lesson practice results (LC-1R)"
   },
-  "lessonEvidenceNotAssessed": "Not assessed: this lesson has no practice for this yet",
+  "lessonEvidenceNotAssessed": "Not assessed yet",
   "@lessonEvidenceNotAssessed": {
-    "description": "Objective evidence state: the lesson has no practice for this objective, so it cannot be judged (LC-1R)"
+    "description": "Objective evidence state: no counted evidence for this objective yet (LC-2)"
   },
-  "lessonEvidenceNoEvidence": "No practice answers yet",
-  "@lessonEvidenceNoEvidence": {
-    "description": "Objective evidence state: practice exists but nothing answered yet (LC-1)"
+  "lessonEvidenceAttempted": "Attempted: not enough evidence to judge yet",
+  "@lessonEvidenceAttempted": {
+    "description": "Objective evidence state: some counted answers, too few to judge (LC-2)"
   },
-  "lessonEvidencePracticeAttempted": "Practice attempted: not enough answers to judge yet",
-  "@lessonEvidencePracticeAttempted": {
-    "description": "Objective evidence state: some answers, too few to judge (LC-1R)"
-  },
-  "lessonEvidenceBelowThreshold": "Evidence below the threshold: keep practising",
-  "@lessonEvidenceBelowThreshold": {
-    "description": "Objective evidence state: enough answers, threshold not met (LC-1R)"
+  "lessonEvidenceDeveloping": "Developing: keep practising",
+  "@lessonEvidenceDeveloping": {
+    "description": "Objective evidence state: enough evidence to judge, threshold not met (LC-2)"
   },
   "lessonEvidenceThresholdMet": "Evidence threshold met in this practice",
   "@lessonEvidenceThresholdMet": {
     "description": "Objective evidence state: threshold met by the lesson's own practice; not a mastery claim (LC-1R)"
   },
-  "lessonEvidenceThreshold": "The threshold is at least {distinct} different questions right, and at least {recentCorrect} of your last {window} answers right.",
-  "@lessonEvidenceThreshold": {
-    "description": "Explains the evidence threshold used on lesson practice results (LC-1R)",
+  "lessonEvidenceReassessment": "Check again: newer answers or updated questions mean this needs reassessing",
+  "@lessonEvidenceReassessment": {
+    "description": "Objective evidence state: threshold met before but not by the current evidence (LC-2)"
+  },
+  "lessonEvidenceCounts": "Question types answered first time: {correct} right out of {counted}",
+  "@lessonEvidenceCounts": {
+    "description": "Counted evidence for one objective on lesson results (LC-2)",
     "placeholders": {
-      "distinct": {
+      "correct": {
+        "type": "int"
+      },
+      "counted": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceThreshold": "The threshold is at least {groups} different question types right first time, including at least one typed answer, and at least {recentCorrect} of the last {window} counted answers right. Repeats and near-identical questions only count once.",
+  "@lessonEvidenceThreshold": {
+    "description": "Explains the evidence threshold used on lesson practice results (LC-2)",
+    "placeholders": {
+      "groups": {
         "type": "int"
       },
       "recentCorrect": {
@@ -5343,6 +5355,40 @@
       },
       "window": {
         "type": "int"
+      }
+    }
+  },
+  "lessonPracticeObjective": "Objective: {objective}",
+  "@lessonPracticeObjective": {
+    "description": "Names the objective the current lesson practice question assesses (LC-2)",
+    "placeholders": {
+      "objective": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonTypedIntegerHint": "Type a whole number",
+  "@lessonTypedIntegerHint": {
+    "description": "Helper text under a typed whole-number answer field (LC-2)"
+  },
+  "lessonTypedRatioHint": "Type a ratio, for example 3:4",
+  "@lessonTypedRatioHint": {
+    "description": "Helper text under a typed ratio answer field (LC-2)"
+  },
+  "lessonTypedInvalidInteger": "Enter a whole number, for example 12.",
+  "@lessonTypedInvalidInteger": {
+    "description": "Shown when a typed whole-number answer cannot be read; the answer is not marked (LC-2)"
+  },
+  "lessonTypedInvalidRatio": "Enter a ratio of two whole numbers above zero, for example 3:4.",
+  "@lessonTypedInvalidRatio": {
+    "description": "Shown when a typed ratio cannot be read, including a zero part; the answer is not marked (LC-2)"
+  },
+  "lessonAnswerNotSimplest": "That ratio is equivalent, but it is not in its simplest form. The answer is {answer}.",
+  "@lessonAnswerNotSimplest": {
+    "description": "Feedback when a typed ratio is equivalent but not simplest where simplest form was asked (LC-2)",
+    "placeholders": {
+      "answer": {
+        "type": "String"
       }
     }
   },

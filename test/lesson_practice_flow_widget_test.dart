@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unified_math_tutor/models/lesson/lesson.dart';
+import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_practice_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_screen.dart';
 import 'package:unified_math_tutor/services/lesson_catalog_service.dart';
@@ -18,6 +19,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Lesson lesson;
   late List<LessonPracticeQuestion> session0;
+  late List<LessonPracticeEntry> assessment0;
+  late List<LessonPracticeEntry> assessment1;
 
   test('the real resolver binds session 0 to unchanged pack records', () async {
     lesson = await LessonCatalogService.instance
@@ -26,6 +29,13 @@ void main() {
     expect(session0.map((q) => q.item.contentRef), lesson.practice.sessions[0]);
     final session1 = await LessonPracticeResolver.resolveSession(lesson, 1);
     expect(session1.map((q) => q.item.contentRef), lesson.practice.sessions[1]);
+    // LC-2: the first two playable sessions are original assessment ones.
+    assessment0 = await LessonPracticeResolver.resolveEntries(lesson, 0);
+    assessment1 = await LessonPracticeResolver.resolveEntries(lesson, 1);
+    expect(
+        assessment0.map((e) => e.contentRef), lesson.assessment!.sessions[0]);
+    expect(
+        assessment1.map((e) => e.contentRef), lesson.assessment!.sessions[1]);
     for (final q in [...session0, ...session1]) {
       expect(q.record['id'], q.item.sourceQuestionId);
       expect(q.record['topicId'], 'ratio_proportion');
@@ -40,6 +50,8 @@ void main() {
       'practice: select, check, explanation, results, evidence, back to '
       'lesson, practise again rotates the session', (tester) async {
     setViewport(tester, pixel6aPortrait);
+    // The three assessment sessions come first; start at bank session 0.
+    await completePracticeSessions(lesson.assessment!.sessions.length);
     final router = lessonRouter('/topics/hub/lesson/$lessonId');
     await tester.pumpWidget(lessonApp(router));
     await pumpUntilFound(tester, find.byType(LessonScreen));
@@ -119,19 +131,19 @@ void main() {
     expect(find.byKey(const Key('lessonPracticeResults')), findsOneWidget);
     final correct = expectedCorrect.where((c) => c).length;
     expect(find.text('$correct of ${session0.length} correct'), findsOneWidget);
-    // Every objective is listed with its actual state (C-4).
+    // Every objective is listed with its actual state.
     for (final o in lesson.objectives) {
       expect(find.byKey(ValueKey('lessonObjectiveEvidence-${o.id}')),
           findsOneWidget,
           reason: '${o.id} must be visible on Results');
       expect(find.text(o.text), findsOneWidget);
     }
+    // LC-2: the ten bank questions share one template, so a whole bank
+    // session is one counted answer for sharing: too little to judge.
     expect(
-        find.byKey(
-            const ValueKey('lessonEvidence-ks3_ratio.share-belowThreshold')),
-        findsOneWidget,
-        reason: '5 answers, 4 distinct correct: judged, below the threshold');
-    expect(find.text('Evidence below the threshold: keep practising'),
+        find.byKey(const ValueKey('lessonEvidence-ks3_ratio.share-attempted')),
+        findsOneWidget);
+    expect(find.text('Question types answered first time: 1 right out of 1'),
         findsOneWidget);
     for (final id in [
       'ks3_ratio.notation',
@@ -140,22 +152,11 @@ void main() {
     ]) {
       expect(find.byKey(ValueKey('lessonEvidence-$id-notAssessed')),
           findsOneWidget,
-          reason: '$id has no practice in this lesson');
-      expect(find.byKey(ValueKey('lessonEvidenceScope-$id')), findsNothing);
+          reason: 'sharing answers never count for $id');
     }
-    expect(find.text('Not assessed: this lesson has no practice for this yet'),
-        findsNWidgets(3));
-    // The sharing evidence is described narrowly.
+    expect(find.text('Not assessed yet'), findsNWidgets(3));
     expect(
-        find.descendant(
-            of: find.byKey(
-                const ValueKey('lessonObjectiveEvidence-ks3_ratio.share')),
-            matching: find.text(lesson.practice.evidenceScopeText)),
-        findsOneWidget);
-    expect(
-        find.text('The threshold is at least 5 different questions right, '
-            'and at least 4 of your last 5 answers right.'),
-        findsOneWidget);
+        find.byKey(const Key('lessonEvidenceThresholdText')), findsOneWidget);
     expect(find.textContaining('mastered'), findsNothing);
     expect(find.textContaining('securely'), findsNothing);
 
@@ -169,7 +170,11 @@ void main() {
     expect(types.where((t) => t == 'practice_attempted'), hasLength(1));
     expect(types.where((t) => t == 'question_answered'),
         hasLength(session0.length));
-    expect(types.where((t) => t == 'practice_session_completed'), hasLength(1));
+    expect(
+        progress.evidenceForCurrentScope.where((e) =>
+            e['type'] == 'practice_session_completed' &&
+            e['setId'] == lesson.practice.setId),
+        hasLength(1));
     final answers = progress.evidenceForCurrentScope
         .where((e) => e['type'] == 'question_answered')
         .toList();
@@ -234,25 +239,24 @@ void main() {
   });
 
   testWidgets(
-      'Results at 2.0x landscape: all four objectives and their states are '
-      'reachable without overflow', (tester) async {
+      'Results at 2.0x landscape: an assessment session, typed and multiple '
+      'choice, and all four objective states reachable without overflow',
+      (tester) async {
     resetLessonServices();
     await initLessonServices(prefs: {'reduce_motion': true});
     setViewport(tester, pixel6aLandscape, textScale: 2.0);
     await tester.pumpWidget(
         lessonApp(lessonRouter('/topics/hub/lesson/$lessonId/practice')));
-    final count = lesson.practice.sessions.first.length;
-    for (var q = 0; q < count; q++) {
-      await pumpUntilFound(tester, find.text('Question ${q + 1} of $count'));
-      final option = find.byKey(const ValueKey('lessonPracticeOption-0'));
-      await tester.ensureVisible(option);
-      await tester.pump();
-      await tester.tap(option);
-      await tester.pump();
-      final check = find.byKey(const Key('lessonPracticeCheckButton'));
-      await tester.ensureVisible(check);
-      await tester.pump();
-      await tapAndSettle(tester, check);
+    for (var q = 0; q < assessment0.length; q++) {
+      await pumpUntilFound(
+          tester, find.text('Question ${q + 1} of ${assessment0.length}'));
+      if (assessment0[q].isTyped) {
+        final field = find.byKey(const Key('lessonPracticeTypedAnswer'));
+        await tester.ensureVisible(field);
+        await tester.pump();
+        expect(tester.getSize(field).height, greaterThanOrEqualTo(48));
+      }
+      await answerAndCheck(tester, assessment0[q], correct: true);
       final next = find.byKey(const Key('lessonPracticeNextButton'));
       await tester.ensureVisible(next);
       await tester.pump();
@@ -265,18 +269,151 @@ void main() {
       await tester.ensureVisible(row);
       await tester.pump();
       expect(row, findsOneWidget);
-    }
-    for (final id in [
-      'ks3_ratio.notation',
-      'ks3_ratio.simplify',
-      'ks3_ratio.equivalent'
-    ]) {
-      expect(find.byKey(ValueKey('lessonEvidence-$id-notAssessed')),
+      // Two different question types per objective: not enough to judge.
+      expect(find.byKey(ValueKey('lessonEvidence-${o.id}-attempted')),
           findsOneWidget);
     }
-    expect(
-        find.byKey(const ValueKey('lessonObjectiveEvidence-ks3_ratio.share')),
-        findsOneWidget);
+    expect(find.text('Question types answered first time: 2 right out of 2'),
+        findsNWidgets(4));
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'assessment journey: objective label, typed answers with labelled '
+      'field, unreadable input is not marked, not-simplest feedback, Done '
+      'checks, two sessions reach the threshold for every objective',
+      (tester) async {
+    setViewport(tester, pixel6aPortrait);
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+        lessonApp(lessonRouter('/topics/hub/lesson/$lessonId/practice')));
+    final pack = lesson.assessment!;
+    var checkedUnreadable = false;
+    var checkedNotSimplest = false;
+    for (final session in [assessment0, assessment1]) {
+      for (var q = 0; q < session.length; q++) {
+        final entry = session[q];
+        await pumpUntilFound(
+            tester, find.text('Question ${q + 1} of ${session.length}'));
+        expect(find.text(entry.prompt), findsOneWidget);
+        expect(
+            find.text('Objective: ${pack.objectiveLabels[entry.objectiveId]}'),
+            findsOneWidget);
+        final next = find.byKey(const Key('lessonPracticeNextButton'));
+        final item = entry.assessmentItem!;
+        if (entry.isTyped) {
+          final field = find.byKey(const Key('lessonPracticeTypedAnswer'));
+          // The field is announced with its label.
+          expect(
+              find.bySemanticsLabel(RegExp(RegExp.escape(entry.inputLabel!))),
+              findsWidgets);
+          // Check stays disabled until something is typed.
+          final check = find.byKey(const Key('lessonPracticeCheckButton'));
+          expect(
+              tester
+                  .widget<FilledButton>(find.descendant(
+                      of: check,
+                      matching:
+                          find.byWidgetPredicate((w) => w is FilledButton)))
+                  .onPressed,
+              isNull);
+          if (!checkedUnreadable) {
+            checkedUnreadable = true;
+            await tester.enterText(field, '0:5 or so');
+            await tester.pump();
+            await tester.ensureVisible(check);
+            await tester.pump();
+            await tapAndSettle(tester, check);
+            expect(
+                find.byKey(const Key('lessonPracticeFeedback')), findsNothing,
+                reason: 'unreadable input is explained, not marked');
+            expect(find.textContaining('Enter a'), findsOneWidget);
+          }
+          if (!checkedNotSimplest &&
+              item.ratioAcceptance == RatioAcceptance.simplest) {
+            checkedNotSimplest = true;
+            final a = item.ratioAnswer!;
+            await tester.enterText(field, '${a[0] * 2}:${a[1] * 2}');
+            await tester.pump();
+            // The keyboard's Done action runs Check.
+            await tester.testTextInput.receiveAction(TextInputAction.done);
+            await pumpUntilFound(
+                tester, find.byKey(const Key('lessonPracticeFeedback')));
+            expect(
+                find.text('That ratio is equivalent, but it is not in its '
+                    'simplest form. The answer is ${entry.answerText}.'),
+                findsOneWidget);
+            // This is the item's first (incorrect) answer; its group is
+            // spent. Every other answer below is correct.
+            await tester.ensureVisible(next);
+            await tester.pump();
+            await tapAndSettle(tester, next);
+            continue;
+          }
+        }
+        await answerAndCheck(tester, entry, correct: true);
+        expect(
+            find.descendant(
+                of: find.byKey(const Key('lessonPracticeFeedback')),
+                matching: find.text('Correct')),
+            findsOneWidget);
+        for (final step in entry.explanationSteps) {
+          expect(find.text(step), findsOneWidget);
+        }
+        await tester.ensureVisible(next);
+        await tester.pump();
+        await tapAndSettle(tester, next);
+      }
+      await pumpUntilFound(
+          tester, find.byKey(const Key('lessonPracticeResults')));
+      if (identical(session, assessment0)) {
+        final again = find.byKey(const Key('lessonPractiseAgainButton'));
+        await tester.ensureVisible(again);
+        await tester.pump();
+        await tapAndSettle(tester, again);
+      }
+    }
+    expect(checkedUnreadable, isTrue);
+    expect(checkedNotSimplest, isTrue);
+    // After two sessions notation, simplifying and equivalent ratios have
+    // four question types each; sharing has three, because the second
+    // session repeats a first-session group, which does not count again.
+    // The one not-simplest answer still leaves simplifying with 3 types
+    // right (including a typed one) and 3 of the last 4 right.
+    for (final o in lesson.objectives) {
+      expect(find.byKey(ValueKey('lessonEvidence-${o.id}-thresholdMet')),
+          findsOneWidget,
+          reason: o.id);
+    }
+    String counts(int right, int counted) =>
+        'Question types answered first time: $right right out of $counted';
+    for (final (id, text) in [
+      ('ks3_ratio.notation', counts(4, 4)),
+      ('ks3_ratio.simplify', counts(3, 4)),
+      ('ks3_ratio.equivalent', counts(4, 4)),
+      ('ks3_ratio.share', counts(3, 3)),
+    ]) {
+      expect(
+          tester
+              .widget<Text>(find.byKey(ValueKey('lessonEvidenceCounts-$id')))
+              .data,
+          text,
+          reason: id);
+    }
+    final answers = LessonProgressService.instance.evidenceForCurrentScope
+        .where((e) => e['type'] == 'question_answered')
+        .toList();
+    expect(answers, hasLength(assessment0.length + assessment1.length),
+        reason: 'the unreadable attempt was not recorded');
+    expect(answers.where((a) => a['detail'] == 'equivalent_not_simplest'),
+        hasLength(1));
+    for (final a in answers) {
+      expect(a['itemContentVersion'], 1);
+      expect(
+          pack.item(a['contentRef'] as String)!.objectiveId, a['objectiveId']);
+    }
+    semantics.dispose();
     expect(tester.takeException(), isNull);
   });
 }

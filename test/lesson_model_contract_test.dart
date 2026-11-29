@@ -36,6 +36,13 @@ void main() {
       expect(File(texts['en-GB']!).existsSync(), isTrue);
       expect(entry['topicId'], lesson.topicId);
       expect(entry['stage'], lesson.stage);
+      // LC-2: the original assessment pack, structure and text.
+      final assessment = (entry['assessment'] as Map).cast<String, dynamic>();
+      expect(assessment['packId'], 'lc2_ks3_ratio_assessment');
+      expect(File(assessment['structureAsset'] as String).existsSync(), isTrue);
+      final aTexts = (assessment['textAssets'] as Map).cast<String, String>();
+      expect(aTexts.keys, ['en-GB']);
+      expect(File(aTexts['en-GB']!).existsSync(), isTrue);
     });
 
     test('pubspec declares the lessons asset folder', () {
@@ -48,7 +55,7 @@ void main() {
     test('stable ids, versions and review status', () {
       expect(lesson.lessonId, _lessonId);
       expect(lesson.schemaVersion, Lesson.supportedSchemaVersion);
-      expect(lesson.contentVersion, 2);
+      expect(lesson.contentVersion, 3);
       expect(lesson.reviewStatus, LessonReviewStatus.pendingEducationalReview,
           reason: 'newly authored content stays pending until reviewed');
       expect(lesson.locale, 'en-GB');
@@ -101,16 +108,19 @@ void main() {
           isNot(contains(LessonCurriculumCoverage.full)));
     });
 
-    test('the assessed sharing objective is narrowed to part:part', () {
+    test('the sharing objective names both ratio kinds it assesses (LC-2)', () {
       final share =
           lesson.objectives.singleWhere((o) => o.id == 'ks3_ratio.share');
+      // LC-2 adds original part:whole sharing questions, so the objective
+      // now names both kinds (LC-1R had narrowed it to part:part).
       expect(share.text, contains('part:part'));
-      expect(share.text, isNot(contains('part:whole')));
-      expect(lesson.summary, contains('part:part ratio'));
+      expect(share.text, contains('part:whole'));
+      expect(lesson.summary, contains('part:part or part:whole ratio'));
       expect(lesson.practice.evidenceScopeText,
           contains('finding the first part'));
       expect(lesson.practice.evidenceScopeText, contains('two-part ratio'));
-      // Only the sharing objective has practice; the others are not assessed.
+      // Without the LC-2 pack bound, only the bank (sharing) has practice;
+      // lesson_assessment_content_test covers the bound lesson.
       expect([
         for (final o in lesson.objectives)
           if (lesson.objectiveHasPractice(o.id)) o.id
@@ -226,7 +236,7 @@ void main() {
     test('text for a different lesson',
         () => expectBindError((s, t) => t['lessonId'] = 'other'));
     test('text for another content version',
-        () => expectBindError((s, t) => t['contentVersion'] = 3));
+        () => expectBindError((s, t) => t['contentVersion'] = 2));
     test('unsupported schema',
         () => expectBindError((s, t) => s['schemaVersion'] = 2));
     test('unknown review status',

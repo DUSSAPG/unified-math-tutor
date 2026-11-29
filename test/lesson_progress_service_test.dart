@@ -1,38 +1,52 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:unified_math_tutor/models/lesson/lesson.dart';
+import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/services/learner_profiles_service.dart';
 import 'package:unified_math_tutor/services/lesson_progress_service.dart';
 import 'package:unified_math_tutor/services/local_account_scope_token_store.dart';
 import 'package:unified_math_tutor/services/local_account_service.dart';
 import 'package:unified_math_tutor/services/onboarding_profile_service.dart';
 
-/// LC-1 progress evidence: viewed, completed, attempted, answered and
-/// objective evidence are separate, and only answered practice can move
-/// an objective's evidence state.
+/// Lesson progress evidence: viewed, completed, attempted, answered and
+/// objective evidence are separate, only answered practice can move an
+/// objective's evidence state, and stored LC-1 records stay valid.
 const _lesson = 'lc1_ks3_ratio_foundations';
-const _objective = 'ks3_ratio.share';
+const _share = 'ks3_ratio.share';
+const _bankSet = '$_lesson.practice_v1';
+
+Map<String, dynamic> _json(String path) =>
+    jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
 LessonProgressService get _p => LessonProgressService.instance;
 
-Future<void> _answer(int q, bool correct) => _p.recordQuestionAnswered(
+Future<void> _answerBank(int q, bool correct) => _p.recordQuestionAnswered(
       lessonId: _lesson,
       contentVersion: 1,
-      objectiveId: _objective,
+      objectiveId: _share,
       contentRef: '$_lesson.practice.q${q.toString().padLeft(2, '0')}',
       sourceQuestionId: 'src$q',
       correct: correct,
     );
 
-ObjectiveEvidenceState _state({bool hasPractice = true}) =>
-    _p.objectiveEvidence(
-      lessonId: _lesson,
-      objectiveId: _objective,
-      objectiveHasPractice: hasPractice,
-    );
-
 void main() {
+  late Lesson lesson;
+
+  setUpAll(() {
+    final base = Lesson.bind(_json('assets/lessons/$_lesson.json'),
+        _json('assets/lessons/$_lesson.en-GB.json'));
+    lesson = base.withAssessment(LessonAssessmentPack.bind(
+        _json('assets/lessons/lc2_ks3_ratio_assessment.json'),
+        _json('assets/lessons/lc2_ks3_ratio_assessment.en-GB.json'),
+        base));
+  });
+
+  ObjectiveEvidenceSummary evidence(String objectiveId) =>
+      _p.objectiveEvidence(lesson: lesson, objectiveId: objectiveId);
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await OnboardingProfileService.instance.init();
@@ -46,39 +60,35 @@ void main() {
     LocalAccountScopeTokenStore.instance.resetForTests();
   });
 
-  test('starts empty', () {
+  test('starts empty: every objective is not assessed', () {
     expect(_p.hasViewed(_lesson), isFalse);
     expect(_p.isCompleted(_lesson), isFalse);
     expect(_p.completedSessionCount(_lesson), 0);
-    expect(_state(), ObjectiveEvidenceState.noEvidence);
+    for (final o in lesson.objectives) {
+      expect(evidence(o.id).state, ObjectiveEvidenceState.notAssessed);
+    }
   });
 
-  test('viewing is not completion, and completion is not mastery', () async {
-    await _p.recordLessonViewed(_lesson, 1);
+  test('viewing and completing a lesson is never objective evidence', () async {
+    await _p.recordLessonViewed(_lesson, 3);
     expect(_p.hasViewed(_lesson), isTrue);
     expect(_p.isCompleted(_lesson), isFalse);
-    await _p.recordLessonCompleted(_lesson, 1);
+    await _p.recordLessonCompleted(_lesson, 3);
     expect(_p.isCompleted(_lesson), isTrue);
-    expect(_state(), ObjectiveEvidenceState.noEvidence,
-        reason: 'finishing a lesson never counts as mastery');
-  });
-
-  test('objectives without practice are never assessed', () async {
-    await _p.recordLessonCompleted(_lesson, 1);
-    for (var q = 1; q <= 6; q++) {
-      await _answer(q, true);
+    for (final o in lesson.objectives) {
+      expect(evidence(o.id).state, ObjectiveEvidenceState.notAssessed,
+          reason: 'finishing a lesson never counts as evidence for ${o.id}');
     }
-    expect(_state(hasPractice: false), ObjectiveEvidenceState.notAssessed);
   });
 
   test('evidence types are recorded separately with their details', () async {
-    await _p.recordLessonViewed(_lesson, 1);
+    await _p.recordLessonViewed(_lesson, 3);
     await _p.recordPracticeAttempted(
-        lessonId: _lesson, contentVersion: 1, setId: 's', sessionIndex: 0);
-    await _answer(1, true);
+        lessonId: _lesson, contentVersion: 3, setId: 's', sessionIndex: 0);
+    await _answerBank(1, true);
     await _p.recordPracticeSessionCompleted(
       lessonId: _lesson,
-      contentVersion: 1,
+      contentVersion: 3,
       setId: 's',
       sessionIndex: 0,
       correctCount: 1,
@@ -92,103 +102,61 @@ void main() {
       'practice_session_completed',
     ]);
     final answer = _p.evidenceForCurrentScope[2];
-    expect(answer['objectiveId'], _objective);
+    expect(answer['objectiveId'], _share);
     expect(answer['contentRef'], '$_lesson.practice.q01');
     expect(answer['sourceQuestionId'], 'src1');
     expect(answer['result'], 'correct');
+    expect(answer.containsKey('itemContentVersion'), isFalse,
+        reason: 'bank answers keep the LC-1 record shape');
     for (final e in _p.evidenceForCurrentScope) {
       expect(e['learnerScopeId'], _p.currentLearnerScopeId);
       expect(e['lessonId'], _lesson);
-      expect(e['contentVersion'], 1);
     }
   });
 
-  test('fewer answers than the window is "practice attempted", not judged',
+  test('assessment answers record item version, format and detail additively',
       () async {
-    for (var q = 1; q <= 4; q++) {
-      await _answer(q, true);
-      expect(_state(), ObjectiveEvidenceState.practiceAttempted,
-          reason: '$q answers is too few to judge, even if all correct');
-    }
-    await _answer(5, false);
-    expect(_state(), ObjectiveEvidenceState.belowThreshold,
-        reason: '5 answers can be judged; 4 distinct correct is below it');
+    await _p.recordQuestionAnswered(
+      lessonId: _lesson,
+      contentVersion: 3,
+      objectiveId: 'ks3_ratio.simplify',
+      contentRef: 'lc2_ks3_ratio_assessment.simplify_02',
+      correct: false,
+      itemContentVersion: 1,
+      answerFormat: 'ratio',
+      detail: 'equivalent_not_simplest',
+    );
+    final r = _p.evidenceForCurrentScope.single;
+    expect(r['itemContentVersion'], 1);
+    expect(r['answerFormat'], 'ratio');
+    expect(r['detail'], 'equivalent_not_simplest');
+    expect(r.containsKey('sourceQuestionId'), isFalse);
+    expect(r['result'], 'incorrect');
   });
 
-  test('threshold needs 5 distinct correct and 4 of the last 5', () async {
-    // The same question five times is not five distinct questions.
-    for (var i = 0; i < 5; i++) {
-      await _answer(1, true);
+  test('all ten bank questions together count as one evidence group', () async {
+    for (var q = 1; q <= 10; q++) {
+      await _answerBank(q, true);
     }
-    expect(_state(), ObjectiveEvidenceState.belowThreshold);
-    for (var q = 2; q <= 4; q++) {
-      await _answer(q, true);
+    final share = evidence(_share);
+    expect(share.countedGroups, 1,
+        reason: 'every bank question shares one template');
+    expect(share.state, ObjectiveEvidenceState.attempted);
+    for (final id in [
+      'ks3_ratio.notation',
+      'ks3_ratio.simplify',
+      'ks3_ratio.equivalent'
+    ]) {
+      expect(evidence(id).state, ObjectiveEvidenceState.notAssessed,
+          reason: 'sharing answers never count for $id');
     }
-    expect(_state(), ObjectiveEvidenceState.belowThreshold,
-        reason: 'only 4 distinct correct so far');
-    await _answer(5, true);
-    expect(_state(), ObjectiveEvidenceState.thresholdMet);
-    // Two recent wrong answers drop the recent window below 4 of 5.
-    await _answer(6, false);
-    await _answer(7, false);
-    expect(_state(), ObjectiveEvidenceState.belowThreshold);
-  });
-
-  test('existing LC-1 (content v1) progress is preserved and still counts',
-      () async {
-    final scope = _p.currentLearnerScopeId;
-    _p.resetForTests();
-    String v1(String type, [Map<String, Object> extra = const {}]) =>
-        jsonEncode({
-          'schemaVersion': 1,
-          'type': type,
-          'lessonId': _lesson,
-          'contentVersion': 1,
-          ...extra,
-          'timestamp': '2026-11-29T10:00:00.000Z',
-          'learnerScopeId': scope,
-        });
-    final stored = [
-      v1('lesson_viewed'),
-      v1('lesson_completed'),
-      for (var q = 1; q <= 5; q++)
-        v1('question_answered', {
-          'objectiveId': _objective,
-          'contentRef': '$_lesson.practice.q0$q',
-          'sourceQuestionId': 'src$q',
-          'result': 'correct',
-        }),
-      v1('practice_session_completed', {
-        'setId': 's',
-        'sessionIndex': 0,
-        'correctCount': 5,
-        'questionCount': 5,
-      }),
-    ];
-    SharedPreferences.setMockInitialValues(
-        {'lesson_evidence_v1_$scope': stored});
-    LocalAccountScopeTokenStore.instance.resetForTests();
-    await _p.init();
-    expect(_p.hasViewed(_lesson), isTrue);
-    expect(_p.isCompleted(_lesson), isTrue);
-    expect(_p.completedSessionCount(_lesson), 1);
-    expect(_state(), ObjectiveEvidenceState.thresholdMet,
-        reason: 'v1 answers refer to the same stable practice items');
-
-    // New (v2) evidence is appended; the v1 records are kept verbatim.
-    await _p.recordLessonViewed(_lesson, 2);
-    final prefs = await SharedPreferences.getInstance();
-    final after = prefs.getStringList('lesson_evidence_v1_$scope')!;
-    expect(after.take(stored.length), stored);
-    expect(after, hasLength(stored.length + 1));
-    expect(jsonDecode(after.last)['contentVersion'], 2);
   });
 
   test('session rotation follows completed sessions', () async {
     expect(_p.nextSessionIndex(_lesson, 2), 0);
     await _p.recordPracticeSessionCompleted(
       lessonId: _lesson,
-      contentVersion: 1,
+      contentVersion: 3,
       setId: 's',
       sessionIndex: 0,
       correctCount: 3,
@@ -197,7 +165,7 @@ void main() {
     expect(_p.nextSessionIndex(_lesson, 2), 1);
     await _p.recordPracticeSessionCompleted(
       lessonId: _lesson,
-      contentVersion: 1,
+      contentVersion: 3,
       setId: 's',
       sessionIndex: 1,
       correctCount: 3,
@@ -207,7 +175,7 @@ void main() {
   });
 
   test('evidence persists across a reload of the same scope', () async {
-    await _p.recordLessonCompleted(_lesson, 1);
+    await _p.recordLessonCompleted(_lesson, 3);
     _p.resetForTests();
     await _p.init();
     expect(_p.isCompleted(_lesson), isTrue);
@@ -229,7 +197,60 @@ void main() {
 
   test('nothing is recorded before init', () async {
     _p.resetForTests();
-    await _p.recordLessonCompleted(_lesson, 1);
+    await _p.recordLessonCompleted(_lesson, 3);
     expect(_p.evidenceForCurrentScope, isEmpty);
+  });
+
+  test('existing LC-1 (content v1) progress is preserved and still counts',
+      () async {
+    final scope = _p.currentLearnerScopeId;
+    _p.resetForTests();
+    String v1(String type, [Map<String, Object> extra = const {}]) =>
+        jsonEncode({
+          'schemaVersion': 1,
+          'type': type,
+          'lessonId': _lesson,
+          'contentVersion': 1,
+          ...extra,
+          'timestamp': '2026-11-29T10:00:00.000Z',
+          'learnerScopeId': scope,
+        });
+    final stored = [
+      v1('lesson_viewed'),
+      v1('lesson_completed'),
+      for (var q = 1; q <= 5; q++)
+        v1('question_answered', {
+          'objectiveId': _share,
+          'contentRef': '$_lesson.practice.q0$q',
+          'sourceQuestionId': 'src$q',
+          'result': 'correct',
+        }),
+      v1('practice_session_completed', {
+        'setId': _bankSet,
+        'sessionIndex': 0,
+        'correctCount': 5,
+        'questionCount': 5,
+      }),
+    ];
+    SharedPreferences.setMockInitialValues(
+        {'lesson_evidence_v1_$scope': stored});
+    LocalAccountScopeTokenStore.instance.resetForTests();
+    await _p.init();
+    expect(_p.hasViewed(_lesson), isTrue);
+    expect(_p.isCompleted(_lesson), isTrue);
+    expect(_p.completedSessionCount(_lesson), 1);
+    final share = evidence(_share);
+    expect(share.countedGroups, 1,
+        reason: 'the v1 bank answers still count, as one evidence group');
+    expect(share.correctGroups, 1);
+    expect(share.state, ObjectiveEvidenceState.attempted);
+
+    // New evidence is appended; the v1 records are kept verbatim.
+    await _p.recordLessonViewed(_lesson, 3);
+    final prefs = await SharedPreferences.getInstance();
+    final after = prefs.getStringList('lesson_evidence_v1_$scope')!;
+    expect(after.take(stored.length), stored);
+    expect(after, hasLength(stored.length + 1));
+    expect(jsonDecode(after.last)['contentVersion'], 3);
   });
 }

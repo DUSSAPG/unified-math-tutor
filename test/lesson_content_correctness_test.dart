@@ -183,7 +183,10 @@ void main() {
 
     test('part:part vs part:whole sharing illustration is correct', () {
       final text = all(section('share'));
-      expect(text, contains('(part:part), so you add the parts'));
+      expect(
+          text,
+          contains(
+              '(part:part), add the parts to find the total number of parts'));
       expect(text, contains('A part:whole ratio already gives the total'));
       // Red to all is 3:8 with 40 counters: one part 40 / 8 = 5, red 15.
       const part = 3, whole = 8, total = 40;

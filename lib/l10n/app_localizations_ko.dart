@@ -6411,27 +6411,55 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lessonEvidenceHeading => 'Evidence by objective';
 
   @override
-  String get lessonEvidenceNotAssessed =>
-      'Not assessed: this lesson has no practice for this yet';
+  String get lessonEvidenceNotAssessed => 'Not assessed yet';
 
   @override
-  String get lessonEvidenceNoEvidence => 'No practice answers yet';
+  String get lessonEvidenceAttempted =>
+      'Attempted: not enough evidence to judge yet';
 
   @override
-  String get lessonEvidencePracticeAttempted =>
-      'Practice attempted: not enough answers to judge yet';
-
-  @override
-  String get lessonEvidenceBelowThreshold =>
-      'Evidence below the threshold: keep practising';
+  String get lessonEvidenceDeveloping => 'Developing: keep practising';
 
   @override
   String get lessonEvidenceThresholdMet =>
       'Evidence threshold met in this practice';
 
   @override
-  String lessonEvidenceThreshold(int distinct, int recentCorrect, int window) {
-    return 'The threshold is at least $distinct different questions right, and at least $recentCorrect of your last $window answers right.';
+  String get lessonEvidenceReassessment =>
+      'Check again: newer answers or updated questions mean this needs reassessing';
+
+  @override
+  String lessonEvidenceCounts(int correct, int counted) {
+    return 'Question types answered first time: $correct right out of $counted';
+  }
+
+  @override
+  String lessonEvidenceThreshold(int groups, int recentCorrect, int window) {
+    return 'The threshold is at least $groups different question types right first time, including at least one typed answer, and at least $recentCorrect of the last $window counted answers right. Repeats and near-identical questions only count once.';
+  }
+
+  @override
+  String lessonPracticeObjective(String objective) {
+    return 'Objective: $objective';
+  }
+
+  @override
+  String get lessonTypedIntegerHint => 'Type a whole number';
+
+  @override
+  String get lessonTypedRatioHint => 'Type a ratio, for example 3:4';
+
+  @override
+  String get lessonTypedInvalidInteger =>
+      'Enter a whole number, for example 12.';
+
+  @override
+  String get lessonTypedInvalidRatio =>
+      'Enter a ratio of two whole numbers above zero, for example 3:4.';
+
+  @override
+  String lessonAnswerNotSimplest(String answer) {
+    return 'That ratio is equivalent, but it is not in its simplest form. The answer is $answer.';
   }
 
   @override

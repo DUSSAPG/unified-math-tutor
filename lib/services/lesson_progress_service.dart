@@ -3,11 +3,19 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/lesson/lesson.dart';
 import 'learner_profiles_service.dart';
 import 'learner_scope_resolver.dart';
 import 'local_account_scope_token_store.dart';
 import 'local_account_service.dart';
 import 'onboarding_profile_service.dart';
+import 'lesson_objective_evidence.dart';
+
+export 'lesson_objective_evidence.dart'
+    show
+        ObjectiveEvidenceState,
+        ObjectiveEvidenceSummary,
+        LessonEvidenceThreshold;
 
 /// The kinds of learning evidence a lesson records. Each is written only
 /// for a completed learner action (see [LessonProgressService]).
@@ -22,32 +30,6 @@ enum LessonEvidenceType {
   final String wireValue;
 }
 
-/// What the recorded practice evidence says about one objective (LC-1R).
-///
-/// Derived on read from `question_answered` records; never stored, so
-/// changing these states never rewrites learner data. Viewing or completing
-/// a lesson never moves an objective out of [notAssessed] or [noEvidence].
-/// [thresholdMet] means the evidence threshold
-/// ([LessonProgressService.thresholdRule]) is met by the lesson's own
-/// practice; it is not a claim of whole-objective mastery.
-enum ObjectiveEvidenceState {
-  /// The lesson has no practice for this objective, so it cannot be judged.
-  notAssessed,
-
-  /// Practice exists but nothing has been answered yet.
-  noEvidence,
-
-  /// Some answers recorded, but fewer than
-  /// [LessonProgressService.thresholdRecentWindow]: too few to judge.
-  practiceAttempted,
-
-  /// Enough answers to judge, and the threshold is not met.
-  belowThreshold,
-
-  /// The threshold is met.
-  thresholdMet,
-}
-
 /// Minimal, profile-scoped, local-only lesson evidence (LC-1).
 ///
 /// Follows `RatioFoundationsProgressService` exactly for scoping and
@@ -60,18 +42,6 @@ class LessonProgressService {
 
   static const _keyPrefix = 'lesson_evidence_v1_';
   static const schemaVersion = 1;
-
-  /// Evidence threshold for an objective with practice: at least
-  /// [thresholdDistinctCorrect] different questions answered correctly, and
-  /// at least [thresholdRecentCorrect] of the most recent
-  /// [thresholdRecentWindow] answers for that objective correct.
-  static const thresholdDistinctCorrect = 5;
-  static const thresholdRecentWindow = 5;
-  static const thresholdRecentCorrect = 4;
-  static const thresholdRule =
-      '>= $thresholdDistinctCorrect distinct correct questions and '
-      '>= $thresholdRecentCorrect of the last $thresholdRecentWindow answers '
-      'correct';
 
   SharedPreferences? _prefs;
   bool _initialized = false;
@@ -180,18 +150,30 @@ class LessonProgressService {
         'sessionIndex': sessionIndex,
       });
 
+  /// [sourceQuestionId] is set for referenced bank questions.
+  /// [itemContentVersion] and [answerFormat] are set for original
+  /// assessment items (LC-2); [detail] records why a typed answer was
+  /// marked wrong (e.g. `equivalent_not_simplest`). All additive: LC-1
+  /// records without them stay valid.
   Future<void> recordQuestionAnswered({
     required String lessonId,
     required int contentVersion,
     required String objectiveId,
     required String contentRef,
-    required String sourceQuestionId,
+    String? sourceQuestionId,
     required bool correct,
+    int? itemContentVersion,
+    String? answerFormat,
+    String? detail,
   }) =>
       _record(lessonId, contentVersion, LessonEvidenceType.questionAnswered, {
         'objectiveId': objectiveId,
         'contentRef': contentRef,
-        'sourceQuestionId': sourceQuestionId,
+        if (sourceQuestionId != null) 'sourceQuestionId': sourceQuestionId,
+        if (itemContentVersion != null)
+          'itemContentVersion': itemContentVersion,
+        if (answerFormat != null) 'answerFormat': answerFormat,
+        if (detail != null) 'detail': detail,
         'result': correct ? 'correct' : 'incorrect',
       });
 
@@ -225,35 +207,24 @@ class LessonProgressService {
   int nextSessionIndex(String lessonId, int sessionCount) =>
       completedSessionCount(lessonId) % sessionCount;
 
-  /// Evidence for one objective. Answers recorded under any earlier
-  /// `contentVersion` of the lesson still count: content versions change
-  /// the lesson's wording, and the practice items an answer refers to are
-  /// identified by their own stable `contentRef`.
-  ObjectiveEvidenceState objectiveEvidence({
-    required String lessonId,
+  /// Evidence for one objective of [lesson], derived on read from this
+  /// scope's answers (any lesson content version) and, through the lesson
+  /// pack's declared mappings only, from [ratioFoundationsRecords]. See
+  /// `lesson_objective_evidence.dart` for the rules. Never stored.
+  ObjectiveEvidenceSummary objectiveEvidence({
+    required Lesson lesson,
     required String objectiveId,
-    required bool objectiveHasPractice,
-  }) {
-    if (!objectiveHasPractice) return ObjectiveEvidenceState.notAssessed;
-    final answers = _of(lessonId, LessonEvidenceType.questionAnswered)
-        .where((e) => e['objectiveId'] == objectiveId)
-        .toList();
-    if (answers.isEmpty) return ObjectiveEvidenceState.noEvidence;
-    if (answers.length < thresholdRecentWindow) {
-      return ObjectiveEvidenceState.practiceAttempted;
-    }
-    final distinctCorrect = {
-      for (final a in answers)
-        if (a['result'] == 'correct') a['contentRef'],
-    }.length;
-    final recent = answers.sublist(answers.length - thresholdRecentWindow);
-    final recentCorrect = recent.where((a) => a['result'] == 'correct').length;
-    final met = distinctCorrect >= thresholdDistinctCorrect &&
-        recentCorrect >= thresholdRecentCorrect;
-    return met
-        ? ObjectiveEvidenceState.thresholdMet
-        : ObjectiveEvidenceState.belowThreshold;
-  }
+    Iterable<Map<String, dynamic>> ratioFoundationsRecords = const [],
+  }) =>
+      evaluateObjectiveEvidence(
+        objectiveId,
+        collectLessonEvidenceUnits(
+          lesson: lesson,
+          lessonRecords:
+              _evidence.where((e) => e['lessonId'] == lesson.lessonId),
+          ratioFoundationsRecords: ratioFoundationsRecords,
+        ),
+      );
 
   /// Test isolation only.
   void resetForTests() {

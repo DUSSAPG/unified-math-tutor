@@ -4,16 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
+import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_practice_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_worked_examples_screen.dart';
 import 'package:unified_math_tutor/services/learner_profiles_service.dart';
 import 'package:unified_math_tutor/services/lesson_catalog_service.dart';
+import 'package:unified_math_tutor/services/lesson_practice_resolver.dart';
 import 'package:unified_math_tutor/services/lesson_progress_service.dart';
 import 'package:unified_math_tutor/services/local_account_scope_token_store.dart';
 import 'package:unified_math_tutor/services/local_account_service.dart';
 import 'package:unified_math_tutor/services/local_preferences_service.dart';
 import 'package:unified_math_tutor/services/onboarding_profile_service.dart';
+import 'package:unified_math_tutor/services/ratio_foundations_progress_service.dart';
 
 import 'topic_learning_hub_test_utils.dart' show pumpUntil;
 
@@ -35,7 +38,26 @@ Future<void> initLessonServices({
 /// first loaded inside an earlier widget test's fake-async zone hangs.
 void resetLessonServices() {
   LessonProgressService.instance.resetForTests();
+  RatioFoundationsProgressService.instance.resetForTests();
   LocalAccountScopeTokenStore.instance.resetForTests();
+}
+
+/// Records [count] completed practice sessions so the next practice run
+/// starts at session [count] of `Lesson.practiceSessions` (LC-2: the
+/// assessment pack's sessions come first, then the bank sessions).
+Future<void> completePracticeSessions(int count) async {
+  final progress = LessonProgressService.instance;
+  await progress.init();
+  for (var i = 0; i < count; i++) {
+    await progress.recordPracticeSessionCompleted(
+      lessonId: lessonId,
+      contentVersion: 3,
+      setId: 'test-setup',
+      sessionIndex: i,
+      correctCount: 0,
+      questionCount: 0,
+    );
+  }
 }
 
 /// Loads the lesson outside any widget test's fake-async zone. Call from
@@ -132,3 +154,44 @@ void setViewport(WidgetTester tester, Size size, {double textScale = 1.0}) {
 
 const pixel6aPortrait = Size(412, 915);
 const pixel6aLandscape = Size(915, 412);
+
+/// The typed text that answers [entry] correctly (LC-2 typed items).
+String correctTypedAnswer(LessonPracticeEntry entry) {
+  final item = entry.assessmentItem!;
+  return switch (item.format) {
+    LessonAnswerFormat.integer => '${item.integerAnswer}',
+    LessonAnswerFormat.ratio =>
+      '${item.ratioAnswer![0]}:${item.ratioAnswer![1]}',
+    LessonAnswerFormat.multipleChoice => throw StateError('not typed'),
+  };
+}
+
+/// Answers the question on screen ([entry]) correctly or not, then Checks.
+/// Multiple choice taps an option; typed items enter text.
+Future<void> answerAndCheck(
+  WidgetTester tester,
+  LessonPracticeEntry entry, {
+  required bool correct,
+}) async {
+  if (entry.isTyped) {
+    final field = find.byKey(const Key('lessonPracticeTypedAnswer'));
+    await tester.ensureVisible(field);
+    await tester.pump();
+    final wrong = entry.format == LessonAnswerFormat.ratio ? '99:98' : '9999';
+    await tester.enterText(field, correct ? correctTypedAnswer(entry) : wrong);
+    await tester.pump();
+  } else {
+    final index = correct
+        ? entry.correctIndex!
+        : (entry.correctIndex! + 1) % entry.options.length;
+    final option = find.byKey(ValueKey('lessonPracticeOption-$index'));
+    await tester.ensureVisible(option);
+    await tester.pump();
+    await tester.tap(option);
+    await tester.pump();
+  }
+  final check = find.byKey(const Key('lessonPracticeCheckButton'));
+  await tester.ensureVisible(check);
+  await tester.pump();
+  await tapAndSettle(tester, check);
+}
