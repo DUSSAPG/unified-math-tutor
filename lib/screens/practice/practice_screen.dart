@@ -51,9 +51,17 @@ sealed class _ResolvedSessionOutcome {
 }
 
 class _ResolvedSessionReady extends _ResolvedSessionOutcome {
-  const _ResolvedSessionReady({required this.questions, required this.graphs});
+  const _ResolvedSessionReady({
+    required this.questions,
+    required this.graphs,
+    required this.topicIds,
+  });
   final List<QuestionItem> questions;
   final Map<String, GraphQuestion> graphs;
+
+  /// Display-only: each record's canonical `topicId` tag, keyed by
+  /// question id (see [topicIdFromPackJson]).
+  final Map<String, String> topicIds;
 }
 
 class _ResolvedSessionStageUnavailable extends _ResolvedSessionOutcome {
@@ -200,6 +208,14 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   List<QuestionItem> _questions = [];
   final Map<String, GraphQuestion> _graphsByQuestionId = {};
+
+  // Topic heading only (F-5b): each question's canonical topicId tag, and
+  // the single topic this session was filtered to (null for a genuinely
+  // topic-less, stage-wide session). Never used for selection, marking,
+  // progress or analytics, which keep using QuestionItem.topic and
+  // widget.selectedTopicId exactly as before.
+  final Map<String, String> _topicIdsByQuestionId = {};
+  String? _sessionTopicId;
   int _currentIndex = 0;
   int? _selectedOption;
   bool _checked = false;
@@ -302,6 +318,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     _graphsByQuestionId
       ..clear()
       ..addAll(resume.graphsByQuestionId);
+    _topicIdsByQuestionId
+      ..clear()
+      ..addAll(resume.topicIdsByQuestionId);
+    _sessionTopicId = resume.topicId;
     _currentIndex = resume.currentStep;
     _selectedOption = null;
     _checked = false;
@@ -466,13 +486,23 @@ class _PracticeScreenState extends State<PracticeScreen>
             _unavailableReason = _UnavailableReason.topic;
             _screenState = _ScreenState.unavailable;
           });
-        case _ResolvedSessionReady(:final questions, :final graphs):
+        case _ResolvedSessionReady(
+          :final questions,
+          :final graphs,
+          :final topicIds,
+        ):
           setState(() {
             _selectedStage = stage;
             _questions = questions;
             _graphsByQuestionId
               ..clear()
               ..addAll(graphs);
+            _topicIdsByQuestionId
+              ..clear()
+              ..addAll(topicIds);
+            // _loadSession filters to exactly this topic whenever it is
+            // non-null, in every mode, so it truthfully names the session.
+            _sessionTopicId = widget.selectedTopicId;
             _currentIndex = 0;
             _selectedOption = null;
             _checked = false;
@@ -534,6 +564,11 @@ class _PracticeScreenState extends State<PracticeScreen>
         return _ResolvedSessionReady(
           questions: selected.map(questionFromPackJson).toList(),
           graphs: graphs,
+          topicIds: <String, String>{
+            for (final json in selected)
+              if (topicIdFromPackJson(json) case final topicId?)
+                (json['id'] as String? ?? ''): topicId,
+          },
         );
     }
   }
@@ -554,6 +589,8 @@ class _PracticeScreenState extends State<PracticeScreen>
       _unavailableReason = null;
       _questions = [];
       _graphsByQuestionId.clear();
+      _topicIdsByQuestionId.clear();
+      _sessionTopicId = null;
       _currentIndex = 0;
       _selectedOption = null;
       _checked = false;
@@ -753,6 +790,8 @@ class _PracticeScreenState extends State<PracticeScreen>
         child: _SessionView(
           questions: _questions,
           graphsByQuestionId: _graphsByQuestionId,
+          topicIdsByQuestionId: _topicIdsByQuestionId,
+          sessionTopicId: _sessionTopicId,
           currentIndex: _currentIndex,
           selectedOption: _selectedOption,
           checked: _checked,
@@ -1007,9 +1046,12 @@ class _SetupView extends StatelessWidget {
                     (topicDrillAvailabilityByStage![stage] ?? true);
                 return Opacity(
                   opacity: available ? 1 : 0.4,
-                  child: GestureDetector(
+                  child: _SelectableControl(
+                    key: Key('practiceStageChip-$stage'),
+                    selected: sel,
                     onTap: available ? () => onStageSelected(stage) : null,
-                    child: Container(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Ink(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
@@ -1055,7 +1097,10 @@ class _SetupView extends StatelessWidget {
                     _examChoiceAvailable(exam, effectiveStage ?? '');
                 final sel = exam == selectedExam;
                 final label = _examChoiceLabel(l10n, exam);
-                return GestureDetector(
+                return _SelectableControl(
+                  key: Key('practiceExamChip-${exam.name}'),
+                  selected: sel,
+                  borderRadius: BorderRadius.circular(20),
                   onTap: !available
                       ? () => context.push('/upgrade')
                       : exam == _ExamChoice.entranceExamPrep
@@ -1067,9 +1112,11 @@ class _SetupView extends StatelessWidget {
                           // area instead of setting _selectedExam.
                           ? () => context.push('/entrance-exam')
                           : () => onExamSelected(exam),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: Ink(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: sel
                           ? colors.primaryAction.withValues(alpha: 0.14)
@@ -1154,9 +1201,16 @@ class _SetupView extends StatelessWidget {
               final sel = count == selectedCount;
               return Padding(
                 padding: const EdgeInsets.only(right: 10),
-                child: GestureDetector(
+                child: _SelectableControl(
+                  key: Key('practiceCountChip-$count'),
+                  selected: sel,
                   onTap: () => onCountSelected(count),
-                  child: Container(
+                  borderRadius: BorderRadius.circular(12),
+                  // The bare digit is not a meaningful name on its own;
+                  // reuse the visible group heading (already translated in
+                  // every locale) rather than adding a new string.
+                  semanticsLabel: '$count ${l10n.practiceQuestionsLabel}',
+                  child: Ink(
                     width: 72,
                     height: 44,
                     decoration: BoxDecoration(
@@ -1170,12 +1224,14 @@ class _SetupView extends StatelessWidget {
                       ),
                     ),
                     child: Center(
-                      child: Text(
-                        '$count',
-                        style: TextStyle(
-                          color: sel ? colors.accent : colors.primaryText,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '$count',
+                          style: TextStyle(
+                            color: sel ? colors.accent : colors.primaryText,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -1290,6 +1346,70 @@ class _SetupView extends StatelessWidget {
   }
 }
 
+// ─── Selectable control ───────────────────────────────────────────────────────
+
+/// Practice Accessibility Closure (F-3): every single-choice practice
+/// control — stage, exam, mode and question-count chips, and the answer
+/// options — is one merged semantics node carrying its visible name, the
+/// button role, its selected state within a single-choice group, its
+/// enabled state and its tap action. This is the same pattern as the
+/// Reading Size picker (Settings > Accessibility). InkWell rather than
+/// GestureDetector gives keyboard focus, a visible focus highlight (the
+/// callers paint with Ink, so the highlight is not hidden under an opaque
+/// Container) and Enter/Space activation.
+///
+/// For answer options, `selected` is only the learner's current choice; it
+/// never says whether that choice is correct.
+class _SelectableControl extends StatelessWidget {
+  const _SelectableControl({
+    super.key,
+    required this.selected,
+    required this.onTap,
+    required this.borderRadius,
+    required this.child,
+    this.semanticsLabel,
+    this.semanticsValue,
+    this.liveRegion = false,
+  });
+
+  final bool selected;
+  final VoidCallback? onTap;
+  final BorderRadius borderRadius;
+
+  /// Replaces the merged visible text as the node's name. Callers that set
+  /// it wrap their visible text in ExcludeSemantics so it is not read twice.
+  final String? semanticsLabel;
+
+  /// Read after the name (a value, not a hint, so it is spoken even when
+  /// TalkBack usage hints are off). Used for post-Check answer feedback.
+  final String? semanticsValue;
+  final bool liveRegion;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        inMutuallyExclusiveGroup: true,
+        selected: selected,
+        enabled: onTap != null,
+        label: semanticsLabel,
+        value: semanticsValue,
+        liveRegion: liveRegion,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: borderRadius,
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ─── Mode Card ────────────────────────────────────────────────────────────────
 
 class _ModeCard extends StatelessWidget {
@@ -1310,10 +1430,11 @@ class _ModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return InkWell(
+    return _SelectableControl(
+      selected: selected,
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
-      child: Container(
+      child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: selected
@@ -1379,6 +1500,8 @@ class _ModeCard extends StatelessWidget {
 class _SessionView extends StatelessWidget {
   final List<QuestionItem> questions;
   final Map<String, GraphQuestion> graphsByQuestionId;
+  final Map<String, String> topicIdsByQuestionId;
+  final String? sessionTopicId;
   final int currentIndex;
   final int? selectedOption;
   final bool checked;
@@ -1391,6 +1514,8 @@ class _SessionView extends StatelessWidget {
   const _SessionView({
     required this.questions,
     required this.graphsByQuestionId,
+    required this.topicIdsByQuestionId,
+    required this.sessionTopicId,
     required this.currentIndex,
     required this.selectedOption,
     required this.checked,
@@ -1417,343 +1542,426 @@ class _SessionView extends StatelessWidget {
     final graph = graphsByQuestionId[question.id];
     final isLast = currentIndex == questions.length - 1;
     final isCorrectAnswer = checked && selectedOption == question.correctIndex;
+    final compactLandscape = AppResponsive.isCompactLandscapePhone(context);
 
-    return Stack(
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Top bar: Exit + Question X of Y
-            Row(
+    // Practice Accessibility Closure (F-5a): Exit is one merged button node
+    // named by its visible label (the arrow icon has no semantics of its
+    // own). InkWell rather than GestureDetector gives keyboard focus and
+    // Enter/Space activation; onBack still opens the same confirmation.
+    final exitControl = MergeSemantics(
+      key: const Key('practiceExitControl'),
+      child: Semantics(
+        button: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onBack,
+            borderRadius: BorderRadius.circular(8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                GestureDetector(
-                  onTap: onBack,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.arrow_back,
-                          color: colors.primaryText, size: 20),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.practiceExit,
-                        style: TextStyle(
-                          color: colors.primaryText,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                if (secondsRemaining != null) ...[
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    // Critical countdown (<=30s) stays a fixed dark-red
-                    // badge regardless of theme, same treatment as other
-                    // fixed status badges in this sprint.
-                    decoration: BoxDecoration(
-                      color: secondsRemaining! <= 30
-                          ? const Color(0xFF3A0E0C)
-                          : colors.primaryAction.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.timer,
-                          size: 14,
-                          color: secondsRemaining! <= 30
-                              ? const Color(0xFFFF3B30)
-                              : colors.accent,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _formatSeconds(secondsRemaining!),
-                          style: TextStyle(
-                            color: secondsRemaining! <= 30
-                                ? const Color(0xFFFF3B30)
-                                : colors.accent,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
+                Icon(Icons.arrow_back, color: colors.primaryText, size: 20),
+                const SizedBox(width: 6),
                 Text(
-                  l10n.practiceQuestionOf(currentIndex + 1),
-                  style: TextStyle(color: colors.secondaryText, fontSize: 14),
+                  l10n.practiceExit,
+                  style: TextStyle(
+                    color: colors.primaryText,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            // Topic pill
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                decoration: BoxDecoration(
-                  color: colors.primaryAction.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+      ),
+    );
+
+    final Widget? timerBadge = secondsRemaining == null
+        ? null
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            // Critical countdown (<=30s) stays a fixed dark-red
+            // badge regardless of theme, same treatment as other
+            // fixed status badges in this sprint.
+            decoration: BoxDecoration(
+              color: secondsRemaining! <= 30
+                  ? const Color(0xFF3A0E0C)
+                  : colors.primaryAction.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.timer,
+                  size: 14,
+                  color: secondsRemaining! <= 30
+                      ? const Color(0xFFFF3B30)
+                      : colors.accent,
                 ),
-                child: FutureBuilder<TopicDisplay>(
-                  future: question.topic.isEmpty
-                      ? TopicCatalogService.instance.byId(
-                          'mixed_review',
-                          Localizations.localeOf(context),
-                        )
-                      : TopicCatalogService.instance.byRawLabel(
-                          question.topic,
-                          Localizations.localeOf(context),
-                        ),
-                  builder: (context, snapshot) {
-                    final title = snapshot.data?.title ??
-                        (question.topic.isEmpty
-                            ? l10n.practiceMixedReview
-                            : question.topic);
-                    return Text(
-                      title,
+                const SizedBox(width: 4),
+                Text(
+                  _formatSeconds(secondsRemaining!),
+                  style: TextStyle(
+                    color: secondsRemaining! <= 30
+                        ? const Color(0xFFFF3B30)
+                        : colors.accent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          );
+
+    final questionCounter = Text(
+      l10n.practiceQuestionOf(currentIndex + 1),
+      textAlign: TextAlign.end,
+      style: TextStyle(color: colors.secondaryText, fontSize: 14),
+    );
+
+    // Top bar: Exit + optional countdown + question number. The trailing
+    // group is end-aligned in the remaining width and the counter may wrap,
+    // so very large system text never overflows the row; when everything
+    // fits, the layout is the same as the old Spacer-based row.
+    final topBar = Row(
+      children: [
+        exitControl,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (timerBadge != null) ...[
+                timerBadge,
+                const SizedBox(width: 10),
+              ],
+              Flexible(child: questionCounter),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final topicPill = _TopicPill(
+      questionTopicId: topicIdsByQuestionId[question.id],
+      sessionTopicId: sessionTopicId,
+      rawTopic: question.topic,
+    );
+
+    final questionCard = Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: colors.cardSurface,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        MathNotationFormatter.format(question.question),
+        style: TextStyle(
+          color: colors.primaryText,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          height: 1.4,
+        ),
+      ),
+    );
+
+    final options = List.generate(question.options.length, (i) {
+      final label = i < _labels.length ? _labels[i] : '${i + 1}';
+      final isSelected = selectedOption == i;
+      final isCorrectOption = checked && i == question.correctIndex;
+      final isWrongOption = checked && isSelected && i != question.correctIndex;
+
+      final Color borderColor;
+      final Color bgColor;
+      final Color labelBgColor;
+      final Color labelTextColor;
+      final double borderWidth;
+
+      if (isCorrectOption) {
+        borderColor = colors.success;
+        bgColor = colors.success.withValues(alpha: 0.12);
+        labelBgColor = colors.success.withValues(alpha: 0.22);
+        labelTextColor = colors.success;
+        borderWidth = 2;
+      } else if (isWrongOption) {
+        borderColor = colors.error;
+        bgColor = colors.error.withValues(alpha: 0.12);
+        labelBgColor = colors.error.withValues(alpha: 0.22);
+        labelTextColor = colors.error;
+        borderWidth = 2;
+      } else if (isSelected) {
+        borderColor = colors.accent;
+        bgColor = colors.primaryAction.withValues(alpha: 0.12);
+        labelBgColor = colors.primaryAction.withValues(alpha: 0.22);
+        labelTextColor = colors.accent;
+        borderWidth = 2;
+      } else {
+        borderColor = colors.divider;
+        bgColor = colors.cardSurface;
+        labelBgColor = colors.divider;
+        labelTextColor = colors.secondaryText;
+        borderWidth = 1;
+      }
+
+      // Accessible correctness feedback: only after Check, and only on the
+      // learner's own choice, the node gains the same localised feedback
+      // the mascot card shows (success / encouragement), so the result is
+      // not carried by colour and icons alone. It is a live region at that
+      // moment, so the change is announced once; before Check no option
+      // carries any correctness information.
+      final String? feedback = checked && isSelected
+          ? (isCorrectOption ? l10n.mascotSuccess : l10n.mascotEncouragement)
+          : null;
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        // F-3: one node per option — "A, <option text>", button, selected
+        // only for the learner's current choice.
+        child: _SelectableControl(
+          key: Key('practiceOption$i'),
+          selected: isSelected,
+          semanticsValue: feedback,
+          liveRegion: feedback != null,
+          onTap: checked ? null : () => onOptionSelected(i),
+          borderRadius: BorderRadius.circular(12),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: borderColor, width: borderWidth),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: labelBgColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: labelTextColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    MathNotationFormatter.format(question.options[i]),
+                    style: TextStyle(color: colors.primaryText, fontSize: 15),
+                  ),
+                ),
+                if (isCorrectOption)
+                  Icon(Icons.check_circle, color: colors.success, size: 20),
+                if (isWrongOption)
+                  Icon(Icons.cancel, color: colors.error, size: 20),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+
+    // Explanation (shown after checking)
+    final Widget? explanation =
+        checked && question.explanation.trim().isNotEmpty
+            ? Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: colors.elevatedSurface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.divider),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.practiceExplanation,
                       style: TextStyle(
                         color: colors.accent,
                         fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            // D2.1 corrective pass: at Pixel 6a-class compact landscape
-            // (412px tall), the fixed-height mascot/progress card plus the
-            // top bar and topic pill left too little room for the question
-            // and answer options — real content was clipped or scrolled
-            // fully out of the initial view. The mascot card is decorative
-            // (progress/encouragement), not required to answer a question,
-            // so it's the one thing dropped here specifically to give that
-            // space back; portrait/tablet/desktop are unaffected. The
-            // learner still gets correct/incorrect signal from the
-            // per-option highlight below and, for a genuine milestone, the
-            // confetti overlay (which paints over everything, not in this
-            // fixed column, so it's unaffected by this).
-            if (!AppResponsive.isCompactLandscapePhone(context)) ...[
-              const MascotCard(compact: true),
-              const SizedBox(height: 12),
-            ] else if (isCorrectAnswer) ...[
-              // The full mascot card is gone at this viewport (see above),
-              // but a correct answer still deserves visible recognition —
-              // a small inline badge, not the fixed-height card, and never
-              // confetti (confetti stays reserved for genuine milestones,
-              // via MascotFuelService.celebrationSerial below). Inline in
-              // this Column, not an overlay, so it can never cover the
-              // question, options, or the Check/Next/Finish button.
-              const _CompactCorrectBadge(),
-              const SizedBox(height: 10),
-            ],
-            // Scrollable question + options
-            Expanded(
-              child: SingleChildScrollView(
-                primary: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Question card
-                    Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: colors.cardSurface,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        MathNotationFormatter.format(question.question),
-                        style: TextStyle(
-                          color: colors.primaryText,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                        ),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    if (graph != null) ...[
-                      SimpleGraphCard(graph: graph),
-                      const SizedBox(height: 14),
-                    ],
-                    // Answer options
-                    ...List.generate(question.options.length, (i) {
-                      final label =
-                          i < _labels.length ? _labels[i] : '${i + 1}';
-                      final isSelected = selectedOption == i;
-                      final isCorrectOption =
-                          checked && i == question.correctIndex;
-                      final isWrongOption =
-                          checked && isSelected && i != question.correctIndex;
+                    const SizedBox(height: 6),
+                    Text(
+                      MathNotationFormatter.format(question.explanation),
+                      style: TextStyle(
+                        color: colors.secondaryText,
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : null;
 
-                      final Color borderColor;
-                      final Color bgColor;
-                      final Color labelBgColor;
-                      final Color labelTextColor;
-                      final double borderWidth;
+    // Check Answer / Next Question button
+    final actionButton = FilledButton(
+      onPressed:
+          checked ? onNext : (selectedOption != null ? () => onCheck() : null),
+      style: FilledButton.styleFrom(
+        backgroundColor: checked
+            ? colors.success
+            : (selectedOption != null ? colors.primaryAction : colors.divider),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      child: Text(
+        checked
+            ? (isLast ? l10n.practiceFinishSession : l10n.practiceNextQuestion)
+            : l10n.practiceCheckAnswer,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      ),
+    );
 
-                      if (isCorrectOption) {
-                        borderColor = colors.success;
-                        bgColor = colors.success.withValues(alpha: 0.12);
-                        labelBgColor = colors.success.withValues(alpha: 0.22);
-                        labelTextColor = colors.success;
-                        borderWidth = 2;
-                      } else if (isWrongOption) {
-                        borderColor = colors.error;
-                        bgColor = colors.error.withValues(alpha: 0.12);
-                        labelBgColor = colors.error.withValues(alpha: 0.22);
-                        labelTextColor = colors.error;
-                        borderWidth = 2;
-                      } else if (isSelected) {
-                        borderColor = colors.accent;
-                        bgColor = colors.primaryAction.withValues(alpha: 0.12);
-                        labelBgColor =
-                            colors.primaryAction.withValues(alpha: 0.22);
-                        labelTextColor = colors.accent;
-                        borderWidth = 2;
-                      } else {
-                        borderColor = colors.divider;
-                        bgColor = colors.cardSurface;
-                        labelBgColor = colors.divider;
-                        labelTextColor = colors.secondaryText;
-                        borderWidth = 1;
-                      }
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: GestureDetector(
-                          key: Key('practiceOption$i'),
-                          onTap: checked ? null : () => onOptionSelected(i),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 14),
-                            decoration: BoxDecoration(
-                              color: bgColor,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                  color: borderColor, width: borderWidth),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: labelBgColor,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      label,
-                                      style: TextStyle(
-                                        color: labelTextColor,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    MathNotationFormatter.format(
-                                        question.options[i]),
-                                    style: TextStyle(
-                                        color: colors.primaryText,
-                                        fontSize: 15),
-                                  ),
-                                ),
-                                if (isCorrectOption)
-                                  Icon(Icons.check_circle,
-                                      color: colors.success, size: 20),
-                                if (isWrongOption)
-                                  Icon(Icons.cancel,
-                                      color: colors.error, size: 20),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                    // Explanation (shown after checking)
-                    if (checked && question.explanation.trim().isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: colors.elevatedSurface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: colors.divider),
-                        ),
+    return Stack(
+      children: [
+        if (compactLandscape)
+          // Practice Accessibility Closure (L-1): at Pixel 6a-class compact
+          // landscape with large system text (Android 2.0x), the stacked
+          // layout below left a ~30 px answer band, and the question
+          // scrolled away whenever the options were scrolled. Here the
+          // same pieces are arranged differently — no text is shrunk:
+          //  * one single-line header (Exit, timer, question number);
+          //  * the topic, question, graph, explanation and correct-answer
+          //    badge scroll in their own left pane, so the question stays
+          //    readable while the options move;
+          //  * the options scroll in the right pane, directly above Check /
+          //    Next, which is pinned and grows with the text;
+          //  * both panes are rebuilt per question, so question 2 starts at
+          //    its question and first option instead of inheriting question
+          //    1's scroll offset (the "no option visible" symptom).
+          // The two scroll views sit side by side, never nested. Portrait,
+          // tablet and desktop keep the original stacked layout.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              topBar,
+              const SizedBox(height: 8),
+              Expanded(
+                child: Row(
+                  key: ValueKey<int>(currentIndex),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        key: const Key('practiceQuestionPane'),
+                        primary: false,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              l10n.practiceExplanation,
-                              style: TextStyle(
-                                color: colors.accent,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: topicPill,
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              MathNotationFormatter.format(
-                                  question.explanation),
-                              style: TextStyle(
-                                color: colors.secondaryText,
-                                fontSize: 14,
-                                height: 1.4,
-                              ),
-                            ),
+                            const SizedBox(height: 8),
+                            // D2.1: a correct answer still gets visible
+                            // recognition at this viewport — the small
+                            // inline badge, never the fixed-height
+                            // MascotCard, never an overlay.
+                            if (isCorrectAnswer) ...[
+                              const _CompactCorrectBadge(),
+                              const SizedBox(height: 10),
+                            ],
+                            questionCard,
+                            if (graph != null) ...[
+                              const SizedBox(height: 14),
+                              SimpleGraphCard(graph: graph),
+                            ],
+                            if (explanation != null) ...[
+                              const SizedBox(height: 14),
+                              explanation,
+                            ],
+                            const SizedBox(height: 12),
                           ],
                         ),
                       ),
-                    const SizedBox(height: 12),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: SingleChildScrollView(
+                              key: const Key('practiceOptionsPane'),
+                              primary: false,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: options,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 54),
+                            child: actionButton,
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            // Check Answer / Next Question button
-            SizedBox(
-              height: 54,
-              child: FilledButton(
-                onPressed: checked
-                    ? onNext
-                    : (selectedOption != null ? () => onCheck() : null),
-                style: FilledButton.styleFrom(
-                  backgroundColor: checked
-                      ? colors.success
-                      : (selectedOption != null
-                          ? colors.primaryAction
-                          : colors.divider),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+            ],
+          )
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              topBar,
+              const SizedBox(height: 14),
+              // Topic pill
+              Align(alignment: Alignment.centerLeft, child: topicPill),
+              const SizedBox(height: 12),
+              // D2.1 corrective pass: the mascot/progress card is decorative
+              // (progress/encouragement), not required to answer a
+              // question, so compact landscape (above) drops it to give the
+              // question and options their space back; portrait, tablet
+              // and desktop keep it. The confetti overlay paints over
+              // everything, not in this column, so it's unaffected.
+              const MascotCard(compact: true),
+              const SizedBox(height: 12),
+              // Scrollable question + options. Keyed per question so each
+              // new question starts at its top; selecting an answer or
+              // checking it (which reveals the explanation) keeps the
+              // position, since neither changes currentIndex.
+              Expanded(
+                child: SingleChildScrollView(
+                  key: ValueKey<String>('practicePortraitScroll-$currentIndex'),
+                  primary: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      questionCard,
+                      const SizedBox(height: 14),
+                      if (graph != null) ...[
+                        SimpleGraphCard(graph: graph),
+                        const SizedBox(height: 14),
+                      ],
+                      ...options,
+                      if (explanation != null) explanation,
+                      const SizedBox(height: 12),
+                    ],
                   ),
                 ),
-                child: Text(
-                  checked
-                      ? (isLast
-                          ? l10n.practiceFinishSession
-                          : l10n.practiceNextQuestion)
-                      : l10n.practiceCheckAnswer,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
-                ),
               ),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
+              const SizedBox(height: 8),
+              SizedBox(height: 54, child: actionButton),
+              const SizedBox(height: 8),
+            ],
+          ),
         // D2.1 rewards-integrity fix: this used to fire on every correct
         // answer via a local per-question counter — confetti belongs to a
         // genuine milestone, not routine progress. It's now driven by
@@ -1787,6 +1995,133 @@ class _SessionView extends StatelessWidget {
   }
 }
 
+/// Practice Accessibility Closure (F-5b): the session's topic heading.
+///
+/// Resolved deterministically from the topic catalog, first match wins:
+///  1. the current question's canonical `topicId` tag;
+///  2. the topic the session was filtered to (Topic Drill, or a Topic-Hub
+///     Quick Start), when the question carries no usable tag;
+///  3. the question's stored skill/topic label, only when the catalog maps
+///     it explicitly (an id or alias, e.g. "Fractions multiply/divide");
+///  4. otherwise the existing localised "Mixed Review" label.
+/// A candidate counts only when the catalog has a real display entry for
+/// it, so a missing, blank or unknown id simply falls through. The heading
+/// never shows a raw internal id (e.g. `fractions_of_amount`) and never an
+/// id reformatted into a made-up title. Nothing here is written back: the
+/// question's stored topic and the session's topic id are unchanged, so
+/// progress and analytics keep their stable ids.
+///
+/// The lookup is created once per (inputs, locale) in State rather than in
+/// build, so rebuilds (e.g. the Timed Challenge countdown) neither repeat
+/// the catalog lookup nor make the heading flicker; it re-resolves only
+/// when the question (or locale) actually changes.
+class _TopicPill extends StatefulWidget {
+  const _TopicPill({
+    required this.questionTopicId,
+    required this.sessionTopicId,
+    required this.rawTopic,
+  });
+
+  final String? questionTopicId;
+  final String? sessionTopicId;
+  final String rawTopic;
+
+  @override
+  State<_TopicPill> createState() => _TopicPillState();
+}
+
+/// Number of topic-heading catalog lookups started — lets tests prove that
+/// rebuilds such as the countdown tick do not repeat the lookup.
+@visibleForTesting
+int debugPracticeTopicHeadingLookups = 0;
+
+class _TopicPillState extends State<_TopicPill> {
+  Future<String?>? _title;
+  (String?, String?, String)? _forInputs;
+  Locale? _forLocale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(_TopicPill oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refresh();
+  }
+
+  void _refresh() {
+    final locale = Localizations.localeOf(context);
+    final inputs = (
+      widget.questionTopicId,
+      widget.sessionTopicId,
+      widget.rawTopic,
+    );
+    if (_title != null && _forInputs == inputs && _forLocale == locale) {
+      return;
+    }
+    _forInputs = inputs;
+    _forLocale = locale;
+    debugPracticeTopicHeadingLookups++;
+    _title = _resolve(inputs, locale);
+  }
+
+  static Future<String?> _resolve(
+    (String?, String?, String) inputs,
+    Locale locale,
+  ) async {
+    final (questionTopicId, sessionTopicId, rawTopic) = inputs;
+    final catalog = TopicCatalogService.instance;
+    await catalog.load();
+    final candidates = <String?>[
+      questionTopicId,
+      sessionTopicId,
+      rawTopic.isEmpty ? 'mixed_review' : catalog.idForRawLabel(rawTopic),
+    ];
+    for (final id in candidates) {
+      if (id == null || id.trim().isEmpty) continue;
+      final display = await catalog.byId(id, locale);
+      // byId echoes the id itself as the title when there is no entry.
+      if (display.title != id) return display.title;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    return FutureBuilder<String?>(
+      future: _title,
+      builder: (context, snapshot) {
+        // Nothing (rather than a placeholder) for the moment the lookup
+        // takes, so no wrong title ever flashes.
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          key: const Key('practiceTopicPill'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: colors.primaryAction.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            snapshot.data ?? l10n.practiceMixedReview,
+            style: TextStyle(
+              color: colors.accent,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// D2.1 — the compact-landscape replacement for MascotCard's correct-
 /// answer recognition: a small, inline, non-blocking badge (icon + the
 /// same `mascotSuccess` message the full card already shows), never an
@@ -1804,37 +2139,45 @@ class _CompactCorrectBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
-    return AnimatedSwitcher(
-      duration: _reduceMotion || MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 200),
-      child: Container(
-        key: const Key('compactCorrectBadge'),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: colors.success.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.success.withValues(alpha: 0.4)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.sentiment_satisfied_alt,
-                color: colors.success, size: 20),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                l10n.mascotSuccess,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.success,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+    // Visual only: the same message is carried, once, by the learner's
+    // chosen option after Check (see _SessionView options).
+    return ExcludeSemantics(
+      child: AnimatedSwitcher(
+        duration: _reduceMotion || MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        child: Container(
+          key: const Key('compactCorrectBadge'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: colors.success.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.success.withValues(alpha: 0.4)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.sentiment_satisfied_alt,
+                color: colors.success,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  // Wraps rather than ellipsizing: the badge now sits at the
+                  // top of the scrollable question pane (half the width), so
+                  // large system text gets extra lines, never a cut message.
+                  l10n.mascotSuccess,
+                  style: TextStyle(
+                    color: colors.success,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

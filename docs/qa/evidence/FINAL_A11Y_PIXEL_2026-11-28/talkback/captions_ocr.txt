@@ -1,0 +1,32 @@
+== AF3_mathstudio
+03: TalkBack on
+07: Math Studio
+10: Back. Button
+14: Double-tap to activate
+== AF3_discovery
+01: TalkBack on (it
+02: Al: TalkBack on i
+04: | Discovery Library
+08: Back. Button |i#
+12: | Double-tap to activate
+== AF3_visualmaths
+01: TalkBack on
+04: Visual Maths
+08: Back. Button
+12: Double-tap to activate
+== AF3_labs
+01: TalkBack on
+02: spatial Cube Lab Rotate, fold and explore a labelled cube TalkBack on
+04: spatial Cube Lab Rotate, fold and explore a labelled cube Interactive Labs
+08: spatial Cube Lab Rotate, fold and explore a labelled cube Back. Button
+12: spatial Cube Lab Rotate, fold and explore a labelled cube Double-tap to activate
+== AF3_settings
+01: TalkBack on
+04: Settings
+07: Back. Button
+10: Double-tap to activate
+== AF3_accessibility
+03: TalkBack on
+06: Accessibility
+09: Adjust for comfort and readability
+15: Back. Button

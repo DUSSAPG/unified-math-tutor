@@ -17,3 +17,15 @@ QuestionItem questionFromPackJson(Map<String, dynamic> json) {
     difficulty: (json['difficulty'] ?? '').toString(),
   );
 }
+
+/// The record's canonical curriculum `topicId` tag (see
+/// tool/retag_practice_packs.dart), or `null` when it is absent, not a
+/// string, or blank. Display-only: it is used to look up the localised
+/// topic heading and is never written back into the [QuestionItem], so
+/// progress and analytics keep the stored topic they always had.
+String? topicIdFromPackJson(Map<String, dynamic> json) {
+  final value = json['topicId'];
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
