@@ -21,6 +21,7 @@ class ResolvedPracticeResume {
     required this.graphsByQuestionId,
     required this.currentStep,
     required this.selectedIndices,
+    this.topicIdsByQuestionId = const <String, String>{},
   });
 
   /// Carried through so the resumer never needs to re-read
@@ -47,6 +48,11 @@ class ResolvedPracticeResume {
   /// One entry per already-answered question (`questions[0..currentStep)`),
   /// in the same order — the learner's recorded choice for each.
   final List<int> selectedIndices;
+
+  /// Each reloaded record's canonical `topicId` tag, keyed by question id,
+  /// for the session's localised topic heading only. Records without a
+  /// valid tag are simply absent. Never used for selection or marking.
+  final Map<String, String> topicIdsByQuestionId;
 }
 
 /// The governed resume-destination mechanism for
@@ -99,6 +105,7 @@ class ContinueLearningDestinationResolver {
 
       final questions = <QuestionItem>[];
       final graphs = <String, GraphQuestion>{};
+      final topicIds = <String, String>{};
       for (final id in payload.questionIds) {
         final record = byId[id];
         if (record == null) {
@@ -111,6 +118,8 @@ class ContinueLearningDestinationResolver {
         questions.add(questionFromPackJson(record));
         final graph = GraphQuestion.fromQuestionJson(record);
         if (graph != null) graphs[id] = graph;
+        final topicId = topicIdFromPackJson(record);
+        if (topicId != null) topicIds[id] = topicId;
       }
 
       return ResolvedPracticeResume(
@@ -123,6 +132,7 @@ class ContinueLearningDestinationResolver {
         graphsByQuestionId: graphs,
         currentStep: checkpoint.currentStep,
         selectedIndices: payload.selectedIndices,
+        topicIdsByQuestionId: topicIds,
       );
     } catch (_) {
       // Pack failed to load/parse — unavailable, not a crash.

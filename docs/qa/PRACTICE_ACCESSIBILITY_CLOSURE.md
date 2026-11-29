@@ -5,7 +5,7 @@
 | Base | `f24e9b4` (PR #11 merge, `origin/feature/math-intelligence-v2`) |
 | Branch | `fix/practice-accessibility-closure`, isolated worktree `unified_math_tutor_practice_a11y_closure` |
 | Evidence checkpoint | `ed26d34`: the Pixel 6a acceptance report and its 43 evidence files, documentation only, SHA-256 verified, not amended |
-| Source changes | One local commit, `fix(a11y): complete practice selection and landscape accessibility`, on top of `ed26d34`. Not pushed |
+| Source changes | Local commit `be3ddd5` `fix(a11y): complete practice selection and landscape accessibility` on top of `ed26d34`, then the follow-up `fix(practice): resolve topic drill heading from topic catalogue` (§13). Neither pushed |
 | Device work | None. No Pixel, ADB or APK installation was used |
 | **Host result** | F-3 and L-1 are fixed, plus the four approved refinements (F-5a, F-5b, N-1, N-2). All checks pass (§7) |
 | **Recommendation** | **Host scope: GO.** Public release stays **NO-GO** until the Pixel 6a verification in §10 passes |
@@ -226,7 +226,7 @@ The generated `linux/`, `macos/` and `windows/` plugin files that Flutter rewrit
 | ID | Finding | Decision | Status |
 |---|---|---|---|
 | F-5a | Exit was a plain View, not focusable | Approved: one button node with keyboard support | **Done** (§4, item 6) |
-| F-5b | Raw skill ID in the topic heading | Approved: catalog title, otherwise the existing localised `practiceMixedReview`; no ID humanising | **Done** (§4, item 7) |
+| F-5b | Raw skill ID in the topic heading | Approved: catalog title, otherwise the existing localised `practiceMixedReview`; no ID humanising | **Done** (§4, item 7). The Pixel 6a acceptance then found the Topic Drill heading still read "Mixed Review"; **fixed afterwards on the host** (§13) |
 | N-1 | Portrait kept the scroll offset between questions | Approved: reset per question | **Done** (§4, item 8) |
 | N-2 | Correctness only by colour and icons | Approved: expose it after Check using existing localised text | **Done for the learner's choice** (§4, item 9). Naming the correct option needs a new key (§9) |
 | F-4 | Accessibility settings: tapping a card's label does not toggle the switch | Different component; not in this brief | Open |
@@ -298,3 +298,129 @@ Use the shared-device and data-preservation rules from the previous acceptance:
 | N-2 (host) | **GO** for the learner's choice. Naming the correct option is blocked on the new keys in §9 |
 | Scope limits | Met: one source file; no engine, marking, navigation, content, l10n or service change |
 | Public release | **NO-GO** until §11 passes on the Pixel 6a. F-4, F-2 and the §9 keys remain open |
+
+## 13. Subsequent fix: Topic Drill heading (2026-11-29, host only)
+
+This section records a fix made **after** the Pixel 6a acceptance session of 2026-11-28 (`docs/qa/PRACTICE_ACCESSIBILITY_PIXEL_ACCEPTANCE.md`). That session's FAIL for the Topic Drill heading stands as recorded. The fix below has not been run on the device.
+
+### 13.1 Defect and cause
+
+- **Observed on the Pixel 6a:** Fractions → Topic Drill (KS2) showed the heading "Mixed Review" ("Gemischte Wiederholung" in de-CH).
+- **Reproduced on the host** before any source change: a real KS2 Fractions Topic Drill, started through Start, rendered the heading "Mixed Review".
+- **Cause:**
+  - `questionFromPackJson` sets `QuestionItem.topic` from `topic ?? skill ?? strand`.
+  - Every KS2 Fractions record has skill `fractions_of_amount`, no `topic`, and `topicId: "fractions"`.
+  - `_TopicPill` looked up only the raw skill, found no catalog alias, and fell back as designed. The record's `topicId` and the session's selected topic were never consulted.
+- **Why the model was not changed:** `QuestionItem` lives in the shared `flutter_shared_models` package, which is outside this repo and used by other checkouts.
+
+### 13.2 Resolution order
+
+`_TopicPill` now tries these in order. The first one with a real display entry in the topic catalog wins:
+
+1. The current question's canonical `topicId` tag.
+2. The topic the session was filtered to:
+   - for a fresh session, `widget.selectedTopicId` (a Topic Drill or a Topic-Hub Quick Start, both filtered to that exact topic);
+   - on resume, the checkpoint's `topicId`.
+3. The stored skill or topic label, but only when the catalog maps it explicitly (an id, alias or localised title, as before).
+4. Otherwise, the existing localised `practiceMixedReview`.
+
+A missing, non-string, blank or unknown id falls through to the next step. Nothing is humanised (no underscore replacement), and no raw id is ever displayed.
+
+### 13.3 Changes
+
+| File | Change |
+|---|---|
+| `lib/services/practice_pack_question_mapper.dart` | New `topicIdFromPackJson(record)`. It returns the trimmed `topicId` string, or `null` when that is absent, non-string or blank. `questionFromPackJson` is unchanged |
+| `lib/services/continue_learning_destination_resolver.dart` | `ResolvedPracticeResume` gains an optional `topicIdsByQuestionId` (default empty), filled from the reloaded records. Validation and question order are unchanged |
+| `lib/screens/practice/practice_screen.dart` | See the list below |
+| `test/practice_topic_drill_heading_test.dart` | 12 tests (§13.5) |
+| `test/practice_topic_drill_heading_real_content_test.dart` | 3 real-content tests, in a separate file (§13.5) |
+
+In `practice_screen.dart`:
+- `_loadSession` collects each selected record's tag alongside the existing graph map. The shuffle, `take` and mapping are unchanged.
+- The state keeps a display-only `_topicIdsByQuestionId` and `_sessionTopicId`, both cleared on Exit.
+- `_TopicPill` takes `questionTopicId`, `sessionTopicId` and `rawTopic`. It caches its lookup per (inputs, locale), so countdown rebuilds do not repeat it.
+- A `@visibleForTesting` counter records the lookups.
+
+**Unchanged:**
+- question selection, marking, fuel and streaks;
+- the Continue Learning checkpoint, which still uses `topicId: widget.selectedTopicId`;
+- `PracticeContext.topic`, `SessionQuestionResult.topic` and session history, which all keep `QuestionItem.topic`;
+- localisation keys (none added or changed);
+- curriculum, packs, the catalog, navigation and layout;
+- the F-3 and L-1 code.
+
+### 13.4 Behaviour by session type
+
+| Session | Heading |
+|---|---|
+| Topic Drill KS2 Fractions | "Fractions" (de-CH "Brueche", the catalog's existing transliteration) |
+| Topic-Hub Quick Start for one topic | That topic's title |
+| Global Quick Start, Timed Challenge, Exam Simulator (no topic) | Each tagged question's own topic title; untagged rows show "Mixed Review" |
+| Resumed checkpoint | Each question's tag, else the checkpoint topic, else as above |
+
+Untagged rows exist today. For example, the 6,779 KS2 `addition_subtraction` and `multiplication_division` rows have `topicId: null`, which matches the curriculum content audit. They correctly show "Mixed Review". Giving them a title needs a curriculum or catalog decision, which is out of scope.
+
+### 13.5 Tests
+
+`practice_topic_drill_heading_test.dart` (12 tests):
+- **Helper:**
+  - `topicIdFromPackJson` accepts only a non-blank string; null, empty, blank, number and list values are rejected;
+  - the mapped `QuestionItem` keeps its skill topic.
+- **Resolution order:**
+  - the question tag resolves the heading, and wins over the session topic;
+  - an untagged question falls back to the selected topic;
+  - an explicitly mapped skill still resolves;
+  - a genuinely mixed session shows Mixed Review and never the raw skill;
+  - unknown and blank ids fall through without being shown, and an unknown tag falls back to the session topic.
+- **Locales:** en-GB shows "Fractions"; de-CH shows "Brueche", and its Mixed Review string contains no English.
+- **Transitions:**
+  - the heading goes Algebra → Fractions → Mixed Review across questions;
+  - there is one lookup per question and none for selecting or Check;
+  - `PracticeContext.topic` and the stored topics are still the raw skills.
+- **Real KS2 Fractions Topic Drill (the Pixel repro):** shows "Fractions", not "Mixed Review", and `PracticeContext.topic` is still `fractions_of_amount`.
+
+`practice_topic_drill_heading_real_content_test.dart` (3 tests):
+- the real resolver fills `topicIdsByQuestionId` for a real KS2 checkpoint with no session topic;
+- that resume shows "Brueche" in de-CH;
+- in a real Timed Challenge, over three countdown ticks (7:30 → 7:27) the heading stays present and the lookup is not repeated.
+
+These real-content cases are in their own file because `rootBundle` caches each asset-load future. A pack load still in flight when one widget test's fake-async zone ends never completes for later tests in the same process; here it showed up as a 30-second stall. This follows the existing practice of one real availability load per file.
+
+### 13.6 Verification
+
+- `flutter analyze`: no issues.
+- New heading tests: 15/15 passed.
+- Existing F-3/L-1 and practice tests, each file run separately, all passed:
+
+  | Test file | Tests |
+  |---|---|
+  | Selection semantics | 7 |
+  | Landscape text scale | 15 |
+  | Finalisation | 10 |
+  | Landscape | 11 |
+  | System text scaling | 8 |
+  | No-question total | 1 |
+  | Navigation | 2 |
+  | Continue Learning screen | 1 |
+  | Continue Learning resolver | 8 |
+  | Availability resolver | 14 |
+  | Content integrity | 12 |
+  | Topic mapping | 18 |
+  | Pack-tag drift | 8 |
+  | Unavailable state | 1 |
+  | Partial availability | 1 |
+  | Home entry | 1 |
+  | Locale disclosure | 6 |
+
+- Full suite: 265 files, excluding the known-hanging `practice_screen_continue_learning_resume_test.dart`. Result: **3,338 passed, 0 failed** in 7 batches of 40 (647, 372, 368, 446, 683, 770 and 52), up from 3,323 by the 15 new tests.
+- No distinction guard was weakened.
+- `dart format` finds nothing to change in the edited blocks. The base file's pre-existing unformatted regions were left alone.
+
+### 13.7 Status
+
+| Item | Decision |
+|---|---|
+| Topic Drill heading (host) | **GO** |
+| Topic Drill heading (Pixel 6a) | **Not yet verified on the device** |
+| Public release | **NO-GO**, unchanged. TalkBack speech still needs a manual Pixel pass, and F-4, F-2 and the §9 keys remain open |

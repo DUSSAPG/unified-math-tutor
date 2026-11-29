@@ -51,9 +51,17 @@ sealed class _ResolvedSessionOutcome {
 }
 
 class _ResolvedSessionReady extends _ResolvedSessionOutcome {
-  const _ResolvedSessionReady({required this.questions, required this.graphs});
+  const _ResolvedSessionReady({
+    required this.questions,
+    required this.graphs,
+    required this.topicIds,
+  });
   final List<QuestionItem> questions;
   final Map<String, GraphQuestion> graphs;
+
+  /// Display-only: each record's canonical `topicId` tag, keyed by
+  /// question id (see [topicIdFromPackJson]).
+  final Map<String, String> topicIds;
 }
 
 class _ResolvedSessionStageUnavailable extends _ResolvedSessionOutcome {
@@ -200,6 +208,14 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   List<QuestionItem> _questions = [];
   final Map<String, GraphQuestion> _graphsByQuestionId = {};
+
+  // Topic heading only (F-5b): each question's canonical topicId tag, and
+  // the single topic this session was filtered to (null for a genuinely
+  // topic-less, stage-wide session). Never used for selection, marking,
+  // progress or analytics, which keep using QuestionItem.topic and
+  // widget.selectedTopicId exactly as before.
+  final Map<String, String> _topicIdsByQuestionId = {};
+  String? _sessionTopicId;
   int _currentIndex = 0;
   int? _selectedOption;
   bool _checked = false;
@@ -302,6 +318,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     _graphsByQuestionId
       ..clear()
       ..addAll(resume.graphsByQuestionId);
+    _topicIdsByQuestionId
+      ..clear()
+      ..addAll(resume.topicIdsByQuestionId);
+    _sessionTopicId = resume.topicId;
     _currentIndex = resume.currentStep;
     _selectedOption = null;
     _checked = false;
@@ -466,13 +486,23 @@ class _PracticeScreenState extends State<PracticeScreen>
             _unavailableReason = _UnavailableReason.topic;
             _screenState = _ScreenState.unavailable;
           });
-        case _ResolvedSessionReady(:final questions, :final graphs):
+        case _ResolvedSessionReady(
+          :final questions,
+          :final graphs,
+          :final topicIds,
+        ):
           setState(() {
             _selectedStage = stage;
             _questions = questions;
             _graphsByQuestionId
               ..clear()
               ..addAll(graphs);
+            _topicIdsByQuestionId
+              ..clear()
+              ..addAll(topicIds);
+            // _loadSession filters to exactly this topic whenever it is
+            // non-null, in every mode, so it truthfully names the session.
+            _sessionTopicId = widget.selectedTopicId;
             _currentIndex = 0;
             _selectedOption = null;
             _checked = false;
@@ -534,6 +564,11 @@ class _PracticeScreenState extends State<PracticeScreen>
         return _ResolvedSessionReady(
           questions: selected.map(questionFromPackJson).toList(),
           graphs: graphs,
+          topicIds: <String, String>{
+            for (final json in selected)
+              if (topicIdFromPackJson(json) case final topicId?)
+                (json['id'] as String? ?? ''): topicId,
+          },
         );
     }
   }
@@ -554,6 +589,8 @@ class _PracticeScreenState extends State<PracticeScreen>
       _unavailableReason = null;
       _questions = [];
       _graphsByQuestionId.clear();
+      _topicIdsByQuestionId.clear();
+      _sessionTopicId = null;
       _currentIndex = 0;
       _selectedOption = null;
       _checked = false;
@@ -753,6 +790,8 @@ class _PracticeScreenState extends State<PracticeScreen>
         child: _SessionView(
           questions: _questions,
           graphsByQuestionId: _graphsByQuestionId,
+          topicIdsByQuestionId: _topicIdsByQuestionId,
+          sessionTopicId: _sessionTopicId,
           currentIndex: _currentIndex,
           selectedOption: _selectedOption,
           checked: _checked,
@@ -1461,6 +1500,8 @@ class _ModeCard extends StatelessWidget {
 class _SessionView extends StatelessWidget {
   final List<QuestionItem> questions;
   final Map<String, GraphQuestion> graphsByQuestionId;
+  final Map<String, String> topicIdsByQuestionId;
+  final String? sessionTopicId;
   final int currentIndex;
   final int? selectedOption;
   final bool checked;
@@ -1473,6 +1514,8 @@ class _SessionView extends StatelessWidget {
   const _SessionView({
     required this.questions,
     required this.graphsByQuestionId,
+    required this.topicIdsByQuestionId,
+    required this.sessionTopicId,
     required this.currentIndex,
     required this.selectedOption,
     required this.checked,
@@ -1601,7 +1644,11 @@ class _SessionView extends StatelessWidget {
       ],
     );
 
-    final topicPill = _TopicPill(rawTopic: question.topic);
+    final topicPill = _TopicPill(
+      questionTopicId: topicIdsByQuestionId[question.id],
+      sessionTopicId: sessionTopicId,
+      rawTopic: question.topic,
+    );
 
     final questionCard = Container(
       padding: const EdgeInsets.all(18),
@@ -1949,28 +1996,48 @@ class _SessionView extends StatelessWidget {
 }
 
 /// Practice Accessibility Closure (F-5b): the session's topic heading.
-/// Shows the topic catalog's localised display title for the question's
-/// topic. When the catalog has no display entry for it, the heading falls
-/// back to the existing localised "Mixed Review" label — never the raw
-/// internal skill id (e.g. `linear_equations_basic`), and never an id
-/// reformatted into a made-up title. The question's stored topic is not
-/// changed, so progress and analytics keep their stable ids.
 ///
-/// The lookup is created once per (topic, locale) in State rather than in
-/// build, so rebuilds (e.g. the Timed Challenge countdown) do not restart
-/// it and the heading does not flicker.
+/// Resolved deterministically from the topic catalog, first match wins:
+///  1. the current question's canonical `topicId` tag;
+///  2. the topic the session was filtered to (Topic Drill, or a Topic-Hub
+///     Quick Start), when the question carries no usable tag;
+///  3. the question's stored skill/topic label, only when the catalog maps
+///     it explicitly (an id or alias, e.g. "Fractions multiply/divide");
+///  4. otherwise the existing localised "Mixed Review" label.
+/// A candidate counts only when the catalog has a real display entry for
+/// it, so a missing, blank or unknown id simply falls through. The heading
+/// never shows a raw internal id (e.g. `fractions_of_amount`) and never an
+/// id reformatted into a made-up title. Nothing here is written back: the
+/// question's stored topic and the session's topic id are unchanged, so
+/// progress and analytics keep their stable ids.
+///
+/// The lookup is created once per (inputs, locale) in State rather than in
+/// build, so rebuilds (e.g. the Timed Challenge countdown) neither repeat
+/// the catalog lookup nor make the heading flicker; it re-resolves only
+/// when the question (or locale) actually changes.
 class _TopicPill extends StatefulWidget {
-  const _TopicPill({required this.rawTopic});
+  const _TopicPill({
+    required this.questionTopicId,
+    required this.sessionTopicId,
+    required this.rawTopic,
+  });
 
+  final String? questionTopicId;
+  final String? sessionTopicId;
   final String rawTopic;
 
   @override
   State<_TopicPill> createState() => _TopicPillState();
 }
 
+/// Number of topic-heading catalog lookups started — lets tests prove that
+/// rebuilds such as the countdown tick do not repeat the lookup.
+@visibleForTesting
+int debugPracticeTopicHeadingLookups = 0;
+
 class _TopicPillState extends State<_TopicPill> {
   Future<String?>? _title;
-  String? _forTopic;
+  (String?, String?, String)? _forInputs;
   Locale? _forLocale;
 
   @override
@@ -1987,25 +2054,39 @@ class _TopicPillState extends State<_TopicPill> {
 
   void _refresh() {
     final locale = Localizations.localeOf(context);
-    if (_title != null &&
-        _forTopic == widget.rawTopic &&
-        _forLocale == locale) {
+    final inputs = (
+      widget.questionTopicId,
+      widget.sessionTopicId,
+      widget.rawTopic,
+    );
+    if (_title != null && _forInputs == inputs && _forLocale == locale) {
       return;
     }
-    _forTopic = widget.rawTopic;
+    _forInputs = inputs;
     _forLocale = locale;
-    _title = _resolve(widget.rawTopic, locale);
+    debugPracticeTopicHeadingLookups++;
+    _title = _resolve(inputs, locale);
   }
 
-  static Future<String?> _resolve(String rawTopic, Locale locale) async {
+  static Future<String?> _resolve(
+    (String?, String?, String) inputs,
+    Locale locale,
+  ) async {
+    final (questionTopicId, sessionTopicId, rawTopic) = inputs;
     final catalog = TopicCatalogService.instance;
     await catalog.load();
-    final id =
-        rawTopic.isEmpty ? 'mixed_review' : catalog.idForRawLabel(rawTopic);
-    if (id == null) return null;
-    final display = await catalog.byId(id, locale);
-    // byId echoes the id itself as the title when there is no entry.
-    return display.title == id ? null : display.title;
+    final candidates = <String?>[
+      questionTopicId,
+      sessionTopicId,
+      rawTopic.isEmpty ? 'mixed_review' : catalog.idForRawLabel(rawTopic),
+    ];
+    for (final id in candidates) {
+      if (id == null || id.trim().isEmpty) continue;
+      final display = await catalog.byId(id, locale);
+      // byId echoes the id itself as the title when there is no entry.
+      if (display.title != id) return display.title;
+    }
+    return null;
   }
 
   @override
