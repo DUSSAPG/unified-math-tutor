@@ -5307,21 +5307,44 @@
       }
     }
   },
-  "lessonEvidenceHeading": "Evidence so far",
+  "lessonEvidenceHeading": "Evidence by objective",
   "@lessonEvidenceHeading": {
-    "description": "Heading of the objective evidence on lesson practice results (LC-1)"
+    "description": "Heading of the per-objective evidence list on lesson practice results (LC-1R)"
+  },
+  "lessonEvidenceNotAssessed": "Not assessed: this lesson has no practice for this yet",
+  "@lessonEvidenceNotAssessed": {
+    "description": "Objective evidence state: the lesson has no practice for this objective, so it cannot be judged (LC-1R)"
   },
   "lessonEvidenceNoEvidence": "No practice answers yet",
   "@lessonEvidenceNoEvidence": {
-    "description": "Objective evidence: nothing answered yet (LC-1)"
+    "description": "Objective evidence state: practice exists but nothing answered yet (LC-1)"
   },
-  "lessonEvidenceDeveloping": "Developing: keep practising",
-  "@lessonEvidenceDeveloping": {
-    "description": "Objective evidence: some answers, rule not yet met (LC-1)"
+  "lessonEvidencePracticeAttempted": "Practice attempted: not enough answers to judge yet",
+  "@lessonEvidencePracticeAttempted": {
+    "description": "Objective evidence state: some answers, too few to judge (LC-1R)"
   },
-  "lessonEvidenceDemonstrated": "Shown securely in practice",
-  "@lessonEvidenceDemonstrated": {
-    "description": "Objective evidence: mastery evidence rule met (LC-1)"
+  "lessonEvidenceBelowThreshold": "Evidence below the threshold: keep practising",
+  "@lessonEvidenceBelowThreshold": {
+    "description": "Objective evidence state: enough answers, threshold not met (LC-1R)"
+  },
+  "lessonEvidenceThresholdMet": "Evidence threshold met in this practice",
+  "@lessonEvidenceThresholdMet": {
+    "description": "Objective evidence state: threshold met by the lesson's own practice; not a mastery claim (LC-1R)"
+  },
+  "lessonEvidenceThreshold": "The threshold is at least {distinct} different questions right, and at least {recentCorrect} of your last {window} answers right.",
+  "@lessonEvidenceThreshold": {
+    "description": "Explains the evidence threshold used on lesson practice results (LC-1R)",
+    "placeholders": {
+      "distinct": {
+        "type": "int"
+      },
+      "recentCorrect": {
+        "type": "int"
+      },
+      "window": {
+        "type": "int"
+      }
+    }
   },
   "lessonEvidenceNote": "Based only on your practice answers, not on reading the lesson.",
   "@lessonEvidenceNote": {

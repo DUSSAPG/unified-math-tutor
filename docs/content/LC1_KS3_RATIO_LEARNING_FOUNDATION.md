@@ -41,8 +41,8 @@ new text file. The structure is never copied.
 
 | Kind | ID |
 |---|---|
-| Lesson | `lc1_ks3_ratio_foundations` (`contentVersion` 1, `schemaVersion` 1) |
-| Curriculum objectives | `eng_nc.ks3.ratio.notation_and_simplest_form`, `eng_nc.ks3.ratio.divide_in_a_ratio` |
+| Lesson | `lc1_ks3_ratio_foundations` (`contentVersion` 2 since LC-1R, `schemaVersion` 1) |
+| Curriculum objectives | `eng_nc.ks3.ratio.notation_and_simplest_form`, `eng_nc.ks3.ratio.divide_in_a_ratio`. These are **app-internal identifiers** (`curriculumObjectiveIdAuthority: app_internal`). They are not identifiers published by the Department for Education. Coverage of both is declared `partial` in `curriculumCoverage`. |
 | Learning objectives | `ks3_ratio.notation`, `ks3_ratio.simplify`, `ks3_ratio.equivalent`, `ks3_ratio.share` |
 | Prerequisites | `number.times_tables_and_division`, `number.common_factors` (topic `number_place_value`) |
 | Sections | `notation`, `simplify`, `equivalent`, `share` |
@@ -85,7 +85,7 @@ new text file. The structure is never copied.
 | What a ratio tells you | `ks3_ratio.notation` | Order matters; a:b compares parts and is not a fraction of the whole |
 | Simplifying a ratio | `ks3_ratio.simplify` | Divide every part by the highest common factor |
 | Equivalent ratios | `ks3_ratio.equivalent` | Multiply or divide every part by the same number; links to Ratio Foundations |
-| Sharing in a ratio | `ks3_ratio.share` | Total parts → value of one part → each share → check |
+| Sharing in a ratio | `ks3_ratio.share` | Total parts → value of one part → each share → check. The assessed objective is part:part only. One part:whole illustration (3:8 of 40 counters) is taught but not assessed. |
 
 ## 3. Validated worked examples
 
@@ -204,18 +204,29 @@ another scope are skipped.
 | `question_answered` | each Check, with `objectiveId`, `contentRef`, `sourceQuestionId` and the result |
 | `practice_session_completed` | Results, with the score |
 
-**Objective mastery** is derived from the evidence and never stored as a fact:
+**Objective evidence state** (`ObjectiveEvidenceState`, revised in LC-1R) is derived from the
+evidence on read and never stored as a fact:
 
-| State | Meaning |
-|---|---|
-| `notAssessed` | the objective has no practice items (today: notation, simplify and equivalent) |
-| `noEvidence` | no answers yet |
-| `developing` | answers exist, but the rule below is not met |
-| `demonstrated` | **≥ 5 distinct questions answered correctly** and **≥ 4 of the last 5 answers correct** |
+| State | Meaning | Results text |
+|---|---|---|
+| `notAssessed` | the lesson has no practice for this objective (today: notation, simplify and equivalent) | "Not assessed: this lesson has no practice for this yet" |
+| `noEvidence` | the objective has practice, but nothing has been answered yet | "No practice answers yet" |
+| `practiceAttempted` | fewer than 5 answers: too few to judge | "Practice attempted: not enough answers to judge yet" |
+| `belowThreshold` | at least 5 answers, threshold not met | "Evidence below the threshold: keep practising" |
+| `thresholdMet` | **≥ 5 distinct questions answered correctly** and **≥ 4 of the last 5 answers correct** | "Evidence threshold met in this practice" |
 
-**Completing a lesson is never mastery.** A test confirms that viewing plus completing still gives
-`noEvidence`. Repeating the same correct question five times gives only `developing`. The Results
-screen names each evidence type separately.
+**Completing a lesson never counts as evidence.** A test confirms that viewing and completing the
+lesson still gives `noEvidence`. Repeating the same correct question five times gives only
+`belowThreshold`. `thresholdMet` is not a claim that the whole objective is mastered.
+
+The Results screen lists **all four objectives** with their actual states. For sharing it also
+shows the lesson's narrow scope statement: "This evidence comes from one kind of question only:
+finding the first part when a total is shared in a two-part ratio." The screen also states the
+threshold itself.
+
+Stored evidence is unchanged by LC-1R: the same prefs key, record schema and event types. Answers
+recorded under content version 1 still count, because they refer to the same stable practice
+items (tested).
 
 ## 7. Rights and provenance
 
@@ -235,7 +246,8 @@ screen names each evidence type separately.
 
 ## 8. Test results
 
-Seven new test files, **59 tests**:
+Seven new test files, **59 tests** at LC-1. LC-1R adds 18 more, for **77**; see the appendix for
+the LC-1R results. The LC-1 counts were:
 
 | File | Tests | Covers |
 |---|---|---|

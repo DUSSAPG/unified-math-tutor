@@ -30,6 +30,23 @@ enum LessonReviewStatus {
       );
 }
 
+/// How much of a curriculum objective the lesson actually teaches. LC-1R
+/// records this per curriculum objective so a lesson can never imply it
+/// covers a whole programme-of-study statement when it does not.
+enum LessonCurriculumCoverage {
+  partial('partial'),
+  full('full');
+
+  const LessonCurriculumCoverage(this.wireValue);
+  final String wireValue;
+
+  static LessonCurriculumCoverage parse(String value) => values.firstWhere(
+        (c) => c.wireValue == value,
+        orElse: () =>
+            throw FormatException('Unknown curriculum coverage "$value".'),
+      );
+}
+
 class LessonObjective {
   const LessonObjective({
     required this.id,
@@ -130,6 +147,7 @@ class LessonPracticeSet {
     required this.selectionRule,
     required this.items,
     required this.sessions,
+    required this.evidenceScopeText,
   });
 
   final String setId;
@@ -144,6 +162,11 @@ class LessonPracticeSet {
   /// Fixed session compositions (lists of [LessonPracticeItem.contentRef]).
   /// Authored so no session repeats a question or a near-duplicate.
   final List<List<String>> sessions;
+
+  /// Learner-facing statement of exactly what this practice can evidence,
+  /// shown next to the objective's evidence state so a narrow question set
+  /// is never read as evidence for the whole objective.
+  final String evidenceScopeText;
 
   LessonPracticeItem itemFor(String contentRef) =>
       items.firstWhere((i) => i.contentRef == contentRef);
@@ -185,6 +208,8 @@ class Lesson {
     required this.topicId,
     required this.stage,
     required this.curriculumObjectiveIds,
+    required this.curriculumObjectiveIdAuthority,
+    required this.curriculumCoverage,
     required this.provenance,
     required this.locale,
     required this.title,
@@ -204,7 +229,19 @@ class Lesson {
   final String curriculumMapping;
   final String topicId;
   final String stage;
+
+  /// Curriculum objective identifiers such as `eng_nc.ks3.ratio.*`. These are
+  /// this app's own identifiers for programme-of-study statements, not
+  /// identifiers published by the Department for Education (see
+  /// [curriculumObjectiveIdAuthority]).
   final List<String> curriculumObjectiveIds;
+
+  /// Who issues [curriculumObjectiveIds]. The only supported value is
+  /// `app_internal`.
+  final String curriculumObjectiveIdAuthority;
+
+  /// Teaching coverage for each of [curriculumObjectiveIds].
+  final Map<String, LessonCurriculumCoverage> curriculumCoverage;
   final LessonProvenance provenance;
 
   /// The locale whose text was bound (may differ from the UI locale when the
@@ -220,6 +257,13 @@ class Lesson {
   final List<LessonStudioLink> studioLinks;
 
   static const supportedSchemaVersion = 1;
+  static const appInternalIdAuthority = 'app_internal';
+
+  /// Whether this lesson has practice that can produce evidence for
+  /// [objectiveId]. Objectives without practice are reported as not
+  /// assessed, never as unpractised or mastered.
+  bool objectiveHasPractice(String objectiveId) =>
+      practice.objectiveId == objectiveId;
 
   LessonStudioLink? studioLink(String id) {
     for (final link in studioLinks) {
@@ -411,6 +455,36 @@ class Lesson {
       throw FormatException('Lesson $lessonId: no practice sessions.');
     }
 
+    final evidenceScopeText =
+        need(text, 'practiceEvidenceScope', 'practice evidence scope');
+
+    final curriculumObjectiveIds =
+        _strings(structure, 'curriculumObjectiveIds');
+    final idAuthority = _str(structure, 'curriculumObjectiveIdAuthority');
+    if (idAuthority != appInternalIdAuthority) {
+      throw FormatException('Lesson $lessonId: unsupported '
+          'curriculumObjectiveIdAuthority "$idAuthority".');
+    }
+    final rawCoverage = structure['curriculumCoverage'];
+    if (rawCoverage is! Map<String, dynamic>) {
+      throw FormatException('Lesson $lessonId: curriculumCoverage missing.');
+    }
+    if (rawCoverage.length != curriculumObjectiveIds.length ||
+        !curriculumObjectiveIds.every(rawCoverage.containsKey)) {
+      throw FormatException('Lesson $lessonId: curriculumCoverage must list '
+          'exactly the curriculumObjectiveIds.');
+    }
+    final curriculumCoverage = {
+      for (final id in curriculumObjectiveIds)
+        id: LessonCurriculumCoverage.parse('${rawCoverage[id]}'),
+    };
+    for (final o in objectives) {
+      if (!curriculumObjectiveIds.contains(o.curriculumObjectiveId)) {
+        throw FormatException('Lesson $lessonId: objective ${o.id} maps to '
+            'unlisted curriculum objective "${o.curriculumObjectiveId}".');
+      }
+    }
+
     final provenance = structure['provenance'] as Map<String, dynamic>;
     return Lesson(
       lessonId: lessonId,
@@ -420,7 +494,9 @@ class Lesson {
       curriculumMapping: _str(structure, 'curriculumMapping'),
       topicId: _str(structure, 'topicId'),
       stage: _str(structure, 'stage'),
-      curriculumObjectiveIds: _strings(structure, 'curriculumObjectiveIds'),
+      curriculumObjectiveIds: curriculumObjectiveIds,
+      curriculumObjectiveIdAuthority: idAuthority,
+      curriculumCoverage: Map.unmodifiable(curriculumCoverage),
       provenance: LessonProvenance(
         authorship: _str(provenance, 'authorship'),
         sources: _strings(provenance, 'sources'),
@@ -450,6 +526,7 @@ class Lesson {
         selectionRule: _str(p, 'selectionRule'),
         items: List.unmodifiable(items),
         sessions: List.unmodifiable(sessions),
+        evidenceScopeText: evidenceScopeText,
       ),
       studioLinks: List.unmodifiable(studioLinks),
     );

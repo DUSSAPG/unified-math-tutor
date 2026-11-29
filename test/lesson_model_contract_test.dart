@@ -48,7 +48,7 @@ void main() {
     test('stable ids, versions and review status', () {
       expect(lesson.lessonId, _lessonId);
       expect(lesson.schemaVersion, Lesson.supportedSchemaVersion);
-      expect(lesson.contentVersion, 1);
+      expect(lesson.contentVersion, 2);
       expect(lesson.reviewStatus, LessonReviewStatus.pendingEducationalReview,
           reason: 'newly authored content stays pending until reviewed');
       expect(lesson.locale, 'en-GB');
@@ -85,6 +85,38 @@ void main() {
       expect(raw.toLowerCase(), isNot(contains('lehrplan')));
       expect(raw, isNot(contains('-CH')));
       expect(_structure()['textLocales'], ['en-GB']);
+    });
+
+    test('curriculum ids are app-internal and coverage is declared partial',
+        () {
+      // C-5: eng_nc.* ids are this app's own, not DfE-published ids.
+      expect(lesson.curriculumObjectiveIdAuthority, 'app_internal');
+      // C-2: the lesson teaches part of each statement, never all of it.
+      expect(lesson.curriculumCoverage, {
+        'eng_nc.ks3.ratio.notation_and_simplest_form':
+            LessonCurriculumCoverage.partial,
+        'eng_nc.ks3.ratio.divide_in_a_ratio': LessonCurriculumCoverage.partial,
+      });
+      expect(lesson.curriculumCoverage.values,
+          isNot(contains(LessonCurriculumCoverage.full)));
+    });
+
+    test('the assessed sharing objective is narrowed to part:part', () {
+      final share =
+          lesson.objectives.singleWhere((o) => o.id == 'ks3_ratio.share');
+      expect(share.text, contains('part:part'));
+      expect(share.text, isNot(contains('part:whole')));
+      expect(lesson.summary, contains('part:part ratio'));
+      expect(lesson.practice.evidenceScopeText,
+          contains('finding the first part'));
+      expect(lesson.practice.evidenceScopeText, contains('two-part ratio'));
+      // Only the sharing objective has practice; the others are not assessed.
+      expect([
+        for (final o in lesson.objectives)
+          if (lesson.objectiveHasPractice(o.id)) o.id
+      ], [
+        'ks3_ratio.share'
+      ]);
     });
 
     test('topic/stage is a real, drillable curriculum manifest cell', () {
@@ -194,11 +226,31 @@ void main() {
     test('text for a different lesson',
         () => expectBindError((s, t) => t['lessonId'] = 'other'));
     test('text for another content version',
-        () => expectBindError((s, t) => t['contentVersion'] = 2));
+        () => expectBindError((s, t) => t['contentVersion'] = 3));
     test('unsupported schema',
         () => expectBindError((s, t) => s['schemaVersion'] = 2));
     test('unknown review status',
         () => expectBindError((s, t) => s['reviewStatus'] = 'reviewed?'));
+    test('missing practice evidence scope text',
+        () => expectBindError((s, t) => t.remove('practiceEvidenceScope')));
+    test(
+        'curriculum ids claimed as externally issued',
+        () => expectBindError(
+            (s, t) => s['curriculumObjectiveIdAuthority'] = 'dfe'));
+    test('curriculum coverage missing',
+        () => expectBindError((s, t) => s.remove('curriculumCoverage')));
+    test(
+        'curriculum coverage not matching the curriculum ids',
+        () => expectBindError((s, t) => (s['curriculumCoverage'] as Map)
+            .remove('eng_nc.ks3.ratio.divide_in_a_ratio')));
+    test(
+        'unknown curriculum coverage value',
+        () => expectBindError((s, t) => (s['curriculumCoverage']
+            as Map)['eng_nc.ks3.ratio.divide_in_a_ratio'] = 'complete'));
+    test(
+        'objective mapped to an unlisted curriculum id',
+        () => expectBindError((s, t) => ((s['objectives'] as List).first
+            as Map)['curriculumObjectiveId'] = 'eng_nc.ks3.ratio.other'));
   });
 
   group('text locale resolution', () {

@@ -22,21 +22,30 @@ enum LessonEvidenceType {
   final String wireValue;
 }
 
-/// What the recorded practice evidence says about one objective. Lesson
-/// viewing or completion never moves this; only answered practice does.
-enum ObjectiveMasteryEvidence {
+/// What the recorded practice evidence says about one objective (LC-1R).
+///
+/// Derived on read from `question_answered` records; never stored, so
+/// changing these states never rewrites learner data. Viewing or completing
+/// a lesson never moves an objective out of [notAssessed] or [noEvidence].
+/// [thresholdMet] means the evidence threshold
+/// ([LessonProgressService.thresholdRule]) is met by the lesson's own
+/// practice; it is not a claim of whole-objective mastery.
+enum ObjectiveEvidenceState {
   /// The lesson has no practice for this objective, so it cannot be judged.
   notAssessed,
 
   /// Practice exists but nothing has been answered yet.
   noEvidence,
 
-  /// Some answers recorded; the [LessonProgressService.masteryRule] is not
-  /// met yet.
-  developing,
+  /// Some answers recorded, but fewer than
+  /// [LessonProgressService.thresholdRecentWindow]: too few to judge.
+  practiceAttempted,
 
-  /// The [LessonProgressService.masteryRule] is met.
-  demonstrated,
+  /// Enough answers to judge, and the threshold is not met.
+  belowThreshold,
+
+  /// The threshold is met.
+  thresholdMet,
 }
 
 /// Minimal, profile-scoped, local-only lesson evidence (LC-1).
@@ -52,16 +61,17 @@ class LessonProgressService {
   static const _keyPrefix = 'lesson_evidence_v1_';
   static const schemaVersion = 1;
 
-  /// Mastery evidence rule for an objective with practice: at least
-  /// [masteryDistinctCorrect] different questions answered correctly, and
-  /// at least [masteryRecentCorrect] of the most recent [masteryRecentWindow]
-  /// answers for that objective correct.
-  static const masteryDistinctCorrect = 5;
-  static const masteryRecentWindow = 5;
-  static const masteryRecentCorrect = 4;
-  static const masteryRule =
-      '>= $masteryDistinctCorrect distinct correct questions and '
-      '>= $masteryRecentCorrect of the last $masteryRecentWindow answers correct';
+  /// Evidence threshold for an objective with practice: at least
+  /// [thresholdDistinctCorrect] different questions answered correctly, and
+  /// at least [thresholdRecentCorrect] of the most recent
+  /// [thresholdRecentWindow] answers for that objective correct.
+  static const thresholdDistinctCorrect = 5;
+  static const thresholdRecentWindow = 5;
+  static const thresholdRecentCorrect = 4;
+  static const thresholdRule =
+      '>= $thresholdDistinctCorrect distinct correct questions and '
+      '>= $thresholdRecentCorrect of the last $thresholdRecentWindow answers '
+      'correct';
 
   SharedPreferences? _prefs;
   bool _initialized = false;
@@ -215,30 +225,34 @@ class LessonProgressService {
   int nextSessionIndex(String lessonId, int sessionCount) =>
       completedSessionCount(lessonId) % sessionCount;
 
-  ObjectiveMasteryEvidence masteryEvidence({
+  /// Evidence for one objective. Answers recorded under any earlier
+  /// `contentVersion` of the lesson still count: content versions change
+  /// the lesson's wording, and the practice items an answer refers to are
+  /// identified by their own stable `contentRef`.
+  ObjectiveEvidenceState objectiveEvidence({
     required String lessonId,
     required String objectiveId,
     required bool objectiveHasPractice,
   }) {
-    if (!objectiveHasPractice) return ObjectiveMasteryEvidence.notAssessed;
+    if (!objectiveHasPractice) return ObjectiveEvidenceState.notAssessed;
     final answers = _of(lessonId, LessonEvidenceType.questionAnswered)
         .where((e) => e['objectiveId'] == objectiveId)
         .toList();
-    if (answers.isEmpty) return ObjectiveMasteryEvidence.noEvidence;
+    if (answers.isEmpty) return ObjectiveEvidenceState.noEvidence;
+    if (answers.length < thresholdRecentWindow) {
+      return ObjectiveEvidenceState.practiceAttempted;
+    }
     final distinctCorrect = {
       for (final a in answers)
         if (a['result'] == 'correct') a['contentRef'],
     }.length;
-    final recent = answers.length <= masteryRecentWindow
-        ? answers
-        : answers.sublist(answers.length - masteryRecentWindow);
+    final recent = answers.sublist(answers.length - thresholdRecentWindow);
     final recentCorrect = recent.where((a) => a['result'] == 'correct').length;
-    final met = distinctCorrect >= masteryDistinctCorrect &&
-        recent.length >= masteryRecentWindow &&
-        recentCorrect >= masteryRecentCorrect;
+    final met = distinctCorrect >= thresholdDistinctCorrect &&
+        recentCorrect >= thresholdRecentCorrect;
     return met
-        ? ObjectiveMasteryEvidence.demonstrated
-        : ObjectiveMasteryEvidence.developing;
+        ? ObjectiveEvidenceState.thresholdMet
+        : ObjectiveEvidenceState.belowThreshold;
   }
 
   /// Test isolation only.

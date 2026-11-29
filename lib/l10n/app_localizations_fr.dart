@@ -6425,16 +6425,31 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lessonEvidenceHeading => 'Evidence so far';
+  String get lessonEvidenceHeading => 'Evidence by objective';
+
+  @override
+  String get lessonEvidenceNotAssessed =>
+      'Not assessed: this lesson has no practice for this yet';
 
   @override
   String get lessonEvidenceNoEvidence => 'No practice answers yet';
 
   @override
-  String get lessonEvidenceDeveloping => 'Developing: keep practising';
+  String get lessonEvidencePracticeAttempted =>
+      'Practice attempted: not enough answers to judge yet';
 
   @override
-  String get lessonEvidenceDemonstrated => 'Shown securely in practice';
+  String get lessonEvidenceBelowThreshold =>
+      'Evidence below the threshold: keep practising';
+
+  @override
+  String get lessonEvidenceThresholdMet =>
+      'Evidence threshold met in this practice';
+
+  @override
+  String lessonEvidenceThreshold(int distinct, int recentCorrect, int window) {
+    return 'The threshold is at least $distinct different questions right, and at least $recentCorrect of your last $window answers right.';
+  }
 
   @override
   String get lessonEvidenceNote =>

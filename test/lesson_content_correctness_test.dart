@@ -146,6 +146,106 @@ void main() {
     });
   });
 
+  group('LC-1R mathematical wording (C-1, C-2, C-3)', () {
+    LessonSection section(String id) =>
+        lesson.sections.singleWhere((s) => s.id == id);
+    String all(LessonSection s) => [...s.paragraphs, s.keyPoint].join('\n');
+
+    test('no general claim that every ratio compares part with part', () {
+      final text = lesson.sections.map(all).join('\n');
+      expect(text, isNot(contains('A ratio compares part with part')));
+      // The part:part label is attached to the example, not to all ratios.
+      expect(section('notation').paragraphs,
+          contains(startsWith('Here, 3:5 compares one part')));
+    });
+
+    test('the ratio 3:5 is distinguished from the fraction 3/5', () {
+      final text = all(section('notation'));
+      expect(text, contains('The ratio 3:5 is not the fraction 3/5'));
+      // Red's fraction of the bag is 3 / (3 + 5) = 3/8, which is not 3/5.
+      const red = 3, blue = 5;
+      expect(red + blue, 8);
+      expect(red / (red + blue), isNot(red / blue));
+      expect(red / (red + blue), 3 / 8);
+      expect(text, contains('3 + 5 = 8'));
+      expect(text, contains('3/8 of the bag, not 3/5'));
+    });
+
+    test('part:part and part:whole are both named, with 3:8 as part:whole', () {
+      final text = all(section('notation'));
+      expect(text, contains('This is a part:part ratio'));
+      expect(text, contains('Red to all the counters is 3:8'));
+      expect(text, contains('This is a part:whole ratio'));
+      expect(text, contains('it matches the fraction 3/8'));
+      // part:whole uses the whole: 3 red out of 3 + 5 = 8 counters.
+      expect(3 + 5, 8);
+    });
+
+    test('part:part vs part:whole sharing illustration is correct', () {
+      final text = all(section('share'));
+      expect(text, contains('(part:part), so you add the parts'));
+      expect(text, contains('A part:whole ratio already gives the total'));
+      // Red to all is 3:8 with 40 counters: one part 40 / 8 = 5, red 15.
+      const part = 3, whole = 8, total = 40;
+      expect(total % whole, 0);
+      const one = total ~/ whole;
+      expect(one, 5);
+      expect(part * one, 15);
+      expect(text, contains('40 ÷ 8 = 5'));
+      expect(text, contains('3 × 5 = 15'));
+      // Wrongly adding the parts of a part:whole ratio (3 + 8 = 11) would
+      // not even share 40 into equal whole parts, so the two readings
+      // genuinely differ.
+      expect(total % (part + whole), isNot(0));
+      // Same bag read part:part (3:5): 40 / 8 = 5 again, red 15. Consistent.
+      expect(total ~/ (3 + 5) * 3, 15);
+    });
+
+    test('scaling both parts always says the number must be non-zero', () {
+      for (final id in ['simplify', 'equivalent']) {
+        for (final p in section(id).paragraphs) {
+          if (p.contains('same number')) {
+            expect(p, anyOf(contains('not zero'), contains('non-zero')),
+                reason: '$id: "$p"');
+          }
+        }
+      }
+      expect(section('equivalent').keyPoint, contains('non-zero'));
+      final eq = all(section('equivalent'));
+      expect(eq, contains('The number cannot be zero'));
+      expect([2 * 0, 3 * 0], [0, 0]);
+      expect(eq, contains('gives 0:0'));
+    });
+
+    test('the lesson states it works with whole-number ratio parts', () {
+      final text = all(section('simplify'));
+      expect(text, contains('every ratio has whole-number parts'));
+      expect(
+          text, contains('A ratio of whole numbers is in its simplest form'));
+    });
+
+    test('every factor and ratio part the lesson uses is a positive integer',
+        () {
+      for (final e in lesson.workedExamples) {
+        final c = e.check;
+        for (final v in (c['ratio'] as List).cast<int>()) {
+          expect(v, greaterThan(0), reason: e.id);
+        }
+        if (c['commonFactor'] != null) {
+          expect(c['commonFactor'] as int, greaterThan(1), reason: e.id);
+        }
+        if (c['scaleFactor'] != null) {
+          expect(c['scaleFactor'] as int, greaterThan(0), reason: e.id);
+        }
+      }
+      for (final item in lesson.practice.items) {
+        final (a, b, t) =
+            _parse(byId[item.sourceQuestionId]!['stem'] as String);
+        expect([a, b, t].every((v) => v > 0), isTrue, reason: item.contentRef);
+      }
+    });
+  });
+
   group('curated practice subset', () {
     test('the KS3 ratio source records are present and unchanged in number',
         () {

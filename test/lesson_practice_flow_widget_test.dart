@@ -119,9 +119,45 @@ void main() {
     expect(find.byKey(const Key('lessonPracticeResults')), findsOneWidget);
     final correct = expectedCorrect.where((c) => c).length;
     expect(find.text('$correct of ${session0.length} correct'), findsOneWidget);
+    // Every objective is listed with its actual state (C-4).
+    for (final o in lesson.objectives) {
+      expect(find.byKey(ValueKey('lessonObjectiveEvidence-${o.id}')),
+          findsOneWidget,
+          reason: '${o.id} must be visible on Results');
+      expect(find.text(o.text), findsOneWidget);
+    }
     expect(
-        find.byKey(const ValueKey('lessonEvidence-developing')), findsOneWidget,
-        reason: '4 distinct correct is below the mastery rule');
+        find.byKey(
+            const ValueKey('lessonEvidence-ks3_ratio.share-belowThreshold')),
+        findsOneWidget,
+        reason: '5 answers, 4 distinct correct: judged, below the threshold');
+    expect(find.text('Evidence below the threshold: keep practising'),
+        findsOneWidget);
+    for (final id in [
+      'ks3_ratio.notation',
+      'ks3_ratio.simplify',
+      'ks3_ratio.equivalent'
+    ]) {
+      expect(find.byKey(ValueKey('lessonEvidence-$id-notAssessed')),
+          findsOneWidget,
+          reason: '$id has no practice in this lesson');
+      expect(find.byKey(ValueKey('lessonEvidenceScope-$id')), findsNothing);
+    }
+    expect(find.text('Not assessed: this lesson has no practice for this yet'),
+        findsNWidgets(3));
+    // The sharing evidence is described narrowly.
+    expect(
+        find.descendant(
+            of: find.byKey(
+                const ValueKey('lessonObjectiveEvidence-ks3_ratio.share')),
+            matching: find.text(lesson.practice.evidenceScopeText)),
+        findsOneWidget);
+    expect(
+        find.text('The threshold is at least 5 different questions right, '
+            'and at least 4 of your last 5 answers right.'),
+        findsOneWidget);
+    expect(find.textContaining('mastered'), findsNothing);
+    expect(find.textContaining('securely'), findsNothing);
 
     final progress = LessonProgressService.instance;
     final types = progress.evidenceForCurrentScope
@@ -194,6 +230,53 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(tester.getSize(next).height, greaterThanOrEqualTo(48));
     expect(tester.hasRunningAnimations, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Results at 2.0x landscape: all four objectives and their states are '
+      'reachable without overflow', (tester) async {
+    resetLessonServices();
+    await initLessonServices(prefs: {'reduce_motion': true});
+    setViewport(tester, pixel6aLandscape, textScale: 2.0);
+    await tester.pumpWidget(
+        lessonApp(lessonRouter('/topics/hub/lesson/$lessonId/practice')));
+    final count = lesson.practice.sessions.first.length;
+    for (var q = 0; q < count; q++) {
+      await pumpUntilFound(tester, find.text('Question ${q + 1} of $count'));
+      final option = find.byKey(const ValueKey('lessonPracticeOption-0'));
+      await tester.ensureVisible(option);
+      await tester.pump();
+      await tester.tap(option);
+      await tester.pump();
+      final check = find.byKey(const Key('lessonPracticeCheckButton'));
+      await tester.ensureVisible(check);
+      await tester.pump();
+      await tapAndSettle(tester, check);
+      final next = find.byKey(const Key('lessonPracticeNextButton'));
+      await tester.ensureVisible(next);
+      await tester.pump();
+      await tapAndSettle(tester, next);
+    }
+    await pumpUntilFound(
+        tester, find.byKey(const Key('lessonPracticeResults')));
+    for (final o in lesson.objectives) {
+      final row = find.byKey(ValueKey('lessonObjectiveEvidence-${o.id}'));
+      await tester.ensureVisible(row);
+      await tester.pump();
+      expect(row, findsOneWidget);
+    }
+    for (final id in [
+      'ks3_ratio.notation',
+      'ks3_ratio.simplify',
+      'ks3_ratio.equivalent'
+    ]) {
+      expect(find.byKey(ValueKey('lessonEvidence-$id-notAssessed')),
+          findsOneWidget);
+    }
+    expect(
+        find.byKey(const ValueKey('lessonObjectiveEvidence-ks3_ratio.share')),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

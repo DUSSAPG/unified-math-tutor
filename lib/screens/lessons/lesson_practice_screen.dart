@@ -481,20 +481,6 @@ class _ResultsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
-    final objective = lesson.objectives
-        .firstWhere((o) => o.id == lesson.practice.objectiveId);
-    final evidence = LessonProgressService.instance.masteryEvidence(
-      lessonId: lesson.lessonId,
-      objectiveId: objective.id,
-      objectiveHasPractice: true,
-    );
-    final evidenceText = switch (evidence) {
-      ObjectiveMasteryEvidence.demonstrated => l10n.lessonEvidenceDemonstrated,
-      ObjectiveMasteryEvidence.developing => l10n.lessonEvidenceDeveloping,
-      ObjectiveMasteryEvidence.noEvidence ||
-      ObjectiveMasteryEvidence.notAssessed =>
-        l10n.lessonEvidenceNoEvidence,
-    };
     return Column(
       key: const Key('lessonPracticeResults'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,22 +502,18 @@ class _ResultsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               LessonHeading(l10n.lessonEvidenceHeading, size: 16),
-              const SizedBox(height: 8),
+              for (final objective in lesson.objectives)
+                _ObjectiveEvidenceRow(lesson: lesson, objective: objective),
+              const SizedBox(height: 12),
               Text(
-                objective.text,
-                style: TextStyle(color: colors.primaryText, fontSize: 15),
+                l10n.lessonEvidenceThreshold(
+                  LessonProgressService.thresholdDistinctCorrect,
+                  LessonProgressService.thresholdRecentCorrect,
+                  LessonProgressService.thresholdRecentWindow,
+                ),
+                style: TextStyle(color: colors.secondaryText, fontSize: 13),
               ),
               const SizedBox(height: 4),
-              Text(
-                evidenceText,
-                key: ValueKey('lessonEvidence-${evidence.name}'),
-                style: TextStyle(
-                  color: colors.primaryText,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
               Text(
                 l10n.lessonEvidenceNote,
                 style: TextStyle(color: colors.secondaryText, fontSize: 13),
@@ -554,6 +536,71 @@ class _ResultsView extends StatelessWidget {
           onPressed: onAgain,
         ),
       ],
+    );
+  }
+}
+
+/// One lesson objective and its actual evidence state (LC-1R). Every
+/// objective is listed, so an objective without practice is visibly "Not
+/// assessed" rather than silently missing. Where the lesson has practice,
+/// the lesson's own scope text says exactly what that practice evidences.
+class _ObjectiveEvidenceRow extends StatelessWidget {
+  const _ObjectiveEvidenceRow({required this.lesson, required this.objective});
+
+  final Lesson lesson;
+  final LessonObjective objective;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final hasPractice = lesson.objectiveHasPractice(objective.id);
+    final state = LessonProgressService.instance.objectiveEvidence(
+      lessonId: lesson.lessonId,
+      objectiveId: objective.id,
+      objectiveHasPractice: hasPractice,
+    );
+    final stateText = switch (state) {
+      ObjectiveEvidenceState.notAssessed => l10n.lessonEvidenceNotAssessed,
+      ObjectiveEvidenceState.noEvidence => l10n.lessonEvidenceNoEvidence,
+      ObjectiveEvidenceState.practiceAttempted =>
+        l10n.lessonEvidencePracticeAttempted,
+      ObjectiveEvidenceState.belowThreshold =>
+        l10n.lessonEvidenceBelowThreshold,
+      ObjectiveEvidenceState.thresholdMet => l10n.lessonEvidenceThresholdMet,
+    };
+    return Padding(
+      key: ValueKey('lessonObjectiveEvidence-${objective.id}'),
+      padding: const EdgeInsets.only(top: 12),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              objective.text,
+              style: TextStyle(color: colors.primaryText, fontSize: 15),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              stateText,
+              key: ValueKey('lessonEvidence-${objective.id}-${state.name}'),
+              style: TextStyle(
+                color: colors.primaryText,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (hasPractice) ...[
+              const SizedBox(height: 4),
+              Text(
+                lesson.practice.evidenceScopeText,
+                key: ValueKey('lessonEvidenceScope-${objective.id}'),
+                style: TextStyle(color: colors.secondaryText, fontSize: 13),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

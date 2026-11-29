@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lessonId": "lc1_ks3_ratio_foundations",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "reviewStatus": "pending_educational_review",
   "curriculumMapping": "england_national_curriculum",
   "topicId": "ratio_proportion",
@@ -10,6 +10,11 @@
     "eng_nc.ks3.ratio.notation_and_simplest_form",
     "eng_nc.ks3.ratio.divide_in_a_ratio"
   ],
+  "curriculumObjectiveIdAuthority": "app_internal",
+  "curriculumCoverage": {
+    "eng_nc.ks3.ratio.notation_and_simplest_form": "partial",
+    "eng_nc.ks3.ratio.divide_in_a_ratio": "partial"
+  },
   "provenance": {
     "authorship": "original",
     "sources": [],

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unified_math_tutor/services/learner_profiles_service.dart';
@@ -7,8 +9,8 @@ import 'package:unified_math_tutor/services/local_account_service.dart';
 import 'package:unified_math_tutor/services/onboarding_profile_service.dart';
 
 /// LC-1 progress evidence: viewed, completed, attempted, answered and
-/// objective mastery are separate, and only answered practice can move
-/// mastery.
+/// objective evidence are separate, and only answered practice can move
+/// an objective's evidence state.
 const _lesson = 'lc1_ks3_ratio_foundations';
 const _objective = 'ks3_ratio.share';
 
@@ -23,8 +25,8 @@ Future<void> _answer(int q, bool correct) => _p.recordQuestionAnswered(
       correct: correct,
     );
 
-ObjectiveMasteryEvidence _mastery({bool hasPractice = true}) =>
-    _p.masteryEvidence(
+ObjectiveEvidenceState _state({bool hasPractice = true}) =>
+    _p.objectiveEvidence(
       lessonId: _lesson,
       objectiveId: _objective,
       objectiveHasPractice: hasPractice,
@@ -48,7 +50,7 @@ void main() {
     expect(_p.hasViewed(_lesson), isFalse);
     expect(_p.isCompleted(_lesson), isFalse);
     expect(_p.completedSessionCount(_lesson), 0);
-    expect(_mastery(), ObjectiveMasteryEvidence.noEvidence);
+    expect(_state(), ObjectiveEvidenceState.noEvidence);
   });
 
   test('viewing is not completion, and completion is not mastery', () async {
@@ -57,7 +59,7 @@ void main() {
     expect(_p.isCompleted(_lesson), isFalse);
     await _p.recordLessonCompleted(_lesson, 1);
     expect(_p.isCompleted(_lesson), isTrue);
-    expect(_mastery(), ObjectiveMasteryEvidence.noEvidence,
+    expect(_state(), ObjectiveEvidenceState.noEvidence,
         reason: 'finishing a lesson never counts as mastery');
   });
 
@@ -66,7 +68,7 @@ void main() {
     for (var q = 1; q <= 6; q++) {
       await _answer(q, true);
     }
-    expect(_mastery(hasPractice: false), ObjectiveMasteryEvidence.notAssessed);
+    expect(_state(hasPractice: false), ObjectiveEvidenceState.notAssessed);
   });
 
   test('evidence types are recorded separately with their details', () async {
@@ -101,23 +103,85 @@ void main() {
     }
   });
 
-  test('mastery needs 5 distinct correct and 4 of the last 5', () async {
+  test('fewer answers than the window is "practice attempted", not judged',
+      () async {
+    for (var q = 1; q <= 4; q++) {
+      await _answer(q, true);
+      expect(_state(), ObjectiveEvidenceState.practiceAttempted,
+          reason: '$q answers is too few to judge, even if all correct');
+    }
+    await _answer(5, false);
+    expect(_state(), ObjectiveEvidenceState.belowThreshold,
+        reason: '5 answers can be judged; 4 distinct correct is below it');
+  });
+
+  test('threshold needs 5 distinct correct and 4 of the last 5', () async {
     // The same question five times is not five distinct questions.
     for (var i = 0; i < 5; i++) {
       await _answer(1, true);
     }
-    expect(_mastery(), ObjectiveMasteryEvidence.developing);
+    expect(_state(), ObjectiveEvidenceState.belowThreshold);
     for (var q = 2; q <= 4; q++) {
       await _answer(q, true);
     }
-    expect(_mastery(), ObjectiveMasteryEvidence.developing,
+    expect(_state(), ObjectiveEvidenceState.belowThreshold,
         reason: 'only 4 distinct correct so far');
     await _answer(5, true);
-    expect(_mastery(), ObjectiveMasteryEvidence.demonstrated);
+    expect(_state(), ObjectiveEvidenceState.thresholdMet);
     // Two recent wrong answers drop the recent window below 4 of 5.
     await _answer(6, false);
     await _answer(7, false);
-    expect(_mastery(), ObjectiveMasteryEvidence.developing);
+    expect(_state(), ObjectiveEvidenceState.belowThreshold);
+  });
+
+  test('existing LC-1 (content v1) progress is preserved and still counts',
+      () async {
+    final scope = _p.currentLearnerScopeId;
+    _p.resetForTests();
+    String v1(String type, [Map<String, Object> extra = const {}]) =>
+        jsonEncode({
+          'schemaVersion': 1,
+          'type': type,
+          'lessonId': _lesson,
+          'contentVersion': 1,
+          ...extra,
+          'timestamp': '2026-11-29T10:00:00.000Z',
+          'learnerScopeId': scope,
+        });
+    final stored = [
+      v1('lesson_viewed'),
+      v1('lesson_completed'),
+      for (var q = 1; q <= 5; q++)
+        v1('question_answered', {
+          'objectiveId': _objective,
+          'contentRef': '$_lesson.practice.q0$q',
+          'sourceQuestionId': 'src$q',
+          'result': 'correct',
+        }),
+      v1('practice_session_completed', {
+        'setId': 's',
+        'sessionIndex': 0,
+        'correctCount': 5,
+        'questionCount': 5,
+      }),
+    ];
+    SharedPreferences.setMockInitialValues(
+        {'lesson_evidence_v1_$scope': stored});
+    LocalAccountScopeTokenStore.instance.resetForTests();
+    await _p.init();
+    expect(_p.hasViewed(_lesson), isTrue);
+    expect(_p.isCompleted(_lesson), isTrue);
+    expect(_p.completedSessionCount(_lesson), 1);
+    expect(_state(), ObjectiveEvidenceState.thresholdMet,
+        reason: 'v1 answers refer to the same stable practice items');
+
+    // New (v2) evidence is appended; the v1 records are kept verbatim.
+    await _p.recordLessonViewed(_lesson, 2);
+    final prefs = await SharedPreferences.getInstance();
+    final after = prefs.getStringList('lesson_evidence_v1_$scope')!;
+    expect(after.take(stored.length), stored);
+    expect(after, hasLength(stored.length + 1));
+    expect(jsonDecode(after.last)['contentVersion'], 2);
   });
 
   test('session rotation follows completed sessions', () async {

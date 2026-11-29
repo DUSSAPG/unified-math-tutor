@@ -10666,29 +10666,47 @@ abstract class AppLocalizations {
   /// **'{correct} of {total} correct'**
   String lessonResultsScore(int correct, int total);
 
-  /// Heading of the objective evidence on lesson practice results (LC-1)
+  /// Heading of the per-objective evidence list on lesson practice results (LC-1R)
   ///
   /// In en, this message translates to:
-  /// **'Evidence so far'**
+  /// **'Evidence by objective'**
   String get lessonEvidenceHeading;
 
-  /// Objective evidence: nothing answered yet (LC-1)
+  /// Objective evidence state: the lesson has no practice for this objective, so it cannot be judged (LC-1R)
+  ///
+  /// In en, this message translates to:
+  /// **'Not assessed: this lesson has no practice for this yet'**
+  String get lessonEvidenceNotAssessed;
+
+  /// Objective evidence state: practice exists but nothing answered yet (LC-1)
   ///
   /// In en, this message translates to:
   /// **'No practice answers yet'**
   String get lessonEvidenceNoEvidence;
 
-  /// Objective evidence: some answers, rule not yet met (LC-1)
+  /// Objective evidence state: some answers, too few to judge (LC-1R)
   ///
   /// In en, this message translates to:
-  /// **'Developing: keep practising'**
-  String get lessonEvidenceDeveloping;
+  /// **'Practice attempted: not enough answers to judge yet'**
+  String get lessonEvidencePracticeAttempted;
 
-  /// Objective evidence: mastery evidence rule met (LC-1)
+  /// Objective evidence state: enough answers, threshold not met (LC-1R)
   ///
   /// In en, this message translates to:
-  /// **'Shown securely in practice'**
-  String get lessonEvidenceDemonstrated;
+  /// **'Evidence below the threshold: keep practising'**
+  String get lessonEvidenceBelowThreshold;
+
+  /// Objective evidence state: threshold met by the lesson's own practice; not a mastery claim (LC-1R)
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence threshold met in this practice'**
+  String get lessonEvidenceThresholdMet;
+
+  /// Explains the evidence threshold used on lesson practice results (LC-1R)
+  ///
+  /// In en, this message translates to:
+  /// **'The threshold is at least {distinct} different questions right, and at least {recentCorrect} of your last {window} answers right.'**
+  String lessonEvidenceThreshold(int distinct, int recentCorrect, int window);
 
   /// Explains what the objective evidence is based on (LC-1)
   ///
