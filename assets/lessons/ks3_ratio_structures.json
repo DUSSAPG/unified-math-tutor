@@ -1,0 +1,199 @@
+{
+  "registryVersion": 1,
+  "topicId": "ratio_proportion",
+  "stage": "KS3",
+  "reviewStatus": "pending_educational_review",
+  "approval": "Engineering approval LC-2R.A (decision D-1). The structure mapping still requires educational review.",
+  "representations": [
+    "bare_symbolic",
+    "text_context",
+    "ratio_table",
+    "bar_model",
+    "diagram",
+    "counters_visual"
+  ],
+  "structures": [
+    {
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "objectiveId": "ks3_ratio.notation",
+      "method": "Write a part:part ratio from two counts in the order the question asks.",
+      "requiredSteps": [
+        "identify_quantities",
+        "order_parts"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "objectiveId": "ks3_ratio.notation",
+      "method": "Find the whole by adding the parts, then write a part:whole ratio.",
+      "requiredSteps": [
+        "find_whole",
+        "order_parts"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "objectiveId": "ks3_ratio.notation",
+      "method": "Turn a part:part ratio into the fraction one part is of the whole.",
+      "requiredSteps": [
+        "interpret_part_part",
+        "add_parts",
+        "form_fraction"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "objectiveId": "ks3_ratio.notation",
+      "method": "Find the other part from a part:whole ratio and write part:part.",
+      "requiredSteps": [
+        "interpret_part_whole",
+        "find_other_part",
+        "order_parts"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "objectiveId": "ks3_ratio.simplify",
+      "method": "Divide both parts by their highest common factor.",
+      "requiredSteps": [
+        "find_hcf",
+        "divide_both"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "objectiveId": "ks3_ratio.simplify",
+      "method": "Convert both quantities to the same unit, then simplify.",
+      "requiredSteps": [
+        "convert_units",
+        "find_hcf",
+        "divide_both"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "objectiveId": "ks3_ratio.simplify",
+      "method": "Decide which ratio has no common factor other than 1.",
+      "requiredSteps": [
+        "check_common_factors",
+        "compare_options"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "objectiveId": "ks3_ratio.equivalent",
+      "method": "Recognise an equivalent ratio by checking both parts use the same scale factor.",
+      "requiredSteps": [
+        "find_scale_factor",
+        "check_both_parts"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "objectiveId": "ks3_ratio.equivalent",
+      "method": "Find a missing value by multiplying the other part by the scale factor.",
+      "requiredSteps": [
+        "identify_known_part",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "objectiveId": "ks3_ratio.equivalent",
+      "method": "Find a missing value by dividing the other part by the scale factor.",
+      "requiredSteps": [
+        "identify_known_part",
+        "find_scale_factor",
+        "divide_part"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "objectiveId": "ks3_ratio.equivalent",
+      "method": "Simplify first when there is no whole-number scale factor, then scale.",
+      "requiredSteps": [
+        "find_hcf",
+        "divide_both",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.share.part_part_share",
+      "objectiveId": "ks3_ratio.share",
+      "method": "Share a total in a part:part ratio: add the parts, find one part, multiply.",
+      "requiredSteps": [
+        "add_parts",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "notTheSameAs": [
+        "ks3_ratio.share.part_whole_share"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "objectiveId": "ks3_ratio.share",
+      "method": "Find a part of a whole from a part:whole ratio without adding the parts.",
+      "requiredSteps": [
+        "interpret_part_whole",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "notTheSameAs": [
+        "ks3_ratio.share.part_part_share"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "objectiveId": "ks3_ratio.share",
+      "method": "Find the total from one known share.",
+      "requiredSteps": [
+        "identify_known_part",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "objectiveId": "ks3_ratio.share",
+      "method": "Find the total from the difference between two shares.",
+      "requiredSteps": [
+        "find_part_difference",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    }
+  ]
+}

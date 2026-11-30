@@ -24,7 +24,26 @@ enum LessonEvidenceType {
   lessonCompleted('lesson_completed'),
   practiceAttempted('practice_attempted'),
   questionAnswered('question_answered'),
-  practiceSessionCompleted('practice_session_completed');
+  practiceSessionCompleted('practice_session_completed'),
+
+  // LC-2R.A (policy 3), all additive. Old code ignores unknown types.
+
+  /// A practice session instance began: its id, kind and item refs. Lets a
+  /// relaunch resume the same session instead of starting a fresh one.
+  assessmentSessionStarted('assessment_session_started'),
+
+  /// A question was shown. Written before it can be answered, so a question
+  /// seen but never answered still counts as exposed (D-5).
+  itemPresented('item_presented'),
+
+  /// Help (hint, worked step, revealed answer) was shown before answering.
+  /// No current screen offers help; the type exists so help added later is
+  /// recorded, and policy 3 already treats it as contamination.
+  itemAssistance('item_assistance'),
+
+  /// The learner has been shown objective states under this policy version
+  /// (the one-time recalculation notice, LC-2R section 5).
+  evidencePolicySeen('evidence_policy_seen');
 
   const LessonEvidenceType(this.wireValue);
   final String wireValue;
@@ -50,6 +69,7 @@ class LessonProgressService {
   List<Map<String, dynamic>> _evidence = [];
 
   final ValueNotifier<int> updateSerial = ValueNotifier(0);
+  int _sessionCounter = 0;
 
   bool get isInitialized => _initialized;
 
@@ -104,6 +124,13 @@ class LessonProgressService {
   List<Map<String, dynamic>> get evidenceForCurrentScope =>
       List.unmodifiable(_evidence);
 
+  /// Every record of [lessonId] in this scope, in stored order (policy 3
+  /// and the session composer read these).
+  List<Map<String, dynamic>> recordsFor(String lessonId) => [
+        for (final e in _evidence)
+          if (e['lessonId'] == lessonId) e,
+      ];
+
   Iterable<Map<String, dynamic>> _of(String lessonId, LessonEvidenceType t) =>
       _evidence
           .where((e) => e['lessonId'] == lessonId && e['type'] == t.wireValue);
@@ -144,10 +171,12 @@ class LessonProgressService {
     required int contentVersion,
     required String setId,
     required int sessionIndex,
+    String? sessionInstanceId,
   }) =>
       _record(lessonId, contentVersion, LessonEvidenceType.practiceAttempted, {
         'setId': setId,
         'sessionIndex': sessionIndex,
+        if (sessionInstanceId != null) 'sessionInstanceId': sessionInstanceId,
       });
 
   /// [sourceQuestionId] is set for referenced bank questions.
@@ -165,6 +194,11 @@ class LessonProgressService {
     int? itemContentVersion,
     String? answerFormat,
     String? detail,
+    String? sessionInstanceId,
+    String? exposureKey,
+    String? structureId,
+    String? assistance,
+    int? evidencePolicyVersion,
   }) =>
       _record(lessonId, contentVersion, LessonEvidenceType.questionAnswered, {
         'objectiveId': objectiveId,
@@ -174,6 +208,14 @@ class LessonProgressService {
           'itemContentVersion': itemContentVersion,
         if (answerFormat != null) 'answerFormat': answerFormat,
         if (detail != null) 'detail': detail,
+        // LC-2R.A additive fields; exposureKey and structureId are audit
+        // snapshots (the catalogue stays authoritative).
+        if (sessionInstanceId != null) 'sessionInstanceId': sessionInstanceId,
+        if (exposureKey != null) 'exposureKey': exposureKey,
+        if (structureId != null) 'structureId': structureId,
+        if (assistance != null) 'assistance': assistance,
+        if (evidencePolicyVersion != null)
+          'evidencePolicyVersion': evidencePolicyVersion,
         'result': correct ? 'correct' : 'incorrect',
       });
 
@@ -184,6 +226,7 @@ class LessonProgressService {
     required int sessionIndex,
     required int correctCount,
     required int questionCount,
+    String? sessionInstanceId,
   }) =>
       _record(lessonId, contentVersion,
           LessonEvidenceType.practiceSessionCompleted, {
@@ -191,6 +234,85 @@ class LessonProgressService {
         'sessionIndex': sessionIndex,
         'correctCount': correctCount,
         'questionCount': questionCount,
+        if (sessionInstanceId != null) 'sessionInstanceId': sessionInstanceId,
+      });
+
+  /// Starts a session instance and returns its id (LC-2R.A). [sessionKind]
+  /// is `assessment` or `practice_only`; [refs] are the items in order.
+  Future<String> recordAssessmentSessionStarted({
+    required String lessonId,
+    required int contentVersion,
+    required String sessionKind,
+    required String setId,
+    required int setSessionIndex,
+    required List<String> refs,
+    required int evidencePolicyVersion,
+  }) async {
+    final id = 'si_${DateTime.now().toUtc().microsecondsSinceEpoch}_'
+        '${_evidence.length}_${_sessionCounter++}';
+    await _record(
+        lessonId, contentVersion, LessonEvidenceType.assessmentSessionStarted, {
+      'sessionInstanceId': id,
+      'sessionKind': sessionKind,
+      'setId': setId,
+      'setSessionIndex': setSessionIndex,
+      'refs': refs,
+      'evidencePolicyVersion': evidencePolicyVersion,
+    });
+    return id;
+  }
+
+  /// Records that a question is on screen. Awaited before it can be
+  /// answered (exposure before answerability, LC-2R.A).
+  Future<void> recordItemPresented({
+    required String lessonId,
+    required int contentVersion,
+    required String sessionInstanceId,
+    required String contentRef,
+    required String objectiveId,
+    int? itemContentVersion,
+    String? exposureKey,
+    String? structureId,
+    required int evidencePolicyVersion,
+  }) =>
+      _record(lessonId, contentVersion, LessonEvidenceType.itemPresented, {
+        'sessionInstanceId': sessionInstanceId,
+        'contentRef': contentRef,
+        'objectiveId': objectiveId,
+        if (itemContentVersion != null)
+          'itemContentVersion': itemContentVersion,
+        if (exposureKey != null) 'exposureKey': exposureKey,
+        if (structureId != null) 'structureId': structureId,
+        'evidencePolicyVersion': evidencePolicyVersion,
+      });
+
+  /// Records help shown before answering ([assistance] is
+  /// `hint_before_answer`, `worked_step_before_answer` or
+  /// `answer_revealed`). The answer that follows never counts.
+  Future<void> recordItemAssistance({
+    required String lessonId,
+    required int contentVersion,
+    required String sessionInstanceId,
+    required String contentRef,
+    required String assistance,
+  }) =>
+      _record(lessonId, contentVersion, LessonEvidenceType.itemAssistance, {
+        'sessionInstanceId': sessionInstanceId,
+        'contentRef': contentRef,
+        'assistance': assistance,
+      });
+
+  /// The learner has seen results under [policyVersion]; [changed] says
+  /// whether the recalculation notice was shown.
+  Future<void> recordEvidencePolicySeen({
+    required String lessonId,
+    required int contentVersion,
+    required int policyVersion,
+    required bool changed,
+  }) =>
+      _record(lessonId, contentVersion, LessonEvidenceType.evidencePolicySeen, {
+        'policyVersion': policyVersion,
+        'noticeShown': changed,
       });
 
   bool hasViewed(String lessonId) =>
@@ -233,5 +355,6 @@ class LessonProgressService {
     _localAccountScopeToken = null;
     _currentScope = LearnerScopeId.deviceGuest;
     _evidence = [];
+    _sessionCounter = 0;
   }
 }

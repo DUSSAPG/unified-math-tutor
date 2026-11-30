@@ -453,8 +453,8 @@ class CurrentRepositoryStateTest(unittest.TestCase):
             summary = next(c for c in r["checks"] if c["step"] == "completeness-and-approval")["summary"]
             self.assertEqual(summary, {"de_CH": 26, "fr_CH": 27, "it_CH": 27})
             self.assertEqual(r["approval_gate"]["pending_by_locale"],
-                             {"de_CH": 530, "fr_CH": 508, "it_CH": 432})
-            self.assertEqual(r["approval_gate"]["pending"], 1470)
+                             {"de_CH": 555, "fr_CH": 533, "it_CH": 457})
+            self.assertEqual(r["approval_gate"]["pending"], 1545)
             self.assertEqual(r["approval_gate"]["approved"], 0)
 
 

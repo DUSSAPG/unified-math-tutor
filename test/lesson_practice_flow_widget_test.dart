@@ -6,52 +6,67 @@ import 'package:unified_math_tutor/models/lesson/lesson.dart';
 import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_practice_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_screen.dart';
+import 'package:unified_math_tutor/services/evidence/lesson_evidence_v3.dart';
+import 'package:unified_math_tutor/services/evidence/lesson_session_composer.dart';
 import 'package:unified_math_tutor/services/lesson_catalog_service.dart';
 import 'package:unified_math_tutor/services/lesson_practice_resolver.dart';
 import 'package:unified_math_tutor/services/lesson_progress_service.dart';
 
 import 'support/lesson_test_utils.dart';
 
-/// LC-1 practice and results against the real KS3 pack. The resolver runs
-/// first in a plain test() so the pack load completes outside any widget
-/// test's fake-async zone (rootBundle caches the load future).
+/// Lesson practice and results against the real KS3 lesson and pack, under
+/// evidence policy 3 (LC-2R.A): composed sessions, exposure recorded before
+/// a question can be answered, resume instead of a fresh session, the bank
+/// as practice only. The resolver runs first in a plain test() so the pack
+/// load completes outside any widget test's fake-async zone (rootBundle
+/// caches the load future).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Lesson lesson;
-  late List<LessonPracticeQuestion> session0;
-  late List<LessonPracticeEntry> assessment0;
-  late List<LessonPracticeEntry> assessment1;
+  late List<LessonPracticeQuestion> bank0;
+  late List<LessonPracticeQuestion> bank1;
 
-  test('the real resolver binds session 0 to unchanged pack records', () async {
+  test(
+      'the real resolver binds the bank sessions to unchanged pack records, '
+      'and the pack declares policy 3 with its registry', () async {
     lesson = await LessonCatalogService.instance
         .load(lessonId, const Locale('en', 'GB'));
-    session0 = await LessonPracticeResolver.resolveSession(lesson, 0);
-    expect(session0.map((q) => q.item.contentRef), lesson.practice.sessions[0]);
-    final session1 = await LessonPracticeResolver.resolveSession(lesson, 1);
-    expect(session1.map((q) => q.item.contentRef), lesson.practice.sessions[1]);
-    // LC-2: the first two playable sessions are original assessment ones.
-    assessment0 = await LessonPracticeResolver.resolveEntries(lesson, 0);
-    assessment1 = await LessonPracticeResolver.resolveEntries(lesson, 1);
-    expect(
-        assessment0.map((e) => e.contentRef), lesson.assessment!.sessions[0]);
-    expect(
-        assessment1.map((e) => e.contentRef), lesson.assessment!.sessions[1]);
-    for (final q in [...session0, ...session1]) {
+    bank0 = await LessonPracticeResolver.resolveSession(lesson, 0);
+    expect(bank0.map((q) => q.item.contentRef), lesson.practice.sessions[0]);
+    bank1 = await LessonPracticeResolver.resolveSession(lesson, 1);
+    expect(bank1.map((q) => q.item.contentRef), lesson.practice.sessions[1]);
+    for (final q in [...bank0, ...bank1]) {
       expect(q.record['id'], q.item.sourceQuestionId);
       expect(q.record['topicId'], 'ratio_proportion');
       expect(q.question.correctIndex, q.record['answer_index']);
     }
+    expect(lesson.evidencePolicyVersion, 3);
+    expect(lesson.assessment!.structureRegistry, isNotNull);
+    expect(lesson.practice.evidenceRole, LessonEvidenceRole.practiceOnly);
   });
 
   setUp(() => initLessonServices());
   tearDown(resetLessonServices);
 
+  List<Map<String, dynamic>> records() =>
+      LessonProgressService.instance.recordsFor(lessonId);
+
+  Future<void> answerCurrent(WidgetTester tester,
+      {required bool correct}) async {
+    final entry = entryOnScreen(tester, lesson, bank: [...bank0, ...bank1]);
+    await answerAndCheck(tester, entry, correct: correct);
+    final next = find.byKey(const Key('lessonPracticeNextButton'));
+    await tester.ensureVisible(next);
+    await tester.pump();
+    await tapAndSettle(tester, next);
+  }
+
   testWidgets(
-      'practice: select, check, explanation, results, evidence, back to '
-      'lesson, practise again rotates the session', (tester) async {
+      'nothing fresh left: the bank is played as labelled practice only, '
+      'never counts, keeps its history, and practise again rotates it',
+      (tester) async {
     setViewport(tester, pixel6aPortrait);
-    // The three assessment sessions come first; start at bank session 0.
-    await completePracticeSessions(lesson.assessment!.sessions.length);
+    await exposeAllAssessmentItems(lesson);
     final router = lessonRouter('/topics/hub/lesson/$lessonId');
     await tester.pumpWidget(lessonApp(router));
     await pumpUntilFound(tester, find.byType(LessonScreen));
@@ -59,13 +74,17 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('lessonPracticeButton')));
     await pumpUntilFound(tester, find.byKey(const Key('lessonPracticeStem')));
     expect(find.byType(LessonPracticeScreen), findsOneWidget);
+    expect(find.byKey(const Key('lessonPracticeOnlySession')), findsOneWidget);
+    expect(
+        find.text("Practice session: these questions don't count towards any "
+            'objective.'),
+        findsOneWidget);
 
     final semantics = tester.ensureSemantics();
     final expectedCorrect = <bool>[];
-    for (var i = 0; i < session0.length; i++) {
-      final q = session0[i];
-      expect(
-          find.text('Question ${i + 1} of ${session0.length}'), findsOneWidget);
+    for (var i = 0; i < bank0.length; i++) {
+      final q = bank0[i];
+      expect(find.text('Question ${i + 1} of ${bank0.length}'), findsOneWidget);
       expect(find.text(q.question.question), findsOneWidget);
 
       // Check is disabled until an option is chosen.
@@ -119,7 +138,6 @@ void main() {
                   ValueKey('lessonPracticeOption-${q.question.correctIndex}')))
               .value,
           'Correct answer');
-      // The lesson's own explanation for this exact item is shown in full.
       for (final step in q.item.explanationSteps) {
         expect(find.text(step), findsOneWidget);
       }
@@ -130,70 +148,71 @@ void main() {
 
     expect(find.byKey(const Key('lessonPracticeResults')), findsOneWidget);
     final correct = expectedCorrect.where((c) => c).length;
-    expect(find.text('$correct of ${session0.length} correct'), findsOneWidget);
-    // Every objective is listed with its actual state.
+    expect(find.text('$correct of ${bank0.length} correct'), findsOneWidget);
     for (final o in lesson.objectives) {
       expect(find.byKey(ValueKey('lessonObjectiveEvidence-${o.id}')),
           findsOneWidget,
           reason: '${o.id} must be visible on Results');
       expect(find.text(o.text), findsOneWidget);
-    }
-    // LC-2: the ten bank questions share one template, so a whole bank
-    // session is one counted answer for sharing: too little to judge.
-    expect(
-        find.byKey(const ValueKey('lessonEvidence-ks3_ratio.share-attempted')),
-        findsOneWidget);
-    expect(find.text('Question types answered first time: 1 right out of 1'),
-        findsOneWidget);
-    for (final id in [
-      'ks3_ratio.notation',
-      'ks3_ratio.simplify',
-      'ks3_ratio.equivalent'
-    ]) {
-      expect(find.byKey(ValueKey('lessonEvidence-$id-notAssessed')),
+      // Bank answers never count, and every item has been seen: practice
+      // cannot change any state, and the app must say so.
+      expect(find.byKey(ValueKey('lessonEvidence-${o.id}-notAssessed')),
           findsOneWidget,
-          reason: 'sharing answers never count for $id');
+          reason: o.id);
+      expect(
+          find.byKey(
+              ValueKey('lessonEvidenceAvailability-${o.id}-noneRemaining')),
+          findsOneWidget,
+          reason: o.id);
     }
-    expect(find.text('Not assessed yet'), findsNWidgets(3));
+    expect(find.text('Not assessed yet'), findsNWidgets(4));
+    expect(find.textContaining('keep practising'), findsNothing);
+    expect(
+        find.text('${bank0.length} earlier answers on practice questions are '
+            "kept in your history. They don't count towards this objective."),
+        findsOneWidget);
     expect(
         find.byKey(const Key('lessonEvidenceThresholdText')), findsOneWidget);
+    expect(find.byKey(const Key('lessonEvidenceNotice')), findsNothing,
+        reason: 'no answers from before policy 3: nothing to recalculate');
     expect(find.textContaining('mastered'), findsNothing);
     expect(find.textContaining('securely'), findsNothing);
 
-    final progress = LessonProgressService.instance;
-    final types = progress.evidenceForCurrentScope
-        .map((e) => e['type'] as String)
-        .toList();
+    final types = records().map((e) => e['type'] as String).toList();
     expect(types.where((t) => t == 'lesson_viewed'), hasLength(1));
     expect(types.where((t) => t == 'lesson_completed'), isEmpty,
         reason: 'practising straight from the lesson is not completion');
     expect(types.where((t) => t == 'practice_attempted'), hasLength(1));
-    expect(types.where((t) => t == 'question_answered'),
-        hasLength(session0.length));
+    expect(types.where((t) => t == 'assessment_session_started'), hasLength(1));
     expect(
-        progress.evidenceForCurrentScope.where((e) =>
+        types.where((t) => t == 'question_answered'), hasLength(bank0.length));
+    final started =
+        records().firstWhere((r) => r['type'] == 'assessment_session_started');
+    expect(started['sessionKind'], 'practice_only');
+    expect(started['setId'], lesson.practice.setId);
+    expect(
+        records().where((e) =>
             e['type'] == 'practice_session_completed' &&
-            e['setId'] == lesson.practice.setId),
+            e['setId'] == lesson.practice.setId &&
+            e['sessionInstanceId'] == started['sessionInstanceId']),
         hasLength(1));
-    final answers = progress.evidenceForCurrentScope
-        .where((e) => e['type'] == 'question_answered')
-        .toList();
+    final answers =
+        records().where((e) => e['type'] == 'question_answered').toList();
     for (var i = 0; i < answers.length; i++) {
-      expect(answers[i]['contentRef'], session0[i].item.contentRef);
-      expect(answers[i]['sourceQuestionId'], session0[i].item.sourceQuestionId);
+      expect(answers[i]['contentRef'], bank0[i].item.contentRef);
+      expect(answers[i]['sourceQuestionId'], bank0[i].item.sourceQuestionId);
       expect(
           answers[i]['result'], expectedCorrect[i] ? 'correct' : 'incorrect');
       expect(answers[i]['objectiveId'], 'ks3_ratio.share');
     }
 
-    // Practise again: the next session is the other authored set.
+    // Practise again: the next bank session is the other authored set.
     await tapAndSettle(
         tester, find.byKey(const Key('lessonPractiseAgainButton')));
     await pumpUntilFound(tester, find.byKey(const Key('lessonPracticeStem')));
-    final next = lesson.practice.itemFor(lesson.practice.sessions[1].first);
-    final record = session0.first.record; // sanity: a different question
-    expect(next.sourceQuestionId, isNot(record['id']));
-    expect(find.text('Question 1 of 5'), findsOneWidget);
+    expect(find.text(bank1.first.question.question), findsOneWidget);
+    expect(find.text('Question 1 of ${bank1.length}'), findsOneWidget);
+    expect(find.byKey(const Key('lessonPracticeOnlySession')), findsOneWidget);
 
     // Back returns to the lesson.
     await tapAndSettle(tester, find.byTooltip('Back'));
@@ -211,6 +230,9 @@ void main() {
     await tester.pumpWidget(
         lessonApp(lessonRouter('/topics/hub/lesson/$lessonId/practice')));
     await pumpUntilFound(tester, find.byKey(const Key('lessonPracticeStem')));
+    // The composer's first item is multiple choice with four options.
+    expect(entryOnScreen(tester, lesson).format,
+        LessonAnswerFormat.multipleChoice);
     for (var i = 0; i < 4; i++) {
       final option = find.byKey(ValueKey('lessonPracticeOption-$i'));
       await tester.ensureVisible(option);
@@ -239,29 +261,33 @@ void main() {
   });
 
   testWidgets(
-      'Results at 2.0x landscape: an assessment session, typed and multiple '
-      'choice, and all four objective states reachable without overflow',
+      'Results at 2.0x landscape: one composed session, typed and multiple '
+      'choice, every objective row and its lines reachable without overflow',
       (tester) async {
     resetLessonServices();
     await initLessonServices(prefs: {'reduce_motion': true});
     setViewport(tester, pixel6aLandscape, textScale: 2.0);
     await tester.pumpWidget(
         lessonApp(lessonRouter('/topics/hub/lesson/$lessonId/practice')));
-    for (var q = 0; q < assessment0.length; q++) {
-      await pumpUntilFound(
-          tester, find.text('Question ${q + 1} of ${assessment0.length}'));
-      if (assessment0[q].isTyped) {
+    await pumpUntilFound(tester, find.byKey(const Key('lessonPracticeStem')));
+    final total = (records().firstWhere(
+            (r) => r['type'] == 'assessment_session_started')['refs'] as List)
+        .length;
+    expect(total, 8, reason: 'two items for each of the four objectives');
+    var typed = 0;
+    for (var q = 0; q < total; q++) {
+      await pumpUntilFound(tester, find.text('Question ${q + 1} of $total'));
+      final entry = entryOnScreen(tester, lesson);
+      if (entry.isTyped) {
+        typed++;
         final field = find.byKey(const Key('lessonPracticeTypedAnswer'));
         await tester.ensureVisible(field);
         await tester.pump();
         expect(tester.getSize(field).height, greaterThanOrEqualTo(48));
       }
-      await answerAndCheck(tester, assessment0[q], correct: true);
-      final next = find.byKey(const Key('lessonPracticeNextButton'));
-      await tester.ensureVisible(next);
-      await tester.pump();
-      await tapAndSettle(tester, next);
+      await answerCurrent(tester, correct: true);
     }
+    expect(typed, 4, reason: 'one typed item per objective');
     await pumpUntilFound(
         tester, find.byKey(const Key('lessonPracticeResults')));
     for (final o in lesson.objectives) {
@@ -269,21 +295,30 @@ void main() {
       await tester.ensureVisible(row);
       await tester.pump();
       expect(row, findsOneWidget);
-      // Two different question types per objective: not enough to judge.
+      // Two different structures per objective: not enough to judge.
       expect(find.byKey(ValueKey('lessonEvidence-${o.id}-attempted')),
           findsOneWidget);
+      expect(
+          find.byKey(
+              ValueKey('lessonEvidenceAvailability-${o.id}-availableNow')),
+          findsOneWidget);
     }
-    expect(find.text('Question types answered first time: 2 right out of 2'),
+    expect(find.text('Started: not enough evidence yet'), findsNWidgets(4));
+    expect(
+        find.text('Your counted answers cover 2 of the 3 kinds of question '
+            'needed.'),
+        findsNWidgets(4));
+    expect(find.text('Kinds of question answered correctly: 2 of 2 tried'),
         findsNWidgets(4));
     expect(tester.hasRunningAnimations, isFalse);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-      'assessment journey: objective label, typed answers with labelled '
-      'field, unreadable input is not marked, not-simplest feedback, Done '
-      'checks, two sessions reach the threshold for every objective',
-      (tester) async {
+      'assessment journey: objective label, labelled typed field, unreadable '
+      'input is not marked, not-simplest feedback, Done checks; two composed '
+      'sessions meet the threshold where the pool allows and honestly say '
+      'none remain where it does not', (tester) async {
     setViewport(tester, pixel6aPortrait);
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
@@ -291,12 +326,30 @@ void main() {
     final pack = lesson.assessment!;
     var checkedUnreadable = false;
     var checkedNotSimplest = false;
-    for (final session in [assessment0, assessment1]) {
-      for (var q = 0; q < session.length; q++) {
-        final entry = session[q];
+    for (var session = 0; session < 2; session++) {
+      await pumpUntilFound(tester, find.byKey(const Key('lessonPracticeStem')));
+      final starts = records()
+          .where((r) => r['type'] == 'assessment_session_started')
+          .toList();
+      expect(starts, hasLength(session + 1));
+      expect(starts.last['sessionKind'], 'assessment');
+      final refs = (starts.last['refs'] as List).cast<String>();
+      // A8: no two items of a session share a structure or an answer.
+      final items = [for (final r in refs) pack.item(r)!];
+      expect(items.map((i) => i.structureId).toSet(), hasLength(refs.length));
+      expect(items.map((i) => i.answerValue).toSet(), hasLength(refs.length));
+      for (var q = 0; q < refs.length; q++) {
         await pumpUntilFound(
-            tester, find.text('Question ${q + 1} of ${session.length}'));
-        expect(find.text(entry.prompt), findsOneWidget);
+            tester, find.text('Question ${q + 1} of ${refs.length}'));
+        final entry = entryOnScreen(tester, lesson);
+        expect(entry.contentRef, refs[q]);
+        // Exposure was recorded before the question could be answered.
+        expect(
+            records().where((r) =>
+                r['type'] == 'item_presented' &&
+                r['contentRef'] == entry.contentRef &&
+                r['sessionInstanceId'] == starts.last['sessionInstanceId']),
+            hasLength(1));
         expect(
             find.text('Objective: ${pack.objectiveLabels[entry.objectiveId]}'),
             findsOneWidget);
@@ -304,11 +357,9 @@ void main() {
         final item = entry.assessmentItem!;
         if (entry.isTyped) {
           final field = find.byKey(const Key('lessonPracticeTypedAnswer'));
-          // The field is announced with its label.
           expect(
               find.bySemanticsLabel(RegExp(RegExp.escape(entry.inputLabel!))),
               findsWidgets);
-          // Check stays disabled until something is typed.
           final check = find.byKey(const Key('lessonPracticeCheckButton'));
           expect(
               tester
@@ -333,10 +384,10 @@ void main() {
           if (!checkedNotSimplest &&
               item.ratioAcceptance == RatioAcceptance.simplest) {
             checkedNotSimplest = true;
+            expect(item.structureId, 'ks3_ratio.simplify.units_then_simplify');
             final a = item.ratioAnswer!;
             await tester.enterText(field, '${a[0] * 2}:${a[1] * 2}');
             await tester.pump();
-            // The keyboard's Done action runs Check.
             await tester.testTextInput.receiveAction(TextInputAction.done);
             await pumpUntilFound(
                 tester, find.byKey(const Key('lessonPracticeFeedback')));
@@ -344,8 +395,6 @@ void main() {
                 find.text('That ratio is equivalent, but it is not in its '
                     'simplest form. The answer is ${entry.answerText}.'),
                 findsOneWidget);
-            // This is the item's first (incorrect) answer; its group is
-            // spent. Every other answer below is correct.
             await tester.ensureVisible(next);
             await tester.pump();
             await tapAndSettle(tester, next);
@@ -367,7 +416,18 @@ void main() {
       }
       await pumpUntilFound(
           tester, find.byKey(const Key('lessonPracticeResults')));
-      if (identical(session, assessment0)) {
+      if (session == 0) {
+        // Units-then-simplify failed, and its only fresh variant is multiple
+        // choice, which cannot recover a structure on its own (D-3); the
+        // reachability check already says so after the first session.
+        expect(
+            find.byKey(const ValueKey('lessonEvidenceAvailability-'
+                'ks3_ratio.simplify-noneRemaining')),
+            findsOneWidget);
+        expect(
+            find.byKey(const ValueKey('lessonEvidenceAvailability-'
+                'ks3_ratio.notation-availableNow')),
+            findsOneWidget);
         final again = find.byKey(const Key('lessonPractiseAgainButton'));
         await tester.ensureVisible(again);
         await tester.pump();
@@ -376,44 +436,115 @@ void main() {
     }
     expect(checkedUnreadable, isTrue);
     expect(checkedNotSimplest, isTrue);
-    // After two sessions notation, simplifying and equivalent ratios have
-    // four question types each; sharing has three, because the second
-    // session repeats a first-session group, which does not count again.
-    // The one not-simplest answer still leaves simplifying with 3 types
-    // right (including a typed one) and 3 of the last 4 right.
-    for (final o in lesson.objectives) {
-      expect(find.byKey(ValueKey('lessonEvidence-${o.id}-thresholdMet')),
-          findsOneWidget,
-          reason: o.id);
-    }
-    String counts(int right, int counted) =>
-        'Question types answered first time: $right right out of $counted';
-    for (final (id, text) in [
-      ('ks3_ratio.notation', counts(4, 4)),
-      ('ks3_ratio.simplify', counts(3, 4)),
-      ('ks3_ratio.equivalent', counts(4, 4)),
-      ('ks3_ratio.share', counts(3, 3)),
+    // Notation, equivalent ratios and sharing: four structures each, two
+    // typed, two sessions, last four right.
+    for (final id in [
+      'ks3_ratio.notation',
+      'ks3_ratio.equivalent',
+      'ks3_ratio.share'
     ]) {
+      expect(find.byKey(ValueKey('lessonEvidence-$id-thresholdMet')),
+          findsOneWidget,
+          reason: id);
       expect(
           tester
-              .widget<Text>(find.byKey(ValueKey('lessonEvidenceCounts-$id')))
+              .widget<Text>(find.byKey(ValueKey('lessonEvidenceDetail-$id')))
               .data,
-          text,
+          'You answered 4 different kinds of question correctly on your first '
+          'try, across 2 sessions. This is a check on your answers so far, '
+          'not a final grade.',
           reason: id);
     }
-    final answers = LessonProgressService.instance.evidenceForCurrentScope
-        .where((e) => e['type'] == 'question_answered')
-        .toList();
-    expect(answers, hasLength(assessment0.length + assessment1.length),
+    // Simplifying: units-then-simplify failed once; its only fresh variant
+    // is multiple choice, which cannot recover on its own (D-3), and
+    // identify-simplest has a single item. HCF divide is shown, so three
+    // structures cannot be reached: the app says no new questions remain.
+    expect(
+        find.byKey(const ValueKey('lessonEvidence-ks3_ratio.simplify-'
+            'developing')),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('lessonEvidenceAvailability-'
+            'ks3_ratio.simplify-noneRemaining')),
+        findsOneWidget);
+    expect(
+        tester
+            .widget<Text>(
+                find.byKey(const ValueKey('lessonEvidenceStructureCounts-'
+                    'ks3_ratio.simplify')))
+            .data,
+        'Kinds of question answered correctly: 2 of 3 tried');
+    expect(find.textContaining('Threshold met for now'), findsNWidgets(3));
+
+    final all = records();
+    final answers = all.where((e) => e['type'] == 'question_answered').toList();
+    expect(answers, hasLength(16),
         reason: 'the unreadable attempt was not recorded');
     expect(answers.where((a) => a['detail'] == 'equivalent_not_simplest'),
         hasLength(1));
     for (final a in answers) {
+      final item = pack.item(a['contentRef'] as String)!;
       expect(a['itemContentVersion'], 1);
-      expect(
-          pack.item(a['contentRef'] as String)!.objectiveId, a['objectiveId']);
+      expect(item.objectiveId, a['objectiveId']);
+      expect(a['sessionInstanceId'], isA<String>());
+      expect(a['exposureKey'], item.exposureKey);
+      expect(a['structureId'], item.structureId);
+      expect(a['assistance'], 'none');
+      expect(a['evidencePolicyVersion'], 3);
+      // Every answer follows its own presentation in the same session.
+      final answeredAt = all.indexOf(a);
+      final presentedAt = all.indexWhere((r) =>
+          r['type'] == 'item_presented' &&
+          r['contentRef'] == a['contentRef'] &&
+          r['sessionInstanceId'] == a['sessionInstanceId']);
+      expect(presentedAt, inInclusiveRange(0, answeredAt - 1));
     }
+    // No item was offered twice.
+    expect(answers.map((a) => a['contentRef']).toSet(), hasLength(16));
     semantics.dispose();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'leaving mid-session and coming back resumes the same session: no new '
+      'session, no fresh opportunity, answers kept', (tester) async {
+    setViewport(tester, pixel6aPortrait);
+    await tester
+        .pumpWidget(lessonApp(lessonRouter('/topics/hub/lesson/$lessonId')));
+    await pumpUntilFound(tester, find.byKey(const Key('lessonPracticeButton')));
+    await tapAndSettle(tester, find.byKey(const Key('lessonPracticeButton')));
+    await pumpUntilFound(tester, find.text('Question 1 of 8'));
+    await answerCurrent(tester, correct: true);
+    await pumpUntilFound(tester, find.text('Question 2 of 8'));
+    final second = entryOnScreen(tester, lesson);
+
+    // Leave without answering question 2, then come back.
+    await tapAndSettle(tester, find.byTooltip('Back'));
+    await pumpUntilFound(tester, find.byType(LessonScreen));
+    await tapAndSettle(tester, find.byKey(const Key('lessonPracticeButton')));
+    await pumpUntilFound(tester, find.text('Question 2 of 8'));
+    expect(entryOnScreen(tester, lesson).contentRef, second.contentRef);
+
+    final all = records();
+    final starts =
+        all.where((r) => r['type'] == 'assessment_session_started').toList();
+    expect(starts, hasLength(1), reason: 're-entry resumes, never recomposes');
+    final open = findOpenLessonSession(lessonId, all)!;
+    expect(open.sessionInstanceId, starts.single['sessionInstanceId']);
+    expect(open.answered, hasLength(1));
+    expect(
+        all.where((r) =>
+            r['type'] == 'item_presented' &&
+            r['contentRef'] == second.contentRef),
+        hasLength(2),
+        reason: 'shown before leaving and again on return');
+
+    // Answering it now is stored but is not a fresh opportunity.
+    await answerCurrent(tester, correct: true);
+    final ledger = EvidenceLedger.build(lesson, records());
+    expect(ledger.counted.map((a) => a.contentRef),
+        isNot(contains(second.contentRef)));
+    expect(ledger.counted, hasLength(1));
     expect(tester.takeException(), isNull);
   });
 }

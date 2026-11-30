@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../models/lesson/lesson.dart';
 import '../models/lesson/lesson_assessment.dart';
+import '../models/lesson/reasoning_structure.dart';
 
 /// One row of `assets/lessons/index.json`.
 class LessonIndexEntry {
@@ -166,7 +167,17 @@ class LessonCatalogService {
       final packText =
           jsonDecode(await _bundle.loadString(a.textAssets[packLocale]!))
               as Map<String, dynamic>;
-      final pack = LessonAssessmentPack.bind(packStructure, packText, lesson);
+      // Policy 3 packs name a reasoning-structure registry (LC-2R.A).
+      final registryAsset = LessonAssessmentPack.registryAssetOf(packStructure);
+      final registry = registryAsset == null
+          ? null
+          : ReasoningStructureRegistry.bind(
+              jsonDecode(await _bundle.loadString(registryAsset))
+                  as Map<String, dynamic>,
+              {for (final o in lesson.objectives) o.id},
+            );
+      final pack = LessonAssessmentPack.bind(packStructure, packText, lesson,
+          registry: registry);
       if (pack.packId != a.packId) {
         throw FormatException(
             'Lesson $lessonId: index names pack "${a.packId}", '

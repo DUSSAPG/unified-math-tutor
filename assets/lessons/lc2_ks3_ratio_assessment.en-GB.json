@@ -1,7 +1,7 @@
 {
   "packId": "lc2_ks3_ratio_assessment",
   "locale": "en-GB",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "objectiveLabels": {
     "ks3_ratio.notation": "Ratio notation",
     "ks3_ratio.simplify": "Simplifying ratios",
@@ -11,8 +11,8 @@
   "objectiveEvidenceScopes": {
     "ks3_ratio.notation": "Evidence comes from writing ratios in the right order, telling part:part from part:whole, and turning a ratio into a fraction of the whole.",
     "ks3_ratio.simplify": "Evidence comes from simplifying ratios of whole numbers, including ratios given in different units.",
-    "ks3_ratio.equivalent": "Evidence comes from recognising equivalent ratios and finding missing values. Ratio Foundations answers from Rungs 2 and 3 also count, once per rung.",
-    "ks3_ratio.share": "Evidence comes from sharing in part:part and part:whole ratios, including from one share or from a difference. The lesson's bead questions count once in total."
+    "ks3_ratio.equivalent": "Evidence comes from recognising equivalent ratios and finding missing values. Ratio Foundations activity does not count here yet.",
+    "ks3_ratio.share": "Evidence comes from sharing in part:part and part:whole ratios, including from one share or from a difference. The lesson's earlier bead questions are practice only."
   },
   "items": {
     "lc2_ks3_ratio_assessment.notation_01": {

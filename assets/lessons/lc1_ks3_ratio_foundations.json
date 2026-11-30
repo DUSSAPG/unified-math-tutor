@@ -148,6 +148,8 @@
     "sourceTopicId": "ratio_proportion",
     "sourceLocale": "en-GB",
     "selectionRule": "lc1_v1: valid arithmetic; one record per stem; one record per simplified ratio; difficulty quota 3/4/3 walked by id; no repeated total",
+    "evidenceRole": "practice_only",
+    "evidenceRoleReason": "provenance_unresolved_c6",
     "items": [
       {
         "contentRef": "lc1_ks3_ratio_foundations.practice.q01",

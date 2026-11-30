@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unified_math_tutor/models/lesson/lesson.dart';
 import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
+import 'package:unified_math_tutor/models/lesson/reasoning_structure.dart';
+
+import 'support/lesson_fixture.dart' show bindRatioRegistry;
 
 /// LC-2: the original KS3 ratio assessment pack. Every answer and every
 /// distractor is recomputed here from the item's check data, independently
@@ -219,13 +222,16 @@ void main() {
   late LessonAssessmentPack pack;
   late Map<String, dynamic> structure;
   late Map<String, dynamic> text;
+  late ReasoningStructureRegistry registry;
 
   setUpAll(() {
     lesson = Lesson.bind(_json('assets/lessons/$_lessonId.json'),
         _json('assets/lessons/$_lessonId.en-GB.json'));
     structure = _json('assets/lessons/$_packId.json');
     text = _json('assets/lessons/$_packId.en-GB.json');
-    pack = LessonAssessmentPack.bind(structure, text, lesson);
+    registry = bindRatioRegistry(lesson);
+    pack =
+        LessonAssessmentPack.bind(structure, text, lesson, registry: registry);
   });
 
   group('identity, distribution and provenance', () {
@@ -254,7 +260,8 @@ void main() {
     });
 
     test('versions, pending review and original provenance on every item', () {
-      expect(pack.contentVersion, 1);
+      // LC-2R.A bumped the pack to 2 (metadata only); items stay at 1.
+      expect(pack.contentVersion, 2);
       expect(pack.reviewStatus, LessonReviewStatus.pendingEducationalReview);
       expect(pack.provenance.authorship, 'original');
       expect(pack.provenance.sources, isEmpty);
@@ -287,10 +294,11 @@ void main() {
         expect(pack.objectiveLabels[o], isNotEmpty);
         expect(pack.objectiveEvidenceScopes[o], isNotEmpty);
       }
+      // Policy 3: Ratio Foundations and the bank never count (LC-2R.A).
       expect(pack.objectiveEvidenceScopes['ks3_ratio.equivalent'],
-          contains('Ratio Foundations'));
+          contains('Ratio Foundations activity does not count here yet'));
       expect(pack.objectiveEvidenceScopes['ks3_ratio.share'],
-          contains('count once in total'));
+          contains('practice only'));
     });
   });
 
@@ -688,8 +696,8 @@ void main() {
         void Function(Map<String, dynamic> s, Map<String, dynamic> t) mutate) {
       final s = _copy(structure), t = _copy(text);
       mutate(s, t);
-      expect(
-          () => LessonAssessmentPack.bind(s, t, lesson), throwsFormatException);
+      expect(() => LessonAssessmentPack.bind(s, t, lesson, registry: registry),
+          throwsFormatException);
     }
 
     Map<String, dynamic> first(Map<String, dynamic> s) =>
@@ -743,7 +751,7 @@ void main() {
               ((s['sessions'] as List)[0] as List).add('$_packId.nope');
             }));
     test('text for another content version',
-        () => expectBindError((s, t) => t['contentVersion'] = 2));
+        () => expectBindError((s, t) => t['contentVersion'] = 99));
     test(
         'missing objective evidence scope',
         () => expectBindError((s, t) {

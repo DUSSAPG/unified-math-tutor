@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
+import 'package:unified_math_tutor/models/lesson/lesson.dart';
 import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_practice_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_screen.dart';
@@ -194,4 +195,47 @@ Future<void> answerAndCheck(
   await tester.ensureVisible(check);
   await tester.pump();
   await tapAndSettle(tester, check);
+}
+
+/// The entry whose question is on screen (LC-2R.A: policy-3 sessions are
+/// composed from the learner's records, so tests read the question shown
+/// instead of assuming a fixed session). [bank] are resolved bank
+/// questions, for practice-only sessions.
+LessonPracticeEntry entryOnScreen(
+  WidgetTester tester,
+  Lesson lesson, {
+  List<LessonPracticeQuestion> bank = const [],
+}) {
+  final stem =
+      tester.widget<Text>(find.byKey(const Key('lessonPracticeStem'))).data;
+  for (final item in lesson.assessment!.items) {
+    if (item.prompt == stem) return LessonPracticeEntry.assessment(item);
+  }
+  for (final q in bank) {
+    if (q.question.question == stem) {
+      return LessonPracticeEntry.bank(q, lesson.practice.objectiveId);
+    }
+  }
+  throw StateError('No item has the prompt on screen: $stem');
+}
+
+/// Marks every original assessment item as already seen (policy 3), so the
+/// composer has nothing fresh and falls back to practice-only bank
+/// sessions. Written as presentations outside any session.
+Future<void> exposeAllAssessmentItems(Lesson lesson) async {
+  final progress = LessonProgressService.instance;
+  await progress.init();
+  for (final item in lesson.assessment!.items) {
+    await progress.recordItemPresented(
+      lessonId: lesson.lessonId,
+      contentVersion: lesson.contentVersion,
+      sessionInstanceId: 'test-seen-before',
+      contentRef: item.id,
+      objectiveId: item.objectiveId,
+      itemContentVersion: item.contentVersion,
+      exposureKey: item.exposureKey,
+      structureId: item.structureId,
+      evidencePolicyVersion: 3,
+    );
+  }
 }

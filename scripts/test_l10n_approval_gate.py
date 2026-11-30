@@ -235,7 +235,7 @@ class RepositoryGateTest(unittest.TestCase):
     """The real repository: the Swiss drafts (AS-1, Phase 2 P0 and Phase 3 P1) are not approved."""
 
     # AS-1 (33 per locale) + Swiss Phase 2 P0 + Swiss Phase 3 P1 drafts and corrections.
-    EXPECTED_PENDING = {"de_CH": 530, "fr_CH": 508, "it_CH": 432}
+    EXPECTED_PENDING = {"de_CH": 555, "fr_CH": 533, "it_CH": 457}
 
     def _counts(self, pairs) -> dict[str, int]:
         counts: dict[str, int] = {}

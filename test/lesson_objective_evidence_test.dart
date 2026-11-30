@@ -6,6 +6,8 @@ import 'package:unified_math_tutor/models/lesson/lesson.dart';
 import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/services/lesson_objective_evidence.dart';
 
+import 'support/lesson_fixture.dart' show bindRatioRegistry;
+
 /// LC-2 objective evidence policy: pure functions over stored records.
 /// First answer per evidence group only, at least one typed answer, recent
 /// consistency, per-objective isolation, stale-version handling and the
@@ -28,7 +30,8 @@ void main() {
     lesson = base.withAssessment(LessonAssessmentPack.bind(
         _json('assets/lessons/$_pack.json'),
         _json('assets/lessons/$_pack.en-GB.json'),
-        base));
+        base,
+        registry: bindRatioRegistry(base)));
   });
 
   var clock = 0;

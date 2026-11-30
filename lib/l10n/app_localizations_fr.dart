@@ -6431,19 +6431,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lessonEvidenceNotAssessed => 'Not assessed yet';
 
   @override
-  String get lessonEvidenceAttempted =>
-      'Attempted: not enough evidence to judge yet';
+  String get lessonEvidenceAttempted => 'Started: not enough evidence yet';
 
   @override
-  String get lessonEvidenceDeveloping => 'Developing: keep practising';
+  String get lessonEvidenceDeveloping => 'Developing';
 
   @override
-  String get lessonEvidenceThresholdMet =>
-      'Evidence threshold met in this practice';
+  String get lessonEvidenceThresholdMet => 'Threshold met for now';
 
   @override
-  String get lessonEvidenceReassessment =>
-      'Check again: newer answers or updated questions mean this needs reassessing';
+  String get lessonEvidenceReassessment => 'Check again';
 
   @override
   String lessonEvidenceCounts(int correct, int counted) {
@@ -6482,6 +6479,99 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get lessonEvidenceNote =>
       'Based only on your practice answers, not on reading the lesson.';
+
+  @override
+  String lessonEvidenceThresholdRuleV3(
+      int structures, int typed, int sessions, int recentCorrect, int window) {
+    return 'The threshold is at least $structures different kinds of question answered correctly, including at least $typed typed answer, across at least $sessions practice sessions, and at least $recentCorrect of your last $window counted answers right. A question counts only the first time you see it, and only if you answer it without help.';
+  }
+
+  @override
+  String lessonEvidenceStructureCounts(int demonstrated, int attempted) {
+    return 'Kinds of question answered correctly: $demonstrated of $attempted tried';
+  }
+
+  @override
+  String get lessonEvidenceDetailNotAssessed =>
+      'None of your answers count towards this yet.';
+
+  @override
+  String lessonEvidenceDetailAttempted(int attempted, int required) {
+    return 'Your counted answers cover $attempted of the $required kinds of question needed.';
+  }
+
+  @override
+  String get lessonEvidenceDetailDeveloping =>
+      'Some kinds of question still need a correct first try.';
+
+  @override
+  String lessonEvidenceDetailThresholdMet(int structures, int sessions) {
+    return 'You answered $structures different kinds of question correctly on your first try, across $sessions sessions. This is a check on your answers so far, not a final grade.';
+  }
+
+  @override
+  String get lessonEvidenceDetailReassessment =>
+      'A newer answer, or an updated question, means this needs fresh evidence.';
+
+  @override
+  String get lessonEvidenceAvailableNow => 'New questions for this are ready.';
+
+  @override
+  String get lessonEvidenceAvailableNextSession =>
+      'New questions for this will be ready in your next practice session.';
+
+  @override
+  String get lessonEvidenceNoneRemaining =>
+      'There are no new questions for this right now. Practice still helps, but it won\'t change this status until new questions are added.';
+
+  @override
+  String lessonEvidenceBankHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count earlier answers on practice questions are kept in your history. They don\'t count towards this objective.',
+      one:
+          '1 earlier answer on practice questions is kept in your history. It doesn\'t count towards this objective.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonEvidenceRatioFoundationsExcluded =>
+      'Ratio Foundations activity is shown in Ratio Foundations and does not count here yet.';
+
+  @override
+  String get lessonEvidenceNoticeTitle =>
+      'We\'ve updated how this lesson checks your progress.';
+
+  @override
+  String get lessonEvidenceNoticeBody =>
+      'All your answers are kept. Some statuses have been worked out again under the new rules:';
+
+  @override
+  String lessonEvidenceNoticeChange(
+      String objective, String before, String after) {
+    return '$objective: was $before, now $after.';
+  }
+
+  @override
+  String get lessonEvidenceNoticeWhy =>
+      'Why: answers from other activities and repeated kinds of question no longer count on their own.';
+
+  @override
+  String get lessonEvidenceNoticeWhatChanged => 'What changed?';
+
+  @override
+  String get lessonEvidenceNoticeChangeLogV3 =>
+      'Each objective now needs different kinds of question, not just different questions.\nA question counts only the first time you see it, and only without help.\nAfter a wrong answer, a new question in a later session can count.\nRatio Foundations activity and the earlier bead questions no longer count here.';
+
+  @override
+  String get lessonEvidenceNoticeDismiss => 'Got it';
+
+  @override
+  String get lessonPracticeOnlySession =>
+      'Practice session: these questions don\'t count towards any objective.';
 
   @override
   String get lessonPractiseAgain => 'Practise again';
@@ -12781,4 +12871,114 @@ class AppLocalizationsFrCh extends AppLocalizationsFr {
   String onboardingTimeEstimateSeconds(int seconds) {
     return '~$seconds secondes';
   }
+
+  @override
+  String get lessonEvidenceNotAssessed => 'Pas encore évalué';
+
+  @override
+  String get lessonEvidenceAttempted =>
+      'Commencé : pas encore assez d\'éléments';
+
+  @override
+  String get lessonEvidenceDeveloping => 'En progression';
+
+  @override
+  String get lessonEvidenceThresholdMet => 'Seuil atteint pour l\'instant';
+
+  @override
+  String get lessonEvidenceReassessment => 'À vérifier à nouveau';
+
+  @override
+  String lessonEvidenceThresholdRuleV3(
+      int structures, int typed, int sessions, int recentCorrect, int window) {
+    return 'Le seuil est atteint avec au moins $structures types de questions réussis, dont au moins $typed réponse saisie, sur au moins $sessions séances d\'exercice, et au moins $recentCorrect de tes $window dernières réponses comptées justes. Une question ne compte que la première fois que tu la vois, et seulement si tu y réponds sans aide.';
+  }
+
+  @override
+  String lessonEvidenceStructureCounts(int demonstrated, int attempted) {
+    return 'Types de questions réussis : $demonstrated sur $attempted essayés';
+  }
+
+  @override
+  String get lessonEvidenceDetailNotAssessed =>
+      'Aucune de tes réponses ne compte encore pour cet objectif.';
+
+  @override
+  String lessonEvidenceDetailAttempted(int attempted, int required) {
+    return 'Tes réponses comptées couvrent $attempted des $required types de questions nécessaires.';
+  }
+
+  @override
+  String get lessonEvidenceDetailDeveloping =>
+      'Certains types de questions doivent encore être réussis du premier coup.';
+
+  @override
+  String lessonEvidenceDetailThresholdMet(int structures, int sessions) {
+    return 'Tu as réussi $structures types de questions différents du premier coup, sur $sessions séances. C\'est un bilan de tes réponses jusqu\'ici, pas une note finale.';
+  }
+
+  @override
+  String get lessonEvidenceDetailReassessment =>
+      'Une réponse plus récente ou une question modifiée demande de nouveaux éléments.';
+
+  @override
+  String get lessonEvidenceAvailableNow =>
+      'De nouvelles questions sont prêtes pour cet objectif.';
+
+  @override
+  String get lessonEvidenceAvailableNextSession =>
+      'De nouvelles questions seront prêtes lors de ta prochaine séance d\'exercice.';
+
+  @override
+  String get lessonEvidenceNoneRemaining =>
+      'Il n\'y a pas de nouvelles questions pour cet objectif pour l\'instant. S\'exercer reste utile, mais ce statut ne changera pas tant que de nouvelles questions n\'auront pas été ajoutées.';
+
+  @override
+  String lessonEvidenceBankHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count réponses antérieures à des questions d\'exercice sont conservées dans ton historique. Elles ne comptent pas pour cet objectif.',
+      one:
+          '1 réponse antérieure à des questions d\'exercice est conservée dans ton historique. Elle ne compte pas pour cet objectif.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonEvidenceRatioFoundationsExcluded =>
+      'L\'activité Ratio Foundations est affichée dans Ratio Foundations et ne compte pas encore ici.';
+
+  @override
+  String get lessonEvidenceNoticeTitle =>
+      'Nous avons modifié la façon dont cette leçon vérifie tes progrès.';
+
+  @override
+  String get lessonEvidenceNoticeBody =>
+      'Toutes tes réponses sont conservées. Certains statuts ont été recalculés selon les nouvelles règles :';
+
+  @override
+  String lessonEvidenceNoticeChange(
+      String objective, String before, String after) {
+    return '$objective : avant $before, maintenant $after.';
+  }
+
+  @override
+  String get lessonEvidenceNoticeWhy =>
+      'Pourquoi : les réponses venant d\'autres activités et les types de questions répétés ne comptent plus à eux seuls.';
+
+  @override
+  String get lessonEvidenceNoticeWhatChanged => 'Qu\'est-ce qui a changé ?';
+
+  @override
+  String get lessonEvidenceNoticeChangeLogV3 =>
+      'Chaque objectif demande maintenant différents types de questions, pas seulement différentes questions.\nUne question ne compte que la première fois que tu la vois, et seulement sans aide.\nAprès une réponse fausse, une nouvelle question lors d\'une séance ultérieure peut compter.\nL\'activité Ratio Foundations et les anciennes questions sur les perles ne comptent plus ici.';
+
+  @override
+  String get lessonEvidenceNoticeDismiss => 'Compris';
+
+  @override
+  String get lessonPracticeOnlySession =>
+      'Séance d\'exercice : ces questions ne comptent pour aucun objectif.';
 }

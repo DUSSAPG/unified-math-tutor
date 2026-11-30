@@ -138,6 +138,26 @@ class LessonPracticeItem {
   final List<String> explanationSteps;
 }
 
+/// What a practice set's answers may evidence (LC-2R decision D-7).
+enum LessonEvidenceRole {
+  /// Answers can count as objective evidence (subject to the policy).
+  assessment('assessment'),
+
+  /// Playable, labelled as practice, never counted (policy 3 onwards).
+  practiceOnly('practice_only'),
+
+  /// Withdrawn: not offered, never counted, kept only as history.
+  retired('retired');
+
+  const LessonEvidenceRole(this.wireValue);
+  final String wireValue;
+
+  static LessonEvidenceRole parse(String value) => values.firstWhere(
+        (r) => r.wireValue == value,
+        orElse: () => throw FormatException('Unknown evidence role "$value".'),
+      );
+}
+
 class LessonPracticeSet {
   const LessonPracticeSet({
     required this.setId,
@@ -150,6 +170,8 @@ class LessonPracticeSet {
     required this.items,
     required this.sessions,
     required this.evidenceScopeText,
+    this.evidenceRole = LessonEvidenceRole.assessment,
+    this.evidenceRoleReason,
   });
 
   final String setId;
@@ -169,6 +191,11 @@ class LessonPracticeSet {
   /// shown next to the objective's evidence state so a narrow question set
   /// is never read as evidence for the whole objective.
   final String evidenceScopeText;
+
+  /// Absent in the asset means [LessonEvidenceRole.assessment] (LC-1/LC-2
+  /// behaviour). Policy 3 never counts this set whatever its role.
+  final LessonEvidenceRole evidenceRole;
+  final String? evidenceRoleReason;
 
   LessonPracticeItem itemFor(String contentRef) =>
       items.firstWhere((i) => i.contentRef == contentRef);
@@ -280,6 +307,10 @@ class Lesson {
   /// The lesson's original objective-assessment pack (LC-2), when it has
   /// one. Attached by the catalogue after both are bound.
   final LessonAssessmentPack? assessment;
+
+  /// The objective-evidence policy in force for this lesson: the pack's
+  /// declaration, or policy 1 (LC-1R) for a lesson without a pack.
+  int get evidencePolicyVersion => assessment?.evidencePolicyVersion ?? 1;
 
   /// Every practice session the learner can be given, in rotation order:
   /// the assessment pack's sessions first (they cover every objective),
@@ -603,6 +634,9 @@ class Lesson {
         items: List.unmodifiable(items),
         sessions: List.unmodifiable(sessions),
         evidenceScopeText: evidenceScopeText,
+        evidenceRole: LessonEvidenceRole.parse(p['evidenceRole'] as String? ??
+            LessonEvidenceRole.assessment.wireValue),
+        evidenceRoleReason: p['evidenceRoleReason'] as String?,
       ),
       studioLinks: List.unmodifiable(studioLinks),
     );

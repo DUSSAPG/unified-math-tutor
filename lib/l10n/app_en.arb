@@ -5315,19 +5315,19 @@
   "@lessonEvidenceNotAssessed": {
     "description": "Objective evidence state: no counted evidence for this objective yet (LC-2)"
   },
-  "lessonEvidenceAttempted": "Attempted: not enough evidence to judge yet",
+  "lessonEvidenceAttempted": "Started: not enough evidence yet",
   "@lessonEvidenceAttempted": {
     "description": "Objective evidence state: some counted answers, too few to judge (LC-2)"
   },
-  "lessonEvidenceDeveloping": "Developing: keep practising",
+  "lessonEvidenceDeveloping": "Developing",
   "@lessonEvidenceDeveloping": {
     "description": "Objective evidence state: enough evidence to judge, threshold not met (LC-2)"
   },
-  "lessonEvidenceThresholdMet": "Evidence threshold met in this practice",
+  "lessonEvidenceThresholdMet": "Threshold met for now",
   "@lessonEvidenceThresholdMet": {
     "description": "Objective evidence state: threshold met by the lesson's own practice; not a mastery claim (LC-1R)"
   },
-  "lessonEvidenceReassessment": "Check again: newer answers or updated questions mean this needs reassessing",
+  "lessonEvidenceReassessment": "Check again",
   "@lessonEvidenceReassessment": {
     "description": "Objective evidence state: threshold met before but not by the current evidence (LC-2)"
   },
@@ -5395,6 +5395,143 @@
   "lessonEvidenceNote": "Based only on your practice answers, not on reading the lesson.",
   "@lessonEvidenceNote": {
     "description": "Explains what the objective evidence is based on (LC-1)"
+  },
+  "lessonEvidenceThresholdRuleV3": "The threshold is at least {structures} different kinds of question answered correctly, including at least {typed} typed answer, across at least {sessions} practice sessions, and at least {recentCorrect} of your last {window} counted answers right. A question counts only the first time you see it, and only if you answer it without help.",
+  "@lessonEvidenceThresholdRuleV3": {
+    "description": "Explains the policy-3 evidence threshold on lesson practice results (LC-2R.A)",
+    "placeholders": {
+      "structures": {
+        "type": "int"
+      },
+      "typed": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      },
+      "recentCorrect": {
+        "type": "int"
+      },
+      "window": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceStructureCounts": "Kinds of question answered correctly: {demonstrated} of {attempted} tried",
+  "@lessonEvidenceStructureCounts": {
+    "description": "Policy-3 counted structures for one objective on lesson results (LC-2R.A)",
+    "placeholders": {
+      "demonstrated": {
+        "type": "int"
+      },
+      "attempted": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceDetailNotAssessed": "None of your answers count towards this yet.",
+  "@lessonEvidenceDetailNotAssessed": {
+    "description": "Detail line for the Not assessed state (LC-2R.A)"
+  },
+  "lessonEvidenceDetailAttempted": "Your counted answers cover {attempted} of the {required} kinds of question needed.",
+  "@lessonEvidenceDetailAttempted": {
+    "description": "Detail line for the Started state (LC-2R.A)",
+    "placeholders": {
+      "attempted": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceDetailDeveloping": "Some kinds of question still need a correct first try.",
+  "@lessonEvidenceDetailDeveloping": {
+    "description": "Detail line for the Developing state (LC-2R.A)"
+  },
+  "lessonEvidenceDetailThresholdMet": "You answered {structures} different kinds of question correctly on your first try, across {sessions} sessions. This is a check on your answers so far, not a final grade.",
+  "@lessonEvidenceDetailThresholdMet": {
+    "description": "Detail line for the Threshold met for now state; not a mastery claim (LC-2R.A)",
+    "placeholders": {
+      "structures": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceDetailReassessment": "A newer answer, or an updated question, means this needs fresh evidence.",
+  "@lessonEvidenceDetailReassessment": {
+    "description": "Detail line for the Check again state (LC-2R.A)"
+  },
+  "lessonEvidenceAvailableNow": "New questions for this are ready.",
+  "@lessonEvidenceAvailableNow": {
+    "description": "Availability line: a fresh eligible question can be offered (LC-2R.A)"
+  },
+  "lessonEvidenceAvailableNextSession": "New questions for this will be ready in your next practice session.",
+  "@lessonEvidenceAvailableNextSession": {
+    "description": "Availability line: fresh questions wait for a later session (spacing rule) (LC-2R.A)"
+  },
+  "lessonEvidenceNoneRemaining": "There are no new questions for this right now. Practice still helps, but it won't change this status until new questions are added.",
+  "@lessonEvidenceNoneRemaining": {
+    "description": "Availability line: no remaining question could change this state; must not suggest practice will change it (LC-2R.A)"
+  },
+  "lessonEvidenceBankHistory": "{count, plural, =1{1 earlier answer on practice questions is kept in your history. It doesn't count towards this objective.} other{{count} earlier answers on practice questions are kept in your history. They don't count towards this objective.}}",
+  "@lessonEvidenceBankHistory": {
+    "description": "Neutral history line for legacy-bank answers, which are practice only under policy 3 (LC-2R.A)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceRatioFoundationsExcluded": "Ratio Foundations activity is shown in Ratio Foundations and does not count here yet.",
+  "@lessonEvidenceRatioFoundationsExcluded": {
+    "description": "Neutral line: Ratio Foundations is excluded from lesson evidence under policy 3 (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeTitle": "We've updated how this lesson checks your progress.",
+  "@lessonEvidenceNoticeTitle": {
+    "description": "Title of the one-time recalculation notice on lesson results (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeBody": "All your answers are kept. Some statuses have been worked out again under the new rules:",
+  "@lessonEvidenceNoticeBody": {
+    "description": "Body of the recalculation notice; never says the learner did something wrong (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeChange": "{objective}: was {before}, now {after}.",
+  "@lessonEvidenceNoticeChange": {
+    "description": "One objective whose state changed under the new policy (LC-2R.A)",
+    "placeholders": {
+      "objective": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonEvidenceNoticeWhy": "Why: answers from other activities and repeated kinds of question no longer count on their own.",
+  "@lessonEvidenceNoticeWhy": {
+    "description": "Why the statuses were recalculated (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeWhatChanged": "What changed?",
+  "@lessonEvidenceNoticeWhatChanged": {
+    "description": "Button that expands the list of policy changes in the recalculation notice (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeChangeLogV3": "Each objective now needs different kinds of question, not just different questions.\nA question counts only the first time you see it, and only without help.\nAfter a wrong answer, a new question in a later session can count.\nRatio Foundations activity and the earlier bead questions no longer count here.",
+  "@lessonEvidenceNoticeChangeLogV3": {
+    "description": "Fixed change log for evidence policy 3, one change per line (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeDismiss": "Got it",
+  "@lessonEvidenceNoticeDismiss": {
+    "description": "Dismisses the recalculation notice (LC-2R.A)"
+  },
+  "lessonPracticeOnlySession": "Practice session: these questions don't count towards any objective.",
+  "@lessonPracticeOnlySession": {
+    "description": "Label on a policy-3 session made only of practice-only questions (LC-2R.A)"
   },
   "lessonPractiseAgain": "Practise again",
   "@lessonPractiseAgain": {

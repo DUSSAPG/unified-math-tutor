@@ -10681,25 +10681,25 @@ abstract class AppLocalizations {
   /// Objective evidence state: some counted answers, too few to judge (LC-2)
   ///
   /// In en, this message translates to:
-  /// **'Attempted: not enough evidence to judge yet'**
+  /// **'Started: not enough evidence yet'**
   String get lessonEvidenceAttempted;
 
   /// Objective evidence state: enough evidence to judge, threshold not met (LC-2)
   ///
   /// In en, this message translates to:
-  /// **'Developing: keep practising'**
+  /// **'Developing'**
   String get lessonEvidenceDeveloping;
 
   /// Objective evidence state: threshold met by the lesson's own practice; not a mastery claim (LC-1R)
   ///
   /// In en, this message translates to:
-  /// **'Evidence threshold met in this practice'**
+  /// **'Threshold met for now'**
   String get lessonEvidenceThresholdMet;
 
   /// Objective evidence state: threshold met before but not by the current evidence (LC-2)
   ///
   /// In en, this message translates to:
-  /// **'Check again: newer answers or updated questions mean this needs reassessing'**
+  /// **'Check again'**
   String get lessonEvidenceReassessment;
 
   /// Counted evidence for one objective on lesson results (LC-2)
@@ -10755,6 +10755,128 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Based only on your practice answers, not on reading the lesson.'**
   String get lessonEvidenceNote;
+
+  /// Explains the policy-3 evidence threshold on lesson practice results (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'The threshold is at least {structures} different kinds of question answered correctly, including at least {typed} typed answer, across at least {sessions} practice sessions, and at least {recentCorrect} of your last {window} counted answers right. A question counts only the first time you see it, and only if you answer it without help.'**
+  String lessonEvidenceThresholdRuleV3(
+      int structures, int typed, int sessions, int recentCorrect, int window);
+
+  /// Policy-3 counted structures for one objective on lesson results (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Kinds of question answered correctly: {demonstrated} of {attempted} tried'**
+  String lessonEvidenceStructureCounts(int demonstrated, int attempted);
+
+  /// Detail line for the Not assessed state (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'None of your answers count towards this yet.'**
+  String get lessonEvidenceDetailNotAssessed;
+
+  /// Detail line for the Started state (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Your counted answers cover {attempted} of the {required} kinds of question needed.'**
+  String lessonEvidenceDetailAttempted(int attempted, int required);
+
+  /// Detail line for the Developing state (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Some kinds of question still need a correct first try.'**
+  String get lessonEvidenceDetailDeveloping;
+
+  /// Detail line for the Threshold met for now state; not a mastery claim (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'You answered {structures} different kinds of question correctly on your first try, across {sessions} sessions. This is a check on your answers so far, not a final grade.'**
+  String lessonEvidenceDetailThresholdMet(int structures, int sessions);
+
+  /// Detail line for the Check again state (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'A newer answer, or an updated question, means this needs fresh evidence.'**
+  String get lessonEvidenceDetailReassessment;
+
+  /// Availability line: a fresh eligible question can be offered (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'New questions for this are ready.'**
+  String get lessonEvidenceAvailableNow;
+
+  /// Availability line: fresh questions wait for a later session (spacing rule) (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'New questions for this will be ready in your next practice session.'**
+  String get lessonEvidenceAvailableNextSession;
+
+  /// Availability line: no remaining question could change this state; must not suggest practice will change it (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'There are no new questions for this right now. Practice still helps, but it won\'t change this status until new questions are added.'**
+  String get lessonEvidenceNoneRemaining;
+
+  /// Neutral history line for legacy-bank answers, which are practice only under policy 3 (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 earlier answer on practice questions is kept in your history. It doesn\'t count towards this objective.} other{{count} earlier answers on practice questions are kept in your history. They don\'t count towards this objective.}}'**
+  String lessonEvidenceBankHistory(int count);
+
+  /// Neutral line: Ratio Foundations is excluded from lesson evidence under policy 3 (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio Foundations activity is shown in Ratio Foundations and does not count here yet.'**
+  String get lessonEvidenceRatioFoundationsExcluded;
+
+  /// Title of the one-time recalculation notice on lesson results (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve updated how this lesson checks your progress.'**
+  String get lessonEvidenceNoticeTitle;
+
+  /// Body of the recalculation notice; never says the learner did something wrong (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'All your answers are kept. Some statuses have been worked out again under the new rules:'**
+  String get lessonEvidenceNoticeBody;
+
+  /// One objective whose state changed under the new policy (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'{objective}: was {before}, now {after}.'**
+  String lessonEvidenceNoticeChange(
+      String objective, String before, String after);
+
+  /// Why the statuses were recalculated (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Why: answers from other activities and repeated kinds of question no longer count on their own.'**
+  String get lessonEvidenceNoticeWhy;
+
+  /// Button that expands the list of policy changes in the recalculation notice (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'What changed?'**
+  String get lessonEvidenceNoticeWhatChanged;
+
+  /// Fixed change log for evidence policy 3, one change per line (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Each objective now needs different kinds of question, not just different questions.\nA question counts only the first time you see it, and only without help.\nAfter a wrong answer, a new question in a later session can count.\nRatio Foundations activity and the earlier bead questions no longer count here.'**
+  String get lessonEvidenceNoticeChangeLogV3;
+
+  /// Dismisses the recalculation notice (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get lessonEvidenceNoticeDismiss;
+
+  /// Label on a policy-3 session made only of practice-only questions (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Practice session: these questions don\'t count towards any objective.'**
+  String get lessonPracticeOnlySession;
 
   /// Lesson practice results button that starts another session (LC-1)
   ///

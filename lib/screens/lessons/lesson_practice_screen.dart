@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
 import '../../models/lesson/lesson.dart';
 import '../../models/lesson/lesson_assessment.dart';
+import '../../services/evidence/lesson_evidence_policy.dart';
+import '../../services/evidence/lesson_evidence_v3.dart';
+import '../../services/evidence/lesson_session_composer.dart';
 import '../../services/lesson_practice_resolver.dart';
 import '../../services/lesson_progress_service.dart';
 import '../../services/ratio_foundations_progress_service.dart';
@@ -13,13 +18,18 @@ import 'lesson_widgets.dart';
 
 /// Practice and Results steps of the lesson journey.
 ///
-/// Plays one fixed session, rotating through `Lesson.practiceSessions`:
-/// the original assessment pack's sessions (LC-2; multiple choice and typed
-/// answers across every objective), then the referenced bank sessions
-/// (LC-1; marked with the same rule as `PracticeScreen`). The lesson's own
-/// step-by-step explanation is shown after every Check. It does not use or
-/// change the main practice engine. Back, and "Back to lesson" on the
-/// results, return to the lesson.
+/// Under evidence policy 3 (LC-2R.A) each session is composed from fresh,
+/// eligible items by `composeLessonSession`, or, when nothing fresh is left,
+/// is a legacy-bank session labelled as practice that does not count. A
+/// session that was started and not finished is resumed (relaunching or
+/// leaving never buys a fresh opportunity). Every question's exposure is
+/// recorded before it can be answered.
+///
+/// Packs on older policies keep the fixed rotation through
+/// `Lesson.practiceSessions` (LC-2: the pack's sessions, then the bank's).
+/// The lesson's own step-by-step explanation is shown after every Check.
+/// It does not use or change the main practice engine. Back, and "Back to
+/// lesson" on the results, return to the lesson.
 class LessonPracticeScreen extends StatelessWidget {
   const LessonPracticeScreen({super.key, required this.lessonId});
 
@@ -43,7 +53,15 @@ class _PracticeView extends StatefulWidget {
 
 class _PracticeViewState extends State<_PracticeView> {
   List<LessonPracticeEntry>? _entries;
-  LessonPracticeSessionRef? _session;
+  String _setId = '';
+  int _setSessionIndex = 0;
+
+  /// Policy 3: the session instance, whether it is practice only, and the
+  /// index whose exposure has been recorded (the question is not shown, so
+  /// cannot be answered, before that).
+  String? _sessionInstanceId;
+  bool _practiceOnly = false;
+  int? _presentedIndex;
   int _index = 0;
   int? _selected;
   final TextEditingController _typed = TextEditingController();
@@ -55,6 +73,8 @@ class _PracticeViewState extends State<_PracticeView> {
 
   Lesson get _lesson => widget.lesson;
   bool get _checked => _outcome != null;
+  bool get _usesPolicy3 => _lesson.evidencePolicyVersion >= 3;
+  bool get _questionReady => !_usesPolicy3 || _presentedIndex == _index;
 
   @override
   void initState() {
@@ -84,6 +104,7 @@ class _PracticeViewState extends State<_PracticeView> {
     final rf = RatioFoundationsProgressService.instance;
     await rf.init();
     await rf.refreshForScopeChange();
+    if (_usesPolicy3) return _startPolicy3Session(progress);
     final sessions = _lesson.practiceSessions;
     final sessionIndex =
         progress.nextSessionIndex(_lesson.lessonId, sessions.length);
@@ -91,7 +112,8 @@ class _PracticeViewState extends State<_PracticeView> {
         await LessonPracticeResolver.resolveEntries(_lesson, sessionIndex);
     if (!mounted) return;
     setState(() {
-      _session = sessions[sessionIndex];
+      _setId = sessions[sessionIndex].setId;
+      _setSessionIndex = sessions[sessionIndex].setSessionIndex;
       _entries = entries;
       _index = 0;
       _resetQuestion();
@@ -99,6 +121,122 @@ class _PracticeViewState extends State<_PracticeView> {
       _showResults = false;
       _results.clear();
     });
+  }
+
+  /// Resumes the open session, or composes and starts a new one.
+  Future<void> _startPolicy3Session(LessonProgressService progress) async {
+    final lessonId = _lesson.lessonId;
+    final records = progress.recordsFor(lessonId);
+    final open = findOpenLessonSession(lessonId, records);
+    late final String sessionId;
+    late final ComposedSessionKind kind;
+    late final String setId;
+    late final int setSessionIndex;
+    late final List<String> refs;
+    var answered = const <String, bool>{};
+    if (open != null) {
+      sessionId = open.sessionInstanceId;
+      kind = open.kind;
+      setId = open.setId;
+      setSessionIndex = open.setSessionIndex;
+      refs = open.refs;
+      answered = open.answered;
+    } else {
+      final composed = composeLessonSession(
+        lesson: _lesson,
+        ledger: EvidenceLedger.build(_lesson, records),
+        completedBankSessions: completedBankSessionCount(_lesson, records),
+      );
+      kind = composed.kind;
+      setId = composed.setId;
+      setSessionIndex = composed.setSessionIndex;
+      refs = composed.refs;
+      sessionId = refs.isEmpty
+          ? ''
+          : await progress.recordAssessmentSessionStarted(
+              lessonId: lessonId,
+              contentVersion: _lesson.contentVersion,
+              sessionKind: kind.wireValue,
+              setId: setId,
+              setSessionIndex: setSessionIndex,
+              refs: refs,
+              evidencePolicyVersion: _lesson.evidencePolicyVersion,
+            );
+    }
+    final List<LessonPracticeEntry> entries;
+    if (kind == ComposedSessionKind.assessment) {
+      final pack = _lesson.assessment!;
+      entries = [
+        for (final ref in refs)
+          if (pack.item(ref) case final item?)
+            LessonPracticeEntry.assessment(item),
+      ];
+    } else if (refs.isEmpty) {
+      entries = const [];
+    } else {
+      final questions =
+          await LessonPracticeResolver.resolveSession(_lesson, setSessionIndex);
+      entries = [
+        for (final q in questions)
+          if (refs.contains(q.item.contentRef))
+            LessonPracticeEntry.bank(q, _lesson.practice.objectiveId),
+      ];
+    }
+    // Resume at the first unanswered question, with the answers so far.
+    var index = 0;
+    while (index < entries.length &&
+        answered.containsKey(entries[index].contentRef)) {
+      index++;
+    }
+    if (!mounted) return;
+    setState(() {
+      _setId = setId;
+      _setSessionIndex = setSessionIndex;
+      _sessionInstanceId = sessionId;
+      _practiceOnly = kind == ComposedSessionKind.practiceOnly;
+      _entries = entries;
+      _index = index < entries.length ? index : 0;
+      _presentedIndex = null;
+      _resetQuestion();
+      _attemptRecorded = answered.isNotEmpty;
+      _showResults = false;
+      _results
+        ..clear()
+        ..addAll([
+          for (final e in entries.take(index)) answered[e.contentRef]!,
+        ]);
+    });
+    await _present();
+  }
+
+  /// Records the current question's exposure, then lets it be shown and
+  /// answered (LC-2R decision D-5).
+  Future<void> _present() async {
+    final entries = _entries;
+    final sessionId = _sessionInstanceId;
+    if (!_usesPolicy3 ||
+        entries == null ||
+        entries.isEmpty ||
+        sessionId == null ||
+        sessionId.isEmpty) {
+      return;
+    }
+    final index = _index;
+    final entry = entries[index];
+    final item = entry.assessmentItem;
+    await LessonProgressService.instance.recordItemPresented(
+      lessonId: _lesson.lessonId,
+      contentVersion: _lesson.contentVersion,
+      sessionInstanceId: sessionId,
+      contentRef: entry.contentRef,
+      objectiveId: entry.objectiveId,
+      itemContentVersion: item?.contentVersion,
+      exposureKey: item?.exposureKey,
+      structureId: item?.structureId,
+      evidencePolicyVersion: _lesson.evidencePolicyVersion,
+    );
+    if (!mounted || _index != index) return;
+    setState(() => _presentedIndex = index);
   }
 
   void _resetQuestion() {
@@ -111,7 +249,7 @@ class _PracticeViewState extends State<_PracticeView> {
   }
 
   bool get _canCheck {
-    if (_checked) return false;
+    if (_checked || !_questionReady) return false;
     final entry = _entries![_index];
     return entry.isTyped ? _typed.text.trim().isNotEmpty : _selected != null;
   }
@@ -132,14 +270,16 @@ class _PracticeViewState extends State<_PracticeView> {
       _results.add(outcome.isCorrect);
     });
     final progress = LessonProgressService.instance;
-    final session = _session!;
+    final sessionId = _usesPolicy3 ? _sessionInstanceId : null;
+    final item = entry.assessmentItem;
     if (!_attemptRecorded) {
       _attemptRecorded = true;
       await progress.recordPracticeAttempted(
         lessonId: _lesson.lessonId,
         contentVersion: _lesson.contentVersion,
-        setId: session.setId,
-        sessionIndex: session.setSessionIndex,
+        setId: _setId,
+        sessionIndex: _setSessionIndex,
+        sessionInstanceId: sessionId,
       );
     }
     await progress.recordQuestionAnswered(
@@ -149,11 +289,18 @@ class _PracticeViewState extends State<_PracticeView> {
       contentRef: entry.contentRef,
       sourceQuestionId: entry.sourceQuestionId,
       correct: outcome.isCorrect,
-      itemContentVersion: entry.assessmentItem?.contentVersion,
-      answerFormat: entry.assessmentItem?.format.wireValue,
+      itemContentVersion: item?.contentVersion,
+      answerFormat: item?.format.wireValue,
       detail: outcome == LessonAnswerOutcome.equivalentNotSimplest
           ? 'equivalent_not_simplest'
           : null,
+      sessionInstanceId: sessionId,
+      exposureKey: sessionId == null ? null : item?.exposureKey,
+      structureId: sessionId == null ? null : item?.structureId,
+      // The lesson practice screen offers no help before Check.
+      assistance: sessionId == null ? null : 'none',
+      evidencePolicyVersion:
+          sessionId == null ? null : _lesson.evidencePolicyVersion,
     );
   }
 
@@ -164,16 +311,17 @@ class _PracticeViewState extends State<_PracticeView> {
         _index++;
         _resetQuestion();
       });
+      await _present();
       return;
     }
-    final session = _session!;
     await LessonProgressService.instance.recordPracticeSessionCompleted(
       lessonId: _lesson.lessonId,
       contentVersion: _lesson.contentVersion,
-      setId: session.setId,
-      sessionIndex: session.setSessionIndex,
+      setId: _setId,
+      sessionIndex: _setSessionIndex,
       correctCount: _results.where((r) => r).length,
       questionCount: entries.length,
+      sessionInstanceId: _usesPolicy3 ? _sessionInstanceId : null,
     );
     if (!mounted) return;
     setState(() => _showResults = true);
@@ -232,6 +380,8 @@ class _PracticeViewState extends State<_PracticeView> {
           onBack: _backToLesson,
         ),
       );
+    } else if (!_questionReady) {
+      body = const Center(child: CircularProgressIndicator());
     } else {
       body = SingleChildScrollView(
         // Keyed per question so each new question starts at the top.
@@ -247,6 +397,7 @@ class _PracticeViewState extends State<_PracticeView> {
           typedInvalid: _typedInvalid,
           outcome: _outcome,
           canCheck: _canCheck,
+          practiceOnly: _practiceOnly,
           onSelect: (i) => setState(() => _selected = i),
           onCheck: _check,
           onNext: _next,
@@ -273,6 +424,7 @@ class _QuestionView extends StatelessWidget {
     required this.typedInvalid,
     required this.outcome,
     required this.canCheck,
+    required this.practiceOnly,
     required this.onSelect,
     required this.onCheck,
     required this.onNext,
@@ -287,6 +439,9 @@ class _QuestionView extends StatelessWidget {
   final bool typedInvalid;
   final LessonAnswerOutcome? outcome;
   final bool canCheck;
+
+  /// Policy 3: nothing fresh is left, so this session cannot count.
+  final bool practiceOnly;
   final ValueChanged<int> onSelect;
   final VoidCallback onCheck;
   final VoidCallback onNext;
@@ -311,6 +466,18 @@ class _QuestionView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LessonStatusNotes(lesson: lesson),
+        if (practiceOnly) ...[
+          Text(
+            l10n.lessonPracticeOnlySession,
+            key: const Key('lessonPracticeOnlySession'),
+            style: TextStyle(
+              color: colors.primaryText,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (objectiveLabel != null) ...[
           Text(
             l10n.lessonPracticeObjective(objectiveLabel),
@@ -599,7 +766,7 @@ class _OptionTile extends StatelessWidget {
   }
 }
 
-class _ResultsView extends StatelessWidget {
+class _ResultsView extends StatefulWidget {
   const _ResultsView({
     required this.lesson,
     required this.correct,
@@ -615,17 +782,66 @@ class _ResultsView extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
+  State<_ResultsView> createState() => _ResultsViewState();
+}
+
+class _ResultsViewState extends State<_ResultsView> {
+  /// The one-time recalculation notice (LC-2R section 5), decided once when
+  /// Results opens; the acknowledgement is written straight away so the
+  /// notice is shown once per lesson and policy version.
+  PolicyAcknowledgement? _notice;
+
+  Lesson get _lesson => widget.lesson;
+
+  Iterable<Map<String, dynamic>> get _rfRecords {
+    final rf = RatioFoundationsProgressService.instance;
+    return rf.isInitialized ? rf.evidenceForCurrentScope : const [];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final progress = LessonProgressService.instance;
+    final ack = pendingPolicyAcknowledgement(
+      lesson: _lesson,
+      records: progress.recordsFor(_lesson.lessonId),
+      ratioFoundationsRecords: _rfRecords,
+    );
+    if (ack == null) return;
+    if (ack.showNotice) _notice = ack;
+    unawaited(progress.recordEvidencePolicySeen(
+      lessonId: _lesson.lessonId,
+      contentVersion: _lesson.contentVersion,
+      policyVersion: ack.toVersion,
+      changed: ack.showNotice,
+    ));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
+    final policy3 = _lesson.evidencePolicyVersion >= 3;
+    final ledger = policy3
+        ? EvidenceLedger.build(_lesson,
+            LessonProgressService.instance.recordsFor(_lesson.lessonId))
+        : null;
     return Column(
       key: const Key('lessonPracticeResults'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (_notice case final notice?) ...[
+          _RecalculationNotice(
+            lesson: _lesson,
+            notice: notice,
+            onDismiss: () => setState(() => _notice = null),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         LessonHeading(l10n.lessonResultsTitle, size: 22),
         const SizedBox(height: 8),
         Text(
-          l10n.lessonResultsScore(correct, total),
+          l10n.lessonResultsScore(widget.correct, widget.total),
           key: const Key('lessonPracticeScore'),
           style: TextStyle(
             color: colors.primaryText,
@@ -639,15 +855,31 @@ class _ResultsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               LessonHeading(l10n.lessonEvidenceHeading, size: 16),
-              for (final objective in lesson.objectives)
-                _ObjectiveEvidenceRow(lesson: lesson, objective: objective),
+              for (final objective in _lesson.objectives)
+                if (ledger != null)
+                  _ObjectiveEvidenceRowV3(
+                    lesson: _lesson,
+                    objective: objective,
+                    ledger: ledger,
+                    ratioFoundationsRecords: _rfRecords,
+                  )
+                else
+                  _ObjectiveEvidenceRow(lesson: _lesson, objective: objective),
               const SizedBox(height: 12),
               Text(
-                l10n.lessonEvidenceThreshold(
-                  LessonEvidenceThreshold.minCorrectGroups,
-                  LessonEvidenceThreshold.minRecentCorrect,
-                  LessonEvidenceThreshold.recentWindow,
-                ),
+                ledger != null
+                    ? l10n.lessonEvidenceThresholdRuleV3(
+                        LessonEvidencePolicy3.minStructures,
+                        LessonEvidencePolicy3.minTypedStructures,
+                        LessonEvidencePolicy3.minSessions,
+                        LessonEvidencePolicy3.minRecentCorrect,
+                        LessonEvidencePolicy3.recentWindow,
+                      )
+                    : l10n.lessonEvidenceThreshold(
+                        LessonEvidenceThreshold.minCorrectGroups,
+                        LessonEvidenceThreshold.minRecentCorrect,
+                        LessonEvidenceThreshold.recentWindow,
+                      ),
                 key: const Key('lessonEvidenceThresholdText'),
                 style: TextStyle(color: colors.secondaryText, fontSize: 13),
               ),
@@ -664,24 +896,266 @@ class _ResultsView extends StatelessWidget {
           key: const Key('lessonBackToLessonButton'),
           label: l10n.lessonBackToLesson,
           icon: Icons.arrow_back,
-          onPressed: onBack,
+          onPressed: widget.onBack,
         ),
         const SizedBox(height: AppSpacing.md),
         LessonSecondaryButton(
           key: const Key('lessonPractiseAgainButton'),
           label: l10n.lessonPractiseAgain,
           icon: Icons.refresh,
-          onPressed: onAgain,
+          onPressed: widget.onAgain,
         ),
       ],
     );
   }
 }
 
-/// One lesson objective and its actual evidence state. Every objective is
-/// listed, so an objective without counted evidence is visibly "Not
-/// assessed yet" rather than silently missing. The pack's scope text says
-/// exactly what the objective's evidence comes from.
+String _stateText(AppLocalizations l10n, ObjectiveEvidenceState state) =>
+    switch (state) {
+      ObjectiveEvidenceState.notAssessed => l10n.lessonEvidenceNotAssessed,
+      ObjectiveEvidenceState.attempted => l10n.lessonEvidenceAttempted,
+      ObjectiveEvidenceState.developing => l10n.lessonEvidenceDeveloping,
+      ObjectiveEvidenceState.thresholdMet => l10n.lessonEvidenceThresholdMet,
+      ObjectiveEvidenceState.reassessmentRequired =>
+        l10n.lessonEvidenceReassessment,
+    };
+
+/// Dismissible, focusable card announced politely to screen readers. It
+/// names each objective whose state was recalculated and never says the
+/// learner did something wrong. "What changed?" expands a fixed change log.
+class _RecalculationNotice extends StatefulWidget {
+  const _RecalculationNotice({
+    required this.lesson,
+    required this.notice,
+    required this.onDismiss,
+  });
+
+  final Lesson lesson;
+  final PolicyAcknowledgement notice;
+  final VoidCallback onDismiss;
+
+  @override
+  State<_RecalculationNotice> createState() => _RecalculationNoticeState();
+}
+
+class _RecalculationNoticeState extends State<_RecalculationNotice> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final text =
+        TextStyle(color: colors.primaryText, fontSize: 14, height: 1.4);
+    String label(String objectiveId) =>
+        widget.lesson.assessment?.objectiveLabels[objectiveId] ??
+        widget.lesson.objectives.firstWhere((o) => o.id == objectiveId).text;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: LessonCard(
+        key: const Key('lessonEvidenceNotice'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            LessonHeading(l10n.lessonEvidenceNoticeTitle, size: 16),
+            const SizedBox(height: 8),
+            Text(l10n.lessonEvidenceNoticeBody, style: text),
+            for (final c in widget.notice.changes)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  l10n.lessonEvidenceNoticeChange(
+                    label(c.objectiveId),
+                    _stateText(l10n, c.before),
+                    _stateText(l10n, c.after),
+                  ),
+                  key: ValueKey('lessonEvidenceNoticeChange-${c.objectiveId}'),
+                  style: text,
+                ),
+              ),
+            const SizedBox(height: 8),
+            Text(l10n.lessonEvidenceNoticeWhy, style: text),
+            if (_expanded)
+              for (final line in l10n.lessonEvidenceNoticeChangeLogV3
+                  .split('\n')
+                  .where((l) => l.trim().isNotEmpty))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(line, style: text),
+                ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (!_expanded)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: TextButton(
+                      key: const Key('lessonEvidenceNoticeWhatChanged'),
+                      onPressed: () => setState(() => _expanded = true),
+                      child: Text(l10n.lessonEvidenceNoticeWhatChanged),
+                    ),
+                  ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: TextButton(
+                    key: const Key('lessonEvidenceNoticeDismiss'),
+                    onPressed: widget.onDismiss,
+                    child: Text(l10n.lessonEvidenceNoticeDismiss),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One objective under policy 3: its state, a detail line, how many
+/// structures are shown, whether new questions exist (never suggesting
+/// practice will help when none do), neutral history lines for answers
+/// that no longer count, and the pack's scope text.
+class _ObjectiveEvidenceRowV3 extends StatelessWidget {
+  const _ObjectiveEvidenceRowV3({
+    required this.lesson,
+    required this.objective,
+    required this.ledger,
+    required this.ratioFoundationsRecords,
+  });
+
+  final Lesson lesson;
+  final LessonObjective objective;
+  final EvidenceLedger ledger;
+  final Iterable<Map<String, dynamic>> ratioFoundationsRecords;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final id = objective.id;
+    final result =
+        evaluateObjectiveV3(lesson: lesson, ledger: ledger, objectiveId: id);
+    final check = result.check;
+    final state = result.state;
+    final detail = switch (state) {
+      ObjectiveEvidenceState.notAssessed =>
+        l10n.lessonEvidenceDetailNotAssessed,
+      ObjectiveEvidenceState.attempted => l10n.lessonEvidenceDetailAttempted(
+          check.structuresAttempted, LessonEvidencePolicy3.minStructures),
+      ObjectiveEvidenceState.developing => l10n.lessonEvidenceDetailDeveloping,
+      ObjectiveEvidenceState.thresholdMet =>
+        l10n.lessonEvidenceDetailThresholdMet(
+            check.demonstrated.length, check.sessions),
+      ObjectiveEvidenceState.reassessmentRequired =>
+        l10n.lessonEvidenceDetailReassessment,
+    };
+    final availability = result.availability;
+    final availabilityText = switch (availability) {
+      ObjectiveAvailability.availableNow => l10n.lessonEvidenceAvailableNow,
+      ObjectiveAvailability.availableNextSession =>
+        l10n.lessonEvidenceAvailableNextSession,
+      ObjectiveAvailability.noneRemaining => l10n.lessonEvidenceNoneRemaining,
+      null => null,
+    };
+    final bankHistory =
+        id == lesson.practice.objectiveId && ledger.bankAnswers > 0;
+    final excludedMappings = [
+      for (final m in lesson.assessment?.externalEvidence ??
+          const <LessonExternalEvidenceMapping>[])
+        if (m.objectiveId == id &&
+            m.status == LessonExternalEvidenceStatus.excluded)
+          m,
+    ];
+    final hasExcludedActivity = excludedMappings.any((m) =>
+        ratioFoundationsRecords
+            .any((r) => r['taskFamilyId'] == m.taskFamilyId));
+    final scope = lesson.assessment?.objectiveEvidenceScopes[id] ??
+        (id == lesson.practice.objectiveId
+            ? lesson.practice.evidenceScopeText
+            : null);
+    final secondary = TextStyle(color: colors.secondaryText, fontSize: 13);
+    return Padding(
+      key: ValueKey('lessonObjectiveEvidence-$id'),
+      padding: const EdgeInsets.only(top: 12),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              objective.text,
+              style: TextStyle(color: colors.primaryText, fontSize: 15),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _stateText(l10n, state),
+              key: ValueKey('lessonEvidence-$id-${state.name}'),
+              style: TextStyle(
+                color: colors.primaryText,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(detail,
+                key: ValueKey('lessonEvidenceDetail-$id'), style: secondary),
+            if (check.structuresAttempted > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.lessonEvidenceStructureCounts(
+                    check.demonstrated.length, check.structuresAttempted),
+                key: ValueKey('lessonEvidenceStructureCounts-$id'),
+                style: secondary,
+              ),
+            ],
+            if (availabilityText != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                availabilityText,
+                key: ValueKey('lessonEvidenceAvailability-$id-'
+                    '${availability!.name}'),
+                style: secondary,
+              ),
+            ],
+            if (bankHistory) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.lessonEvidenceBankHistory(ledger.bankAnswers),
+                key: ValueKey('lessonEvidenceBankHistory-$id'),
+                style: secondary,
+              ),
+            ],
+            if (hasExcludedActivity) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.lessonEvidenceRatioFoundationsExcluded,
+                key: ValueKey('lessonEvidenceRatioFoundationsExcluded-$id'),
+                style: secondary,
+              ),
+            ],
+            if (scope != null && lesson.objectiveHasPractice(id)) ...[
+              const SizedBox(height: 4),
+              Text(
+                scope,
+                key: ValueKey('lessonEvidenceScope-$id'),
+                style: secondary,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One lesson objective and its actual evidence state under policy 2 (a
+/// pack without a policy-3 declaration). Every objective is listed, so an
+/// objective without counted evidence is visibly "Not assessed yet" rather
+/// than silently missing. The pack's scope text says exactly what the
+/// objective's evidence comes from.
 class _ObjectiveEvidenceRow extends StatelessWidget {
   const _ObjectiveEvidenceRow({required this.lesson, required this.objective});
 
@@ -700,14 +1174,6 @@ class _ObjectiveEvidenceRow extends StatelessWidget {
           rf.isInitialized ? rf.evidenceForCurrentScope : const [],
     );
     final state = summary.state;
-    final stateText = switch (state) {
-      ObjectiveEvidenceState.notAssessed => l10n.lessonEvidenceNotAssessed,
-      ObjectiveEvidenceState.attempted => l10n.lessonEvidenceAttempted,
-      ObjectiveEvidenceState.developing => l10n.lessonEvidenceDeveloping,
-      ObjectiveEvidenceState.thresholdMet => l10n.lessonEvidenceThresholdMet,
-      ObjectiveEvidenceState.reassessmentRequired =>
-        l10n.lessonEvidenceReassessment,
-    };
     final scope = lesson.assessment?.objectiveEvidenceScopes[objective.id] ??
         (objective.id == lesson.practice.objectiveId
             ? lesson.practice.evidenceScopeText
@@ -725,7 +1191,7 @@ class _ObjectiveEvidenceRow extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              stateText,
+              _stateText(l10n, state),
               key: ValueKey('lessonEvidence-${objective.id}-${state.name}'),
               style: TextStyle(
                 color: colors.primaryText,

@@ -11,6 +11,8 @@ import 'package:unified_math_tutor/services/local_account_scope_token_store.dart
 import 'package:unified_math_tutor/services/local_account_service.dart';
 import 'package:unified_math_tutor/services/onboarding_profile_service.dart';
 
+import 'support/lesson_fixture.dart' show bindRatioRegistry;
+
 /// Lesson progress evidence: viewed, completed, attempted, answered and
 /// objective evidence are separate, only answered practice can move an
 /// objective's evidence state, and stored LC-1 records stay valid.
@@ -41,7 +43,8 @@ void main() {
     lesson = base.withAssessment(LessonAssessmentPack.bind(
         _json('assets/lessons/lc2_ks3_ratio_assessment.json'),
         _json('assets/lessons/lc2_ks3_ratio_assessment.en-GB.json'),
-        base));
+        base,
+        registry: bindRatioRegistry(base)));
   });
 
   ObjectiveEvidenceSummary evidence(String objectiveId) =>
@@ -132,6 +135,117 @@ void main() {
     expect(r['detail'], 'equivalent_not_simplest');
     expect(r.containsKey('sourceQuestionId'), isFalse);
     expect(r['result'], 'incorrect');
+  });
+
+  test(
+      'LC-2R.A leaves existing record formats unchanged: without the new '
+      'arguments every record has exactly its LC-2 keys', () async {
+    await _p.recordPracticeAttempted(
+        lessonId: _lesson, contentVersion: 3, setId: 's', sessionIndex: 0);
+    await _p.recordQuestionAnswered(
+      lessonId: _lesson,
+      contentVersion: 3,
+      objectiveId: 'ks3_ratio.simplify',
+      contentRef: 'lc2_ks3_ratio_assessment.simplify_02',
+      correct: true,
+      itemContentVersion: 1,
+      answerFormat: 'ratio',
+    );
+    await _p.recordPracticeSessionCompleted(
+      lessonId: _lesson,
+      contentVersion: 3,
+      setId: 's',
+      sessionIndex: 0,
+      correctCount: 1,
+      questionCount: 1,
+    );
+    const common = {
+      'schemaVersion',
+      'type',
+      'lessonId',
+      'contentVersion',
+      'timestamp',
+      'learnerScopeId',
+    };
+    final keys = [for (final r in _p.evidenceForCurrentScope) r.keys.toSet()];
+    expect(keys[0], {...common, 'setId', 'sessionIndex'});
+    expect(keys[1], {
+      ...common,
+      'objectiveId',
+      'contentRef',
+      'itemContentVersion',
+      'answerFormat',
+      'result',
+    });
+    expect(keys[2],
+        {...common, 'setId', 'sessionIndex', 'correctCount', 'questionCount'});
+    expect(_p.evidenceForCurrentScope.map((r) => r['schemaVersion']).toSet(),
+        {LessonProgressService.schemaVersion});
+  });
+
+  test(
+      'LC-2R.A record types: session start returns a unique id; presentation, '
+      'help and acknowledgement are additive records in the same store',
+      () async {
+    final a = await _p.recordAssessmentSessionStarted(
+      lessonId: _lesson,
+      contentVersion: 3,
+      sessionKind: 'assessment',
+      setId: 'lc2_ks3_ratio_assessment',
+      setSessionIndex: 0,
+      refs: const ['lc2_ks3_ratio_assessment.share_02'],
+      evidencePolicyVersion: 3,
+    );
+    final b = await _p.recordAssessmentSessionStarted(
+      lessonId: _lesson,
+      contentVersion: 3,
+      sessionKind: 'practice_only',
+      setId: _bankSet,
+      setSessionIndex: 1,
+      refs: const ['$_lesson.practice.q01'],
+      evidencePolicyVersion: 3,
+    );
+    expect(a, isNot(b));
+    await _p.recordItemPresented(
+      lessonId: _lesson,
+      contentVersion: 3,
+      sessionInstanceId: a,
+      contentRef: 'lc2_ks3_ratio_assessment.share_02',
+      objectiveId: _share,
+      itemContentVersion: 1,
+      exposureKey: 'k',
+      structureId: 'ks3_ratio.share.part_part_share',
+      evidencePolicyVersion: 3,
+    );
+    await _p.recordItemAssistance(
+      lessonId: _lesson,
+      contentVersion: 3,
+      sessionInstanceId: a,
+      contentRef: 'lc2_ks3_ratio_assessment.share_02',
+      assistance: 'answer_revealed',
+    );
+    await _p.recordEvidencePolicySeen(
+        lessonId: _lesson, contentVersion: 3, policyVersion: 3, changed: true);
+    final records = _p.recordsFor(_lesson);
+    expect(records.map((r) => r['type']), [
+      'assessment_session_started',
+      'assessment_session_started',
+      'item_presented',
+      'item_assistance',
+      'evidence_policy_seen',
+    ]);
+    expect(records[0]['refs'], ['lc2_ks3_ratio_assessment.share_02']);
+    expect(records[2]['sessionInstanceId'], a);
+    expect(records[3]['assistance'], 'answer_revealed');
+    expect(records[4]['policyVersion'], 3);
+    expect(records[4]['noticeShown'], isTrue);
+    // Policy-2 evidence ignores every new record type.
+    for (final o in lesson.objectives) {
+      expect(evidence(o.id).state, ObjectiveEvidenceState.notAssessed);
+    }
+    // They persist and reload like every other record.
+    await _p.refreshForScopeChange();
+    expect(_p.recordsFor(_lesson), hasLength(5));
   });
 
   test('all ten bank questions together count as one evidence group', () async {
