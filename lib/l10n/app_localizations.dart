@@ -10690,16 +10690,16 @@ abstract class AppLocalizations {
   /// **'Developing'**
   String get lessonEvidenceDeveloping;
 
-  /// Objective evidence state: threshold met by the lesson's own practice; not a mastery claim (LC-1R)
+  /// Objective evidence state: the policy threshold is met by the lesson's own practice; provisional, not a mastery claim (LC-2R.C wording; was "Threshold met for now")
   ///
   /// In en, this message translates to:
-  /// **'Threshold met for now'**
+  /// **'Shown so far'**
   String get lessonEvidenceThresholdMet;
 
-  /// Objective evidence state: threshold met before but not by the current evidence (LC-2)
+  /// Objective evidence state: threshold met before but not by the current evidence (LC-2R.C wording; was "Check again", which read like an instruction)
   ///
   /// In en, this message translates to:
-  /// **'Check again'**
+  /// **'Needs another try'**
   String get lessonEvidenceReassessment;
 
   /// Counted evidence for one objective on lesson results (LC-2)
@@ -10732,17 +10732,23 @@ abstract class AppLocalizations {
   /// **'Type a ratio, for example 3:4'**
   String get lessonTypedRatioHint;
 
-  /// Shown when a typed whole-number answer cannot be read; the answer is not marked (LC-2)
+  /// Shown when a typed answer to a whole-number question cannot be read as a number at all; the answer is not marked. A readable decimal or fraction is marked instead (input contract 2, LC-2R.C)
   ///
   /// In en, this message translates to:
-  /// **'Enter a whole number, for example 12.'**
+  /// **'We can\'t read that as a number. Type a number, for example 12.'**
   String get lessonTypedInvalidInteger;
 
-  /// Shown when a typed ratio cannot be read, including a zero part; the answer is not marked (LC-2)
+  /// Shown when a typed ratio cannot be read; the answer is not marked. A readable ratio with a zero, negative or decimal part is marked instead (input contract 2, LC-2R.C)
   ///
   /// In en, this message translates to:
-  /// **'Enter a ratio of two whole numbers above zero, for example 3:4.'**
+  /// **'We can\'t read that as a ratio. Type two numbers with a colon between them, for example 3:4.'**
   String get lessonTypedInvalidRatio;
+
+  /// Shown when a typed number has a unit or currency the question does not accept; the answer is not marked (input contract 2, LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'Type the number without a unit, for example 12.'**
+  String get lessonTypedUnitNotAccepted;
 
   /// Feedback when a typed ratio is equivalent but not simplest where simplest form was asked (LC-2)
   ///
@@ -10756,10 +10762,10 @@ abstract class AppLocalizations {
   /// **'Based only on your practice answers, not on reading the lesson.'**
   String get lessonEvidenceNote;
 
-  /// Explains the policy-3 evidence threshold on lesson practice results (LC-2R.A)
+  /// Explains the policy-3 evidence threshold on lesson practice results, as a short list (LC-2R.A, split into a list LC-2R.C)
   ///
   /// In en, this message translates to:
-  /// **'The threshold is at least {structures} different kinds of question answered correctly, including at least {typed} typed answer, across at least {sessions} practice sessions, and at least {recentCorrect} of your last {window} counted answers right. A question counts only the first time you see it, and only if you answer it without help.'**
+  /// **'To reach \"Shown so far\", you need:\n• at least {structures} different kinds of question right\n• at least {typed} answer typed in, not chosen from a list\n• answers from at least {sessions} practice sessions\n• at least {recentCorrect} of your last {window} counted answers right\nA question counts only the first time you see it, and only if you answer it without help.'**
   String lessonEvidenceThresholdRuleV3(
       int structures, int typed, int sessions, int recentCorrect, int window);
 
@@ -10793,10 +10799,10 @@ abstract class AppLocalizations {
   /// **'You answered {structures} different kinds of question correctly on your first try, across {sessions} sessions. This is a check on your answers so far, not a final grade.'**
   String lessonEvidenceDetailThresholdMet(int structures, int sessions);
 
-  /// Detail line for the Check again state (LC-2R.A)
+  /// Detail line for the "Needs another try" state (LC-2R.A, reworded LC-2R.C)
   ///
   /// In en, this message translates to:
-  /// **'A newer answer, or an updated question, means this needs fresh evidence.'**
+  /// **'A newer answer, or a changed question, means you need to show this again with new questions.'**
   String get lessonEvidenceDetailReassessment;
 
   /// Availability line: a fresh eligible question can be offered (LC-2R.A)
@@ -10805,16 +10811,16 @@ abstract class AppLocalizations {
   /// **'New questions for this are ready.'**
   String get lessonEvidenceAvailableNow;
 
-  /// Availability line: fresh questions wait for a later session (spacing rule) (LC-2R.A)
+  /// Availability line: fresh questions wait for a later session (spacing rule) (LC-2R.A, reworded LC-2R.C)
   ///
   /// In en, this message translates to:
-  /// **'New questions for this will be ready in your next practice session.'**
+  /// **'New questions for this will be ready next time you practise.'**
   String get lessonEvidenceAvailableNextSession;
 
-  /// Availability line: no remaining question could change this state; must not suggest practice will change it (LC-2R.A)
+  /// Availability line: no remaining question could change this state; must not suggest practice will change it (LC-2R.A, reworded LC-2R.C)
   ///
   /// In en, this message translates to:
-  /// **'There are no new questions for this right now. Practice still helps, but it won\'t change this status until new questions are added.'**
+  /// **'There are no new questions for this yet. You can still practise, but this status won\'t change until new questions are added.'**
   String get lessonEvidenceNoneRemaining;
 
   /// Neutral history line for legacy-bank answers, which are practice only under policy 3 (LC-2R.A)
@@ -10848,10 +10854,10 @@ abstract class AppLocalizations {
   String lessonEvidenceNoticeChange(
       String objective, String before, String after);
 
-  /// Why the statuses were recalculated (LC-2R.A)
+  /// Why the statuses were recalculated (LC-2R.A, reworded LC-2R.C)
   ///
   /// In en, this message translates to:
-  /// **'Why: answers from other activities and repeated kinds of question no longer count on their own.'**
+  /// **'Why: each kind of question now needs its own correct answer, and answers from other activities no longer count here.'**
   String get lessonEvidenceNoticeWhy;
 
   /// Button that expands the list of policy changes in the recalculation notice (LC-2R.A)

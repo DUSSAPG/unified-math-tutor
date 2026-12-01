@@ -106,16 +106,17 @@ void main() {
     expect(share2.map(structureOf).toSet(), failed,
         reason: 'both failed structures come back first, as fresh variants');
     expect(share2.toSet().intersection(s1.toSet()), isEmpty);
-    // The composer prefers a typed variant for the first recovery slot
-    // (LC-2R.A contract); the second recovery item may be multiple choice.
-    expect(share2, ['share_01', 'share_11']);
+    // LC-2R.C, F-1: every recovery slot prefers a fresh typed variant. In
+    // LC-2R.B the second slot was multiple choice (share_11), so
+    // total-from-one-share could not recover until a third session.
+    expect(share2, ['share_01', 'share_12']);
     expect(typed('share_01'), isTrue);
-    expect(typed('share_11'), isFalse);
+    expect(typed('share_12'), isTrue);
     final after2 = eval(r, _share);
-    expect(after2.check.demonstrated, {structureOf('share_01')},
-        reason: 'recovery eligibility: one typed answer recovers part:part '
-            'sharing; one right multiple-choice answer after a failure does '
-            'not recover total-from-one-share (D-3, anti-guessing)');
+    expect(after2.check.demonstrated,
+        {structureOf('share_01'), structureOf('share_12')},
+        reason: 'recovery eligibility: one typed answer recovers each failed '
+            'structure (D-3), now in the same later session');
     expect(after2.state, isNot(ObjectiveEvidenceState.thresholdMet),
         reason: 'threshold attainment is separate from recovery');
     expect(after2.check.recentCorrect, 2,

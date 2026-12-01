@@ -65,7 +65,10 @@ class _PracticeViewState extends State<_PracticeView> {
   int _index = 0;
   int? _selected;
   final TextEditingController _typed = TextEditingController();
-  bool _typedInvalid = false;
+
+  /// Why the typed input was not marked (unreadable, or a unit the question
+  /// does not accept), or null.
+  LessonAnswerOutcome? _typedProblem;
   LessonAnswerOutcome? _outcome;
   bool _attemptRecorded = false;
   bool _showResults = false;
@@ -90,7 +93,7 @@ class _PracticeViewState extends State<_PracticeView> {
   }
 
   void _onTypedChanged() {
-    if (_typedInvalid) setState(() => _typedInvalid = false);
+    if (_typedProblem != null) setState(() => _typedProblem = null);
     // Rebuild so Check enables as soon as there is something to check.
     setState(() {});
   }
@@ -242,7 +245,7 @@ class _PracticeViewState extends State<_PracticeView> {
   void _resetQuestion() {
     _selected = null;
     _outcome = null;
-    _typedInvalid = false;
+    _typedProblem = null;
     _typed.removeListener(_onTypedChanged);
     _typed.clear();
     _typed.addListener(_onTypedChanged);
@@ -257,12 +260,17 @@ class _PracticeViewState extends State<_PracticeView> {
   Future<void> _check() async {
     if (!_canCheck) return;
     final entry = _entries![_index];
-    final outcome = entry.isTyped
-        ? entry.markTyped(_typed.text)
-        : entry.markChoice(_selected!);
+    final mark = entry.isTyped
+        ? entry.markTypedDetailed(_typed.text)
+        : LessonTypedMark(entry.markChoice(_selected!));
+    final outcome = mark.outcome;
     if (!outcome.isMarked) {
-      // Unreadable input is explained, not marked and not recorded.
-      setState(() => _typedInvalid = true);
+      // Input contract 2 (C-4): only unreadable input and a unit the
+      // question does not accept are explained without marking. Any
+      // readable number, decimals and fractions included, is marked.
+      if (outcome != LessonAnswerOutcome.empty) {
+        setState(() => _typedProblem = outcome);
+      }
       return;
     }
     setState(() {
@@ -293,7 +301,9 @@ class _PracticeViewState extends State<_PracticeView> {
       answerFormat: item?.format.wireValue,
       detail: outcome == LessonAnswerOutcome.equivalentNotSimplest
           ? 'equivalent_not_simplest'
-          : null,
+          : mark.detail,
+      inputContractVersion:
+          entry.isTyped && item != null ? lessonInputContractVersion : null,
       sessionInstanceId: sessionId,
       exposureKey: sessionId == null ? null : item?.exposureKey,
       structureId: sessionId == null ? null : item?.structureId,
@@ -394,7 +404,7 @@ class _PracticeViewState extends State<_PracticeView> {
           total: entries.length,
           selected: _selected,
           typed: _typed,
-          typedInvalid: _typedInvalid,
+          typedProblem: _typedProblem,
           outcome: _outcome,
           canCheck: _canCheck,
           practiceOnly: _practiceOnly,
@@ -421,7 +431,7 @@ class _QuestionView extends StatelessWidget {
     required this.total,
     required this.selected,
     required this.typed,
-    required this.typedInvalid,
+    required this.typedProblem,
     required this.outcome,
     required this.canCheck,
     required this.practiceOnly,
@@ -436,7 +446,7 @@ class _QuestionView extends StatelessWidget {
   final int total;
   final int? selected;
   final TextEditingController typed;
-  final bool typedInvalid;
+  final LessonAnswerOutcome? typedProblem;
   final LessonAnswerOutcome? outcome;
   final bool canCheck;
 
@@ -514,7 +524,7 @@ class _QuestionView extends StatelessWidget {
           _TypedAnswerField(
             entry: entry,
             controller: typed,
-            invalid: typedInvalid,
+            problem: typedProblem,
             enabled: !checked,
             onSubmit: onCheck,
           )
@@ -615,19 +625,20 @@ class _QuestionView extends StatelessWidget {
 
 /// Typed answer (LC-2). A labelled text field, so TalkBack announces the
 /// label, the helper text and any error; the keyboard's Done action runs
-/// Check. Unreadable input shows an error and is not marked.
+/// Check. Unreadable input, or a unit the question does not accept, shows
+/// an error and is not marked (input contract 2, C-4).
 class _TypedAnswerField extends StatelessWidget {
   const _TypedAnswerField({
     required this.entry,
     required this.controller,
-    required this.invalid,
+    required this.problem,
     required this.enabled,
     required this.onSubmit,
   });
 
   final LessonPracticeEntry entry;
   final TextEditingController controller;
-  final bool invalid;
+  final LessonAnswerOutcome? problem;
   final bool enabled;
   final VoidCallback onSubmit;
 
@@ -640,8 +651,12 @@ class _TypedAnswerField extends StatelessWidget {
       key: const Key('lessonPracticeTypedAnswer'),
       controller: controller,
       enabled: enabled,
-      // A ratio needs ':', which numeric keypads do not offer.
-      keyboardType: isRatio ? TextInputType.text : TextInputType.number,
+      // A ratio needs ':', and a unit or £ needs letters or symbols, which
+      // numeric keypads do not offer. Otherwise a keypad with a decimal
+      // point, so a decimal answer can be typed and marked (C-4).
+      keyboardType: isRatio || entry.acceptsUnitOrCurrency
+          ? TextInputType.text
+          : const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.done,
       autocorrect: false,
       enableSuggestions: false,
@@ -652,12 +667,15 @@ class _TypedAnswerField extends StatelessWidget {
         helperText: entry.inputHint ??
             (isRatio ? l10n.lessonTypedRatioHint : l10n.lessonTypedIntegerHint),
         helperMaxLines: 4,
-        errorText: invalid
-            ? (entry.invalidAnswerHint ??
-                (isRatio
-                    ? l10n.lessonTypedInvalidRatio
-                    : l10n.lessonTypedInvalidInteger))
-            : null,
+        errorText: switch (problem) {
+          null => null,
+          LessonAnswerOutcome.unitMismatch =>
+            entry.invalidAnswerHint ?? l10n.lessonTypedUnitNotAccepted,
+          _ => entry.invalidAnswerHint ??
+              (isRatio
+                  ? l10n.lessonTypedInvalidRatio
+                  : l10n.lessonTypedInvalidInteger),
+        },
         errorMaxLines: 4,
         border: const OutlineInputBorder(),
       ),

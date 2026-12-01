@@ -3367,17 +3367,17 @@
   "@lessonEvidenceDeveloping": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceThresholdMet": "Seuil atteint pour l'instant",
+  "lessonEvidenceThresholdMet": "Montré jusqu'ici",
   "@lessonEvidenceThresholdMet": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceReassessment": "À vérifier à nouveau",
+  "lessonEvidenceReassessment": "Nouvel essai nécessaire",
   "@lessonEvidenceReassessment": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceThresholdRuleV3": "Le seuil est atteint avec au moins {structures} types de questions réussis, dont au moins {typed} réponse saisie, sur au moins {sessions} séances d'exercice, et au moins {recentCorrect} de tes {window} dernières réponses comptées justes. Une question ne compte que la première fois que tu la vois, et seulement si tu y réponds sans aide.",
+  "lessonEvidenceThresholdRuleV3": "Pour « Montré jusqu'ici », il te faut :\n• au moins {structures} types de questions réussis\n• au moins {typed} réponse saisie, pas choisie dans une liste\n• des réponses d'au moins {sessions} séances d'exercice\n• au moins {recentCorrect} de tes {window} dernières réponses comptées justes\nUne question ne compte que la première fois que tu la vois, et seulement si tu y réponds sans aide.",
   "@lessonEvidenceThresholdRuleV3": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
     "placeholders": {
       "structures": {
         "type": "int"
@@ -3440,21 +3440,21 @@
       }
     }
   },
-  "lessonEvidenceDetailReassessment": "Une réponse plus récente ou une question modifiée demande de nouveaux éléments.",
+  "lessonEvidenceDetailReassessment": "À cause d'une réponse plus récente ou d'une question modifiée, tu dois le montrer à nouveau avec de nouvelles questions.",
   "@lessonEvidenceDetailReassessment": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceAvailableNow": "De nouvelles questions sont prêtes pour cet objectif.",
   "@lessonEvidenceAvailableNow": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceAvailableNextSession": "De nouvelles questions seront prêtes lors de ta prochaine séance d'exercice.",
+  "lessonEvidenceAvailableNextSession": "De nouvelles questions seront prêtes la prochaine fois que tu t'exerces.",
   "@lessonEvidenceAvailableNextSession": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceNoneRemaining": "Il n'y a pas de nouvelles questions pour cet objectif pour l'instant. S'exercer reste utile, mais ce statut ne changera pas tant que de nouvelles questions n'auront pas été ajoutées.",
+  "lessonEvidenceNoneRemaining": "Il n'y a pas encore de nouvelles questions pour cet objectif. Tu peux quand même t'exercer, mais ce statut ne changera pas avant l'ajout de nouvelles questions.",
   "@lessonEvidenceNoneRemaining": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceBankHistory": "{count, plural, =1{1 réponse antérieure à des questions d'exercice est conservée dans ton historique. Elle ne compte pas pour cet objectif.} other{{count} réponses antérieures à des questions d'exercice sont conservées dans ton historique. Elles ne comptent pas pour cet objectif.}}",
   "@lessonEvidenceBankHistory": {
@@ -3492,9 +3492,9 @@
       }
     }
   },
-  "lessonEvidenceNoticeWhy": "Pourquoi : les réponses venant d'autres activités et les types de questions répétés ne comptent plus à eux seuls.",
+  "lessonEvidenceNoticeWhy": "Pourquoi : chaque type de question demande maintenant sa propre bonne réponse, et les réponses venant d'autres activités ne comptent plus ici.",
   "@lessonEvidenceNoticeWhy": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceNoticeWhatChanged": "Qu'est-ce qui a changé ?",
   "@lessonEvidenceNoticeWhatChanged": {
@@ -3507,6 +3507,10 @@
   "lessonEvidenceNoticeDismiss": "Compris",
   "@lessonEvidenceNoticeDismiss": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedUnitNotAccepted": "Tape le nombre sans unité, par exemple 12.",
+  "@lessonTypedUnitNotAccepted": {
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonPracticeOnlySession": "Séance d'exercice : ces questions ne comptent pour aucun objectif.",
   "@lessonPracticeOnlySession": {

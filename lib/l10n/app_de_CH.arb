@@ -3431,17 +3431,17 @@
   "@lessonEvidenceDeveloping": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceThresholdMet": "Schwelle vorerst erreicht",
+  "lessonEvidenceThresholdMet": "Bisher gezeigt",
   "@lessonEvidenceThresholdMet": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceReassessment": "Erneut prüfen",
+  "lessonEvidenceReassessment": "Braucht einen neuen Versuch",
   "@lessonEvidenceReassessment": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceThresholdRuleV3": "Die Schwelle ist erreicht, wenn mindestens {structures} verschiedene Aufgabenarten richtig gelöst sind, davon mindestens {typed} mit getippter Antwort, verteilt auf mindestens {sessions} Übungssitzungen, und wenn mindestens {recentCorrect} deiner letzten {window} gezählten Antworten richtig sind. Eine Aufgabe zählt nur beim ersten Mal und nur, wenn du sie ohne Hilfe beantwortest.",
+  "lessonEvidenceThresholdRuleV3": "Für «Bisher gezeigt» brauchst du:\n• mindestens {structures} verschiedene Aufgabenarten richtig\n• mindestens {typed} getippte Antwort, nicht aus einer Liste gewählt\n• Antworten aus mindestens {sessions} Übungssitzungen\n• mindestens {recentCorrect} deiner letzten {window} gezählten Antworten richtig\nEine Aufgabe zählt nur beim ersten Mal und nur, wenn du sie ohne Hilfe beantwortest.",
   "@lessonEvidenceThresholdRuleV3": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
     "placeholders": {
       "structures": {
         "type": "int"
@@ -3504,21 +3504,21 @@
       }
     }
   },
-  "lessonEvidenceDetailReassessment": "Eine neuere Antwort oder eine geänderte Aufgabe bedeutet, dass hier neue Nachweise nötig sind.",
+  "lessonEvidenceDetailReassessment": "Wegen einer neueren Antwort oder einer geänderten Aufgabe musst du das mit neuen Aufgaben noch einmal zeigen.",
   "@lessonEvidenceDetailReassessment": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceAvailableNow": "Neue Aufgaben dazu sind bereit.",
   "@lessonEvidenceAvailableNow": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceAvailableNextSession": "Neue Aufgaben dazu gibt es in deiner nächsten Übungssitzung.",
+  "lessonEvidenceAvailableNextSession": "Neue Aufgaben dazu gibt es, wenn du das nächste Mal übst.",
   "@lessonEvidenceAvailableNextSession": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceNoneRemaining": "Im Moment gibt es dazu keine neuen Aufgaben. Üben hilft trotzdem, ändert diesen Stand aber erst, wenn neue Aufgaben dazukommen.",
+  "lessonEvidenceNoneRemaining": "Dazu gibt es noch keine neuen Aufgaben. Du kannst trotzdem üben, aber dieser Stand ändert sich erst, wenn neue Aufgaben dazukommen.",
   "@lessonEvidenceNoneRemaining": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceBankHistory": "{count, plural, =1{1 frühere Antwort auf Übungsaufgaben bleibt in deinem Verlauf gespeichert. Sie zählt nicht für dieses Lernziel.} other{{count} frühere Antworten auf Übungsaufgaben bleiben in deinem Verlauf gespeichert. Sie zählen nicht für dieses Lernziel.}}",
   "@lessonEvidenceBankHistory": {
@@ -3556,9 +3556,9 @@
       }
     }
   },
-  "lessonEvidenceNoticeWhy": "Warum: Antworten aus anderen Aktivitäten und wiederholte Aufgabenarten zählen nicht mehr für sich allein.",
+  "lessonEvidenceNoticeWhy": "Warum: Jede Aufgabenart braucht jetzt eine eigene richtige Antwort, und Antworten aus anderen Aktivitäten zählen hier nicht mehr.",
   "@lessonEvidenceNoticeWhy": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceNoticeWhatChanged": "Was hat sich geändert?",
   "@lessonEvidenceNoticeWhatChanged": {
@@ -3571,6 +3571,10 @@
   "lessonEvidenceNoticeDismiss": "Verstanden",
   "@lessonEvidenceNoticeDismiss": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedUnitNotAccepted": "Tippe die Zahl ohne Einheit, zum Beispiel 12.",
+  "@lessonTypedUnitNotAccepted": {
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonPracticeOnlySession": "Übungssitzung: Diese Aufgaben zählen für kein Lernziel.",
   "@lessonPracticeOnlySession": {

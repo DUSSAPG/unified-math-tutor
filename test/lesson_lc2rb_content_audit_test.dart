@@ -305,7 +305,9 @@ void main() {
           reason: short(i));
       if (i['provenance']['revision'] != null) {
         expect(i['contentVersion'], 2, reason: short(i));
-        expect(i['provenance']['revision'], startsWith('LC-2R.B R-'));
+        // LC-2R.C C-1 revised notation_14 (wording only).
+        expect(i['provenance']['revision'],
+            anyOf(startsWith('LC-2R.B R-'), startsWith('LC-2R.C C-')));
       }
       expect(i['status'], 'active');
     }

@@ -304,15 +304,17 @@ void main() {
 
     test('versions, pending review and original provenance on every item', () {
       // LC-2R.A: pack 2 (metadata only). LC-2R.B: pack 3 (new items and the
-      // five corrected LC-2 items at item version 2).
+      // five corrected LC-2 items at item version 2). LC-2R.C: pack 4
+      // (notation_14 wording, C-1; option display order, C-2).
       const revised = {
-        'notation_03': 'R-7',
-        'notation_06': 'R-7',
-        'simplify_03': 'R-7',
-        'equivalent_04': 'R-1',
-        'share_02': 'R-2',
+        'notation_03': 'LC-2R.B R-7',
+        'notation_06': 'LC-2R.B R-7',
+        'simplify_03': 'LC-2R.B R-7',
+        'equivalent_04': 'LC-2R.B R-1',
+        'share_02': 'LC-2R.B R-2',
+        'notation_14': 'LC-2R.C C-1',
       };
-      expect(pack.contentVersion, 3);
+      expect(pack.contentVersion, 4);
       expect(pack.reviewStatus, LessonReviewStatus.pendingEducationalReview);
       expect(pack.provenance.authorship, 'original');
       expect(pack.provenance.sources, isEmpty);
@@ -332,8 +334,7 @@ void main() {
         expect(i.isActive, isTrue, reason: i.id);
         if (revised.containsKey(short)) {
           expect(i.contentVersion, 2, reason: i.id);
-          expect(prov['revision'], startsWith('LC-2R.B ${revised[short]}'),
-              reason: i.id);
+          expect(prov['revision'], startsWith(revised[short]!), reason: i.id);
         } else {
           expect(i.contentVersion, 1, reason: i.id);
           expect(prov['revision'], isNull, reason: i.id);
@@ -651,58 +652,104 @@ void main() {
     LessonAssessmentItem item(String suffix) => pack.item('$_packId.$suffix')!;
 
     test(
-        'integer answers: whole numbers only; the item\'s own unit, or £ on '
-        'money items, is tolerated (R-8)', () {
+        'integer answers (input contract 2, C-4): any readable number is '
+        'marked; only unreadable input and unaccepted units are not; the '
+        'item\'s own unit, or £ on money items, is tolerated (R-8)', () {
       final e2 = item('equivalent_02'); // 20 g
       expect(e2.acceptedUnits, ['g', 'gram', 'grams']);
-      for (final ok in ['20', ' 20 ', '20g', '20 g', '20 G', '20 grams']) {
+      // Correct, including equivalent forms of the same value.
+      for (final ok in [
+        '20',
+        ' 20 ',
+        '20g',
+        '20 g',
+        '20 G',
+        '20 grams',
+        '+20',
+        '20.0',
+        '20.00 g',
+        '40/2',
+        '19 2/2',
+      ]) {
         expect(e2.markTyped(ok), LessonAnswerOutcome.correct, reason: ok);
       }
-      expect(e2.markTyped('21'), LessonAnswerOutcome.incorrect);
-      expect(e2.markTyped('21 g'), LessonAnswerOutcome.incorrect);
+      expect(e2.markTypedDetailed('20').detail, isNull);
+      expect(e2.markTypedDetailed('20.0').detail, 'equivalent_form');
+      // Readable but wrong: marked incorrect, never a free retry.
+      for (final (wrong, detail) in [
+        ('21', null),
+        ('21 g', null),
+        ('20.5', 'non_integer'),
+        ('20.5 g', 'non_integer'),
+        ('.5', 'non_integer'),
+        ('1/2', 'non_integer'),
+        ('2 1/2', 'non_integer'),
+        ('-20', 'negative'),
+        ('−20 g', 'negative'),
+        ('0', 'zero'),
+        ('1,000', null),
+      ]) {
+        final m = e2.markTypedDetailed(wrong);
+        expect(m.outcome, LessonAnswerOutcome.incorrect, reason: wrong);
+        expect(m.outcome.isMarked, isTrue, reason: wrong);
+        expect(m.detail, detail, reason: wrong);
+      }
+      // A readable number with a unit this item does not accept.
+      for (final unit in ['20kg', '20 cm', '£20', '20.5 cm', '€20']) {
+        expect(e2.markTyped(unit), LessonAnswerOutcome.unitMismatch,
+            reason: unit);
+        expect(e2.markTyped(unit).isMarked, isFalse, reason: unit);
+      }
+      // Empty, and genuinely unreadable input: not marked.
+      for (final empty in ['', ' ']) {
+        expect(e2.markTyped(empty), LessonAnswerOutcome.empty, reason: empty);
+      }
       for (final bad in [
-        '',
-        ' ',
         'g',
-        '20.0',
-        '20.0 g',
-        '-20',
-        '20kg',
-        '20 cm',
         '20 g g',
         'g20',
         '20 g 5',
-        '£20',
         '2 0x',
         'twenty',
-        '1/2',
-        '1234567890'
+        '20,5',
+        '20.',
+        '1/0',
+        '2/',
+        '--20',
+        '1234567890',
       ]) {
         expect(e2.markTyped(bad), LessonAnswerOutcome.invalid, reason: bad);
+        expect(e2.markTyped(bad).isMarked, isFalse, reason: bad);
       }
       final h1 = item('share_01'); // £35
       expect(h1.acceptedUnits, isEmpty);
       expect(h1.markTyped('£35'), LessonAnswerOutcome.correct);
       expect(h1.markTyped('£ 35'), LessonAnswerOutcome.correct);
       expect(h1.markTyped('35'), LessonAnswerOutcome.correct);
+      expect(h1.markTyped('£35.00'), LessonAnswerOutcome.correct);
+      expect(h1.markTyped('£34.50'), LessonAnswerOutcome.incorrect);
       expect(h1.markTyped('35£'), LessonAnswerOutcome.invalid);
-      expect(h1.markTyped('35 g'), LessonAnswerOutcome.invalid);
+      expect(h1.markTyped('35 g'), LessonAnswerOutcome.unitMismatch);
       expect(h1.markTyped('10'), LessonAnswerOutcome.incorrect,
           reason: "Amir's share is not Bea's");
       // Litres and millilitres: a shorter unit never swallows a longer one.
       final e3 = item('equivalent_03'); // 12 litres, accepts "l"
       expect(e3.markTyped('12 l'), LessonAnswerOutcome.correct);
       expect(e3.markTyped('12 litres'), LessonAnswerOutcome.correct);
-      expect(e3.markTyped('12ml'), LessonAnswerOutcome.invalid);
+      expect(e3.markTyped('12ml'), LessonAnswerOutcome.unitMismatch);
       final e15 = item('equivalent_15'); // 75 ml
       expect(e15.markTyped('75 ml'), LessonAnswerOutcome.correct);
-      expect(e15.markTyped('75 l'), LessonAnswerOutcome.invalid);
-      // An item without a unit accepts digits only.
+      expect(e15.markTyped('75 l'), LessonAnswerOutcome.unitMismatch);
+      // An item without a unit: a bare number; a unit is explained.
       final h5 = item('share_05'); // 12 counters
       expect(h5.acceptedUnits, isEmpty);
       expect(h5.markTyped('12'), LessonAnswerOutcome.correct);
-      expect(h5.markTyped('12 g'), LessonAnswerOutcome.invalid);
-      expect(h5.markTyped('£12'), LessonAnswerOutcome.invalid);
+      expect(h5.markTyped('12 g'), LessonAnswerOutcome.unitMismatch);
+      expect(h5.markTyped('£12'), LessonAnswerOutcome.unitMismatch);
+      // The audit's case: adding the parts of 2:9 gives 54 / 11 x 2, a
+      // decimal. It is now a marked, recorded wrong answer.
+      expect(h5.markTyped('9.82'), LessonAnswerOutcome.incorrect);
+      expect(h5.markTypedDetailed('9.82').detail, 'non_integer');
     });
 
     test(
@@ -822,26 +869,46 @@ void main() {
       expect(s2.markTyped('5:3'), LessonAnswerOutcome.incorrect);
     });
 
-    test('malformed or zero-part ratios are unreadable, never marked', () {
-      final s2 = item('simplify_02');
+    test(
+        'ratios (input contract 2, C-4): malformed input is unreadable and '
+        'not marked; zero, negative and non-whole parts are marked incorrect',
+        () {
+      final s2 = item('simplify_02'); // 3:5, simplest form
+      expect(s2.markTyped(''), LessonAnswerOutcome.empty);
       for (final bad in [
-        '',
         '3',
         '3:',
         ':5',
-        '0:5',
-        '3:0',
-        '0:0',
         '3:5:1',
-        '1.5:2.5',
-        '-3:5',
         '3/5',
         '3 to 5',
-        '0:5 or so'
+        '0:5 or so',
+        '3:x',
+        '3:1/0',
       ]) {
         expect(s2.markTyped(bad), LessonAnswerOutcome.invalid, reason: bad);
         expect(s2.markTyped(bad).isMarked, isFalse);
       }
+      for (final (wrong, detail) in [
+        ('0:5', 'zero_part'),
+        ('3:0', 'zero_part'),
+        ('0:0', 'zero_part'),
+        ('-3:5', 'negative_part'),
+        ('1.5:2.5', 'non_whole_parts'), // equivalent, but not whole parts
+        ('1.5:2', 'non_integer'),
+        ('5:3', null),
+      ]) {
+        final m = s2.markTypedDetailed(wrong);
+        expect(m.outcome, LessonAnswerOutcome.incorrect, reason: wrong);
+        expect(m.detail, detail, reason: wrong);
+      }
+      expect(s2.markTyped(' 3 : 5 '), LessonAnswerOutcome.correct);
+      expect(s2.markTyped('3.0:5'), LessonAnswerOutcome.correct);
+      expect(s2.markTyped('6:10'), LessonAnswerOutcome.equivalentNotSimplest);
+      // Exact for large inputs (no overflow).
+      expect(s2.markTyped('300000000:500000000'),
+          LessonAnswerOutcome.equivalentNotSimplest);
+      expect(s2.markTyped('300000.000001:5'), LessonAnswerOutcome.incorrect);
       expect(checkRatioAnswer('2:4', const [1, 2], RatioAcceptance.equivalent),
           LessonAnswerOutcome.correct);
     });

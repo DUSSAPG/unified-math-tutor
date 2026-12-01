@@ -52,9 +52,12 @@ const composerItemsPerObjective = 2;
 /// 2. then structures never counted;
 /// 3. then demonstrated structures, oldest demonstration first.
 ///
-/// Ties break by item id. The first pick prefers multiple choice (typed for
-/// a structure in recovery, where a typed answer recovers in one go); the
-/// second prefers the other format. No two items in a session share a
+/// Ties break by item id. Every pick for a structure in recovery prefers a
+/// fresh typed item, where a typed answer recovers in one go (LC-2R.C,
+/// F-1: before, only the first slot did); a multiple-choice variant is used
+/// only when that structure has no fresh typed item left. Otherwise the
+/// first pick prefers multiple choice and the second prefers the other
+/// format from the first. No two items in a session share a
 /// structure or a correct answer (A8). With no fresh items anywhere, it
 /// falls back to the legacy bank as practice only (unless retired).
 ComposedSession composeLessonSession({
@@ -160,8 +163,12 @@ List<String> _pickForObjective(
         if (!usedStructures.contains(s)) s,
     ];
     if (candidates.isEmpty) break;
-    bool preferTyped(String s) =>
-        slot == 0 ? klass[s] == 0 : !picks.first.format.isConstructedResponse;
+    bool preferTyped(String s) {
+      // F-1: recovery always prefers typed, in every slot.
+      if (klass[s] == 0) return true;
+      return slot == 0 ? false : !picks.first.format.isConstructedResponse;
+    }
+
     if (slot > 0) {
       // Within the best remaining priority class, prefer a structure that
       // offers the other response format.

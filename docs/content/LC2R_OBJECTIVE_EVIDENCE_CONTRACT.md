@@ -752,3 +752,39 @@ expected states for each policy version (section 13).
 - It does not resolve C-6. It only defines how bank evidence is shown once
   excluded.
 - It does not approve any educational content, threshold or wording.
+
+---
+
+## 15. Amendments
+
+Sections 1 to 14 are unchanged above. Amendments are recorded here, never
+by rewriting the original text.
+
+### A-1 (LC-2R.C, 2026-12-01): composer, answer order and typed input
+
+Engineering authorisation only (LC-2R.C brief). Educational review is still
+required. Details and evidence: `LC2RC_EDUCATIONAL_CORRECTIONS.md`.
+
+1. **Section 10.3, recovery format (F-1).** For every structure needing
+   recovery, in every slot, the composer prefers a fresh typed item. It uses
+   a multiple-choice item only when that structure has no fresh typed item
+   left (or none whose answer differs from the session's other answers,
+   A8). Outside recovery, the "1 multiple-choice and 1 typed per objective"
+   preference is unchanged. Thresholds T1 to T4, spacing, D-3 and the
+   priority order are unchanged.
+2. **Answer order (C-2).** A pack may declare
+   `optionOrder: {method: "seeded_shuffle_v1", salt}`. Options are then
+   shown in a fixed per-item order derived from the salt, the item id and
+   its exposure key. The authored order stays the data of record. The
+   exposure key (D-11) already ignores option order, so identities,
+   exposures and records are unaffected.
+3. **Typed input contract 2 (C-4).**
+   - Any readable number is a marked, recorded answer: correct only if its
+     value equals the answer. This includes decimals, fractions, mixed
+     numbers, negatives, zero, and thousands commas.
+   - Only empty input, unreadable input and a unit the item does not accept
+     are explained without marking.
+   - A ratio with a zero, negative or non-whole part is marked incorrect.
+   - New records carry `inputContractVersion: 2` and an optional `detail`.
+     Older records have neither and are read unchanged.
+   - This changes marking only, never the evidence rules.

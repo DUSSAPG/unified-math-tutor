@@ -76,7 +76,7 @@ void main() {
             .widget<Text>(find.byKey(
                 const ValueKey('lessonEvidenceNoticeChange-ks3_ratio.share')))
             .data,
-        '$label: was Threshold met for now, now Not assessed yet.');
+        '$label: was Shown so far, now Not assessed yet.');
     expect(
         find.byKey(const ValueKey('lessonEvidenceNoticeChange-'
             'ks3_ratio.notation')),

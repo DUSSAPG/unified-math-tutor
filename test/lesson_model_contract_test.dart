@@ -56,7 +56,8 @@ void main() {
       expect(lesson.lessonId, _lessonId);
       expect(lesson.schemaVersion, Lesson.supportedSchemaVersion);
       // 4: LC-2R.B R-6 teaching text (sharing and equivalent methods).
-      expect(lesson.contentVersion, 4);
+      // 5: LC-2R.C C-3 (part:whole to part:part, units, worked examples).
+      expect(lesson.contentVersion, 5);
       expect(lesson.reviewStatus, LessonReviewStatus.pendingEducationalReview,
           reason: 'newly authored content stays pending until reviewed');
       expect(lesson.locale, 'en-GB');
@@ -68,8 +69,13 @@ void main() {
       ]);
       expect(lesson.sections.map((s) => s.id),
           ['notation', 'simplify', 'equivalent', 'share']);
-      expect(lesson.workedExamples.map((e) => e.id),
-          ['we1_simplify', 'we2_equivalent', 'we3_share']);
+      expect(lesson.workedExamples.map((e) => e.id), [
+        'we1_simplify',
+        'we2_equivalent',
+        'we3_share',
+        'we4_part_whole_to_part_part',
+        'we5_units',
+      ]);
       expect(lesson.practice.setId, '$_lessonId.practice_v1');
       for (var i = 0; i < lesson.practice.items.length; i++) {
         expect(lesson.practice.items[i].contentRef,

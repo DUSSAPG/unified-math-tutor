@@ -3148,17 +3148,17 @@
   "@lessonEvidenceDeveloping": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceThresholdMet": "Soglia raggiunta per ora",
+  "lessonEvidenceThresholdMet": "Dimostrato finora",
   "@lessonEvidenceThresholdMet": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceReassessment": "Da verificare di nuovo",
+  "lessonEvidenceReassessment": "Serve un nuovo tentativo",
   "@lessonEvidenceReassessment": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceThresholdRuleV3": "La soglia è raggiunta con almeno {structures} tipi di domanda risolti correttamente, di cui almeno {typed} con risposta digitata, in almeno {sessions} sessioni di esercizio, e con almeno {recentCorrect} delle tue ultime {window} risposte conteggiate corrette. Una domanda conta solo la prima volta che la vedi e solo se rispondi senza aiuto.",
+  "lessonEvidenceThresholdRuleV3": "Per «Dimostrato finora» ti servono:\n• almeno {structures} tipi di domanda risolti correttamente\n• almeno {typed} risposta digitata, non scelta da un elenco\n• risposte da almeno {sessions} sessioni di esercizio\n• almeno {recentCorrect} delle tue ultime {window} risposte conteggiate corrette\nUna domanda conta solo la prima volta che la vedi e solo se rispondi senza aiuto.",
   "@lessonEvidenceThresholdRuleV3": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
     "placeholders": {
       "structures": {
         "type": "int"
@@ -3221,21 +3221,21 @@
       }
     }
   },
-  "lessonEvidenceDetailReassessment": "Una risposta più recente o una domanda aggiornata richiede nuovi elementi.",
+  "lessonEvidenceDetailReassessment": "Per una risposta più recente o una domanda modificata, devi dimostrarlo di nuovo con nuove domande.",
   "@lessonEvidenceDetailReassessment": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceAvailableNow": "Nuove domande per questo obiettivo sono pronte.",
   "@lessonEvidenceAvailableNow": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceAvailableNextSession": "Nuove domande saranno pronte nella tua prossima sessione di esercizio.",
+  "lessonEvidenceAvailableNextSession": "Nuove domande saranno pronte la prossima volta che ti eserciti.",
   "@lessonEvidenceAvailableNextSession": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
-  "lessonEvidenceNoneRemaining": "Al momento non ci sono nuove domande per questo obiettivo. Esercitarsi aiuta comunque, ma questo stato non cambierà finché non verranno aggiunte nuove domande.",
+  "lessonEvidenceNoneRemaining": "Non ci sono ancora nuove domande per questo obiettivo. Puoi comunque esercitarti, ma questo stato non cambierà finché non verranno aggiunte nuove domande.",
   "@lessonEvidenceNoneRemaining": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceBankHistory": "{count, plural, =1{1 risposta precedente a domande di esercizio resta nella tua cronologia. Non conta per questo obiettivo.} other{{count} risposte precedenti a domande di esercizio restano nella tua cronologia. Non contano per questo obiettivo.}}",
   "@lessonEvidenceBankHistory": {
@@ -3273,9 +3273,9 @@
       }
     }
   },
-  "lessonEvidenceNoticeWhy": "Perché: le risposte di altre attività e i tipi di domanda ripetuti non contano più da soli.",
+  "lessonEvidenceNoticeWhy": "Perché: ogni tipo di domanda ora richiede una propria risposta corretta, e le risposte di altre attività non contano più qui.",
   "@lessonEvidenceNoticeWhy": {
-    "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonEvidenceNoticeWhatChanged": "Che cosa è cambiato?",
   "@lessonEvidenceNoticeWhatChanged": {
@@ -3288,6 +3288,10 @@
   "lessonEvidenceNoticeDismiss": "Ho capito",
   "@lessonEvidenceNoticeDismiss": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedUnitNotAccepted": "Digita il numero senza unità, per esempio 12.",
+  "@lessonTypedUnitNotAccepted": {
+    "description": "LC-2R.C draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   },
   "lessonPracticeOnlySession": "Sessione di esercizio: queste domande non contano per nessun obiettivo.",
   "@lessonPracticeOnlySession": {

@@ -137,6 +137,24 @@ void main() {
     expect(r['result'], 'incorrect');
   });
 
+  test('LC-2R.C records the typed input contract version additively', () async {
+    await _p.recordQuestionAnswered(
+      lessonId: _lesson,
+      contentVersion: 5,
+      objectiveId: 'ks3_ratio.share',
+      contentRef: 'lc2_ks3_ratio_assessment.share_05',
+      correct: false,
+      itemContentVersion: 1,
+      answerFormat: 'integer',
+      detail: 'non_integer',
+      inputContractVersion: 2,
+    );
+    final r = _p.evidenceForCurrentScope.single;
+    expect(r['inputContractVersion'], 2);
+    expect(r['detail'], 'non_integer');
+    expect(r['result'], 'incorrect');
+  });
+
   test(
       'LC-2R.A leaves existing record formats unchanged: without the new '
       'arguments every record has exactly its LC-2 keys', () async {

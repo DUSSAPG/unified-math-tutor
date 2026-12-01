@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packId": "lc2_ks3_ratio_assessment",
   "lessonId": "lc1_ks3_ratio_foundations",
-  "contentVersion": 3,
+  "contentVersion": 4,
   "reviewStatus": "pending_educational_review",
   "provenance": {
     "authorship": "original",
@@ -18,6 +18,11 @@
     "version": 3
   },
   "structureRegistry": "assets/lessons/ks3_ratio_structures.json",
+  "optionOrder": {
+    "method": "seeded_shuffle_v1",
+    "salt": "lc2rc.option_order.v1.334",
+    "note": "LC-2R.C C-2: options are shown in a fixed per-item order derived from this salt, the item id and its exposure key. The authored order (and correctIndex) stays the data of record. The salt is the first of lc2rc.option_order.v1.1, .2, ... that meets the pool and early-session balance criteria in test/lesson_lc2rc_corrections_test.dart."
+  },
   "items": [
     {
       "id": "lc2_ks3_ratio_assessment.notation_01",
@@ -633,12 +638,13 @@
     {
       "id": "lc2_ks3_ratio_assessment.notation_14",
       "objectiveId": "ks3_ratio.notation",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "reviewStatus": "pending_educational_review",
       "provenance": {
         "authorship": "original",
         "sources": [],
-        "sprint": "LC-2R.B"
+        "sprint": "LC-2R.B",
+        "revision": "LC-2R.C C-1: wording only (\"Every other member does not swim\" could mean alternate members); same numbers and options, so the exposure key is unchanged (D-11)."
       },
       "evidenceGroup": "notation.part_whole_to_part_part",
       "structureId": "ks3_ratio.notation.part_whole_to_part_part",

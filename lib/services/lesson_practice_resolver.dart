@@ -57,8 +57,10 @@ class LessonPracticeEntry {
         bankQuestion = null,
         format = item.format,
         prompt = item.prompt,
-        options = [for (final o in item.options) o.value],
-        correctIndex = item.correctIndex,
+        // C-2: options in the item's fixed display order; correctIndex is
+        // the display position, and marking maps back to the authored one.
+        options = [for (final o in item.displayOptions) o.value],
+        correctIndex = item.displayCorrectIndex,
         explanationSteps = item.steps,
         answerText = item.answerText,
         inputLabel = item.inputLabel,
@@ -85,6 +87,12 @@ class LessonPracticeEntry {
 
   bool get isTyped => format.isConstructedResponse;
 
+  /// Whether the typed answer may include a unit word or currency symbol,
+  /// which a numeric keypad cannot type.
+  bool get acceptsUnitOrCurrency =>
+      (assessmentItem?.acceptedUnits.isNotEmpty ?? false) ||
+      assessmentItem?.currency != null;
+
   LessonAnswerOutcome markChoice(int index) {
     final bank = bankQuestion;
     if (bank != null) {
@@ -92,11 +100,16 @@ class LessonPracticeEntry {
           ? LessonAnswerOutcome.correct
           : LessonAnswerOutcome.incorrect;
     }
-    return assessmentItem!.markChoice(index);
+    return assessmentItem!.markDisplayedChoice(index);
   }
 
   LessonAnswerOutcome markTyped(String input) =>
-      assessmentItem?.markTyped(input) ?? LessonAnswerOutcome.invalid;
+      markTypedDetailed(input).outcome;
+
+  /// [markTyped] with the input-contract-2 detail (LC-2R.C, C-4).
+  LessonTypedMark markTypedDetailed(String input) =>
+      assessmentItem?.markTypedDetailed(input) ??
+      const LessonTypedMark(LessonAnswerOutcome.invalid);
 }
 
 /// Resolves a lesson's curated practice items against the live question

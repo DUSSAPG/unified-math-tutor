@@ -120,7 +120,8 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
       expect(find.byType(MascotCard), findsNothing);
       // Every step is visible at once; nothing is revealed over time.
-      expect(find.text('Step 4'), findsNWidgets(3));
+      // Five worked examples (LC-2R.C added two), four steps each.
+      expect(find.text('Step 4'), findsNWidgets(5));
     });
   }
 

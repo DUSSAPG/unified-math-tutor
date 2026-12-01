@@ -199,6 +199,7 @@ class LessonProgressService {
     String? structureId,
     String? assistance,
     int? evidencePolicyVersion,
+    int? inputContractVersion,
   }) =>
       _record(lessonId, contentVersion, LessonEvidenceType.questionAnswered, {
         'objectiveId': objectiveId,
@@ -216,6 +217,10 @@ class LessonProgressService {
         if (assistance != null) 'assistance': assistance,
         if (evidencePolicyVersion != null)
           'evidencePolicyVersion': evidencePolicyVersion,
+        // LC-2R.C (C-4): typed answers marked under input contract 2.
+        // Absent on older records, which are read unchanged.
+        if (inputContractVersion != null)
+          'inputContractVersion': inputContractVersion,
         'result': correct ? 'correct' : 'incorrect',
       });
 

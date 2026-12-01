@@ -6434,10 +6434,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lessonEvidenceDeveloping => 'Developing';
 
   @override
-  String get lessonEvidenceThresholdMet => 'Threshold met for now';
+  String get lessonEvidenceThresholdMet => 'Shown so far';
 
   @override
-  String get lessonEvidenceReassessment => 'Check again';
+  String get lessonEvidenceReassessment => 'Needs another try';
 
   @override
   String lessonEvidenceCounts(int correct, int counted) {
@@ -6462,11 +6462,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonTypedInvalidInteger =>
-      'Enter a whole number, for example 12.';
+      'We can\'t read that as a number. Type a number, for example 12.';
 
   @override
   String get lessonTypedInvalidRatio =>
-      'Enter a ratio of two whole numbers above zero, for example 3:4.';
+      'We can\'t read that as a ratio. Type two numbers with a colon between them, for example 3:4.';
+
+  @override
+  String get lessonTypedUnitNotAccepted =>
+      'Type the number without a unit, for example 12.';
 
   @override
   String lessonAnswerNotSimplest(String answer) {
@@ -6480,7 +6484,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String lessonEvidenceThresholdRuleV3(
       int structures, int typed, int sessions, int recentCorrect, int window) {
-    return 'The threshold is at least $structures different kinds of question answered correctly, including at least $typed typed answer, across at least $sessions practice sessions, and at least $recentCorrect of your last $window counted answers right. A question counts only the first time you see it, and only if you answer it without help.';
+    return 'To reach \"Shown so far\", you need:\n• at least $structures different kinds of question right\n• at least $typed answer typed in, not chosen from a list\n• answers from at least $sessions practice sessions\n• at least $recentCorrect of your last $window counted answers right\nA question counts only the first time you see it, and only if you answer it without help.';
   }
 
   @override
@@ -6508,18 +6512,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonEvidenceDetailReassessment =>
-      'A newer answer, or an updated question, means this needs fresh evidence.';
+      'A newer answer, or a changed question, means you need to show this again with new questions.';
 
   @override
   String get lessonEvidenceAvailableNow => 'New questions for this are ready.';
 
   @override
   String get lessonEvidenceAvailableNextSession =>
-      'New questions for this will be ready in your next practice session.';
+      'New questions for this will be ready next time you practise.';
 
   @override
   String get lessonEvidenceNoneRemaining =>
-      'There are no new questions for this right now. Practice still helps, but it won\'t change this status until new questions are added.';
+      'There are no new questions for this yet. You can still practise, but this status won\'t change until new questions are added.';
 
   @override
   String lessonEvidenceBankHistory(int count) {
@@ -6554,7 +6558,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonEvidenceNoticeWhy =>
-      'Why: answers from other activities and repeated kinds of question no longer count on their own.';
+      'Why: each kind of question now needs its own correct answer, and answers from other activities no longer count here.';
 
   @override
   String get lessonEvidenceNoticeWhatChanged => 'What changed?';
@@ -12868,15 +12872,19 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
   String get lessonEvidenceDeveloping => 'Im Aufbau';
 
   @override
-  String get lessonEvidenceThresholdMet => 'Schwelle vorerst erreicht';
+  String get lessonEvidenceThresholdMet => 'Bisher gezeigt';
 
   @override
-  String get lessonEvidenceReassessment => 'Erneut prüfen';
+  String get lessonEvidenceReassessment => 'Braucht einen neuen Versuch';
+
+  @override
+  String get lessonTypedUnitNotAccepted =>
+      'Tippe die Zahl ohne Einheit, zum Beispiel 12.';
 
   @override
   String lessonEvidenceThresholdRuleV3(
       int structures, int typed, int sessions, int recentCorrect, int window) {
-    return 'Die Schwelle ist erreicht, wenn mindestens $structures verschiedene Aufgabenarten richtig gelöst sind, davon mindestens $typed mit getippter Antwort, verteilt auf mindestens $sessions Übungssitzungen, und wenn mindestens $recentCorrect deiner letzten $window gezählten Antworten richtig sind. Eine Aufgabe zählt nur beim ersten Mal und nur, wenn du sie ohne Hilfe beantwortest.';
+    return 'Für «Bisher gezeigt» brauchst du:\n• mindestens $structures verschiedene Aufgabenarten richtig\n• mindestens $typed getippte Antwort, nicht aus einer Liste gewählt\n• Antworten aus mindestens $sessions Übungssitzungen\n• mindestens $recentCorrect deiner letzten $window gezählten Antworten richtig\nEine Aufgabe zählt nur beim ersten Mal und nur, wenn du sie ohne Hilfe beantwortest.';
   }
 
   @override
@@ -12904,18 +12912,18 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
 
   @override
   String get lessonEvidenceDetailReassessment =>
-      'Eine neuere Antwort oder eine geänderte Aufgabe bedeutet, dass hier neue Nachweise nötig sind.';
+      'Wegen einer neueren Antwort oder einer geänderten Aufgabe musst du das mit neuen Aufgaben noch einmal zeigen.';
 
   @override
   String get lessonEvidenceAvailableNow => 'Neue Aufgaben dazu sind bereit.';
 
   @override
   String get lessonEvidenceAvailableNextSession =>
-      'Neue Aufgaben dazu gibt es in deiner nächsten Übungssitzung.';
+      'Neue Aufgaben dazu gibt es, wenn du das nächste Mal übst.';
 
   @override
   String get lessonEvidenceNoneRemaining =>
-      'Im Moment gibt es dazu keine neuen Aufgaben. Üben hilft trotzdem, ändert diesen Stand aber erst, wenn neue Aufgaben dazukommen.';
+      'Dazu gibt es noch keine neuen Aufgaben. Du kannst trotzdem üben, aber dieser Stand ändert sich erst, wenn neue Aufgaben dazukommen.';
 
   @override
   String lessonEvidenceBankHistory(int count) {
@@ -12950,7 +12958,7 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
 
   @override
   String get lessonEvidenceNoticeWhy =>
-      'Warum: Antworten aus anderen Aktivitäten und wiederholte Aufgabenarten zählen nicht mehr für sich allein.';
+      'Warum: Jede Aufgabenart braucht jetzt eine eigene richtige Antwort, und Antworten aus anderen Aktivitäten zählen hier nicht mehr.';
 
   @override
   String get lessonEvidenceNoticeWhatChanged => 'Was hat sich geändert?';

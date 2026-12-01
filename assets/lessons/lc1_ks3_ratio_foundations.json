@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lessonId": "lc1_ks3_ratio_foundations",
-  "contentVersion": 4,
+  "contentVersion": 5,
   "reviewStatus": "pending_educational_review",
   "curriculumMapping": "england_national_curriculum",
   "topicId": "ratio_proportion",
@@ -49,6 +49,10 @@
     {
       "id": "number.common_factors",
       "topicId": "number_place_value"
+    },
+    {
+      "id": "measures.metric_and_time_units",
+      "topicId": "geometry_measures"
     }
   ],
   "sections": [
@@ -136,6 +140,53 @@
         "result": [
           60,
           36
+        ]
+      }
+    },
+    {
+      "id": "we4_part_whole_to_part_part",
+      "objectiveIds": [
+        "ks3_ratio.notation"
+      ],
+      "check": {
+        "kind": "part_whole_to_part_part",
+        "partWhole": [
+          7,
+          12
+        ],
+        "result": [
+          7,
+          5
+        ]
+      }
+    },
+    {
+      "id": "we5_units",
+      "objectiveIds": [
+        "ks3_ratio.simplify"
+      ],
+      "check": {
+        "kind": "simplify_units",
+        "quantities": [
+          {
+            "value": 250,
+            "unit": "g"
+          },
+          {
+            "value": 4,
+            "unit": "kg"
+          }
+        ],
+        "toUnit": "g",
+        "factor": 1000,
+        "ratio": [
+          250,
+          4000
+        ],
+        "commonFactor": 250,
+        "result": [
+          1,
+          16
         ]
       }
     }

@@ -1,7 +1,7 @@
 {
   "packId": "lc2_ks3_ratio_assessment",
   "locale": "en-GB",
-  "contentVersion": 3,
+  "contentVersion": 4,
   "objectiveLabels": {
     "ks3_ratio.notation": "Ratio notation",
     "ks3_ratio.simplify": "Simplifying ratios",
@@ -144,7 +144,7 @@
       "answerText": "5/13"
     },
     "lc2_ks3_ratio_assessment.notation_14": {
-      "prompt": "In a sports club, the ratio of members who swim to all the members is 3:10. Every other member does not swim. What is the ratio of members who swim to members who do not?",
+      "prompt": "In a sports club, the ratio of members who swim to all the members is 3:10. The rest of the members do not swim. What is the ratio of members who swim to members who do not?",
       "steps": [
         "3:10 compares swimmers with all the members: it is part:whole.",
         "Out of every 10 members, 3 swim, so 10 − 3 = 7 do not.",

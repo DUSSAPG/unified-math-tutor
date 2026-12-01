@@ -19,6 +19,21 @@ int _gcd(int a, int b) => b == 0 ? a : _gcd(b, a % b);
 Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
+/// Every correct answer value in the assessment pack, so new teaching
+/// examples never give an assessed answer away.
+final Set<String> _assessedAnswers = {
+  for (final i
+      in (_json('assets/lessons/lc2_ks3_ratio_assessment.json')['items']
+              as List)
+          .cast<Map<String, dynamic>>())
+    switch (i['format']) {
+      'mcq' => ((i['answer']['options'] as List)[i['answer']['correctIndex']]
+          as Map)['value'] as String,
+      'integer' => '${i['answer']['value']}',
+      _ => (i['answer']['parts'] as List).join(':'),
+    },
+};
+
 List<Map<String, dynamic>> _packRows() => [
       for (final line in File(_pack).readAsLinesSync())
         if (line.trim().isNotEmpty) jsonDecode(line) as Map<String, dynamic>,
@@ -64,8 +79,9 @@ void main() {
           e.answer,
         ].join('\n');
 
-    test('three examples, one per objective group', () {
-      expect(lesson.workedExamples, hasLength(3));
+    test('five examples, every objective covered', () {
+      // LC-2R.C added WE4 (part:whole to part:part) and WE5 (units).
+      expect(lesson.workedExamples, hasLength(5));
       final covered = {
         for (final e in lesson.workedExamples) ...e.objectiveIds
       };
@@ -129,6 +145,118 @@ void main() {
       expect(text, contains('£${result[0]} + £${result[1]} = £$total'));
       expect(e.answer, contains('£${result[0]}'));
       expect(e.answer, contains('£${result[1]}'));
+    });
+
+    test('WE4 part:whole to part:part: 7:12 -> 7:5 by subtraction, checked',
+        () {
+      final e = ex('we4_part_whole_to_part_part');
+      final c = e.check;
+      expect(c['kind'], 'part_whole_to_part_part');
+      expect(e.objectiveIds, ['ks3_ratio.notation']);
+      final pw = (c['partWhole'] as List).cast<int>();
+      expect(pw[0], lessThan(pw[1]), reason: 'a part is less than the whole');
+      final other = pw[1] - pw[0];
+      expect(c['result'], [pw[0], other]);
+      expect(pw[0] + other, pw[1]);
+      final text = allText(e);
+      expect(text, contains('part:whole'));
+      expect(text, contains('${pw[1]} − ${pw[0]} = $other'));
+      expect(text, contains('${pw[0]} + $other = ${pw[1]}'),
+          reason: 'the check step adds back to the whole');
+      expect(e.answer, contains('${pw[0]}:$other'));
+      // The worked numbers are not any assessed item's answer.
+      expect(_assessedAnswers, isNot(contains('${pw[0]}:$other')));
+    });
+
+    test('WE5 units: 250 g : 4 kg -> 250:4000 -> 1:16 via HCF 250', () {
+      final e = ex('we5_units');
+      final c = e.check;
+      expect(c['kind'], 'simplify_units');
+      expect(e.objectiveIds, ['ks3_ratio.simplify']);
+      final q = (c['quantities'] as List).cast<Map<String, dynamic>>();
+      expect([q[0]['unit'], q[1]['unit'], c['toUnit']], ['g', 'kg', 'g']);
+      final factor = c['factor'] as int;
+      expect(factor, 1000, reason: '1 kg = 1000 g');
+      final converted = [q[0]['value'] as int, (q[1]['value'] as int) * factor];
+      expect(c['ratio'], converted);
+      final hcf = _gcd(converted[0], converted[1]);
+      expect(hcf, c['commonFactor']);
+      final result = [converted[0] ~/ hcf, converted[1] ~/ hcf];
+      expect(c['result'], result);
+      expect(_gcd(result[0], result[1]), 1);
+      final text = allText(e);
+      expect(text, contains('1 kg = 1000 g'));
+      expect(text, contains('${q[1]['value']} × $factor = ${converted[1]}'));
+      expect(text, contains('${converted[0]}:${converted[1]}'));
+      expect(text, contains('${converted[1]} ÷ $hcf = ${result[1]}'));
+      expect(e.answer, contains('${result[0]}:${result[1]}'));
+      expect(_assessedAnswers, isNot(contains('${result[0]}:${result[1]}')));
+    });
+
+    test(
+        'C-3a/C-3b/C-3d/C-3e Learn text: both directions, units, either '
+        'part known', () {
+      String all(String id) {
+        final s = lesson.sections.singleWhere((s) => s.id == id);
+        return [...s.paragraphs, s.keyPoint].join('\n');
+      }
+
+      final notation = all('notation');
+      // C-3a: part:whole -> part:part by subtraction, with a check step.
+      expect(notation, contains('subtract the part from the whole'));
+      expect(8 - 3, 5);
+      expect(notation, contains('8 − 3 = 5, so red to blue is 3:5'));
+      expect(notation, contains('Check: 3 + 5 = 8'));
+      // C-3e: part:part -> part:whole by adding.
+      expect(5 + 4, 9);
+      expect(notation, contains('cats to all the animals is 5:9'));
+      // C-3b: every unit conversion the assessment uses is stated.
+      final simplify = all('simplify');
+      for (final fact in [
+        '1 m = 100 cm',
+        '1 kg = 1000 g',
+        '1 litre = 1000 ml',
+        '1 hour = 60 minutes',
+        '1 minute = 60 seconds',
+      ]) {
+        expect(simplify, contains(fact));
+      }
+      expect(_gcd(35, 60), 5);
+      expect(simplify, contains('35:60, which simplifies to 7:12'));
+      expect(lesson.prerequisites.map((p) => p.id),
+          contains('measures.metric_and_time_units'));
+      // C-3d: a missing value when the known value is the second part.
+      expect(28 ~/ 7 * 2, 8);
+      expect(all('equivalent'), contains('If 2:7 = ?:28'));
+    });
+
+    test('every unit conversion used by an assessed item is taught (C-3b)', () {
+      final simplify = lesson.sections
+          .singleWhere((s) => s.id == 'simplify')
+          .paragraphs
+          .join('\n');
+      const facts = {
+        'm': '1 m = 100 cm',
+        'kg': '1 kg = 1000 g',
+        'l': '1 litre = 1000 ml',
+        'h': '1 hour = 60 minutes',
+      };
+      final items =
+          (_json('assets/lessons/lc2_ks3_ratio_assessment.json')['items']
+                  as List)
+              .cast<Map<String, dynamic>>();
+      final used = <String>{};
+      for (final i in items) {
+        final c = i['check'] as Map<String, dynamic>;
+        if (c['kind'] != 'simplify_units') continue;
+        final larger = ((c['quantities'] as List).cast<Map>())
+            .map((q) => q['unit'] as String)
+            .firstWhere((u) => u != c['toUnit']);
+        used.add(larger);
+        expect(facts.keys, contains(larger), reason: '${i['id']}: $larger');
+        expect(simplify, contains(facts[larger]!), reason: i['id'] as String);
+      }
+      expect(used, {'m', 'kg', 'l', 'h'});
     });
 
     test('section examples in the Learn text are correct too', () {
@@ -291,8 +419,10 @@ void main() {
         () {
       for (final e in lesson.workedExamples) {
         final c = e.check;
-        for (final v in (c['ratio'] as List).cast<int>()) {
-          expect(v, greaterThan(0), reason: e.id);
+        for (final key in ['ratio', 'partWhole', 'result']) {
+          for (final v in ((c[key] as List?) ?? const []).cast<int>()) {
+            expect(v, greaterThan(0), reason: '${e.id} $key');
+          }
         }
         if (c['commonFactor'] != null) {
           expect(c['commonFactor'] as int, greaterThan(1), reason: e.id);

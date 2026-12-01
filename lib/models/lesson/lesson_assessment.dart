@@ -65,13 +65,63 @@ enum LessonAnswerOutcome {
   /// the question asked for. Marked incorrect.
   equivalentNotSimplest,
 
-  /// The typed input is not a well-formed answer (empty, not a whole
-  /// number, a zero ratio part, ...). Not marked and not recorded.
-  invalid;
+  /// Nothing was typed. Not marked and not recorded.
+  empty,
+
+  /// The typed input cannot be read as a number or ratio at all (letters,
+  /// a comma decimal, a division by zero, two colons, ...). Not marked and
+  /// not recorded.
+  invalid,
+
+  /// A readable number with a unit (or currency) this item does not accept,
+  /// such as "35 ml" when the question asks for litres (LC-2R.B R-8: wrong
+  /// units are explained, never marked). Not marked and not recorded.
+  unitMismatch;
 
   bool get isCorrect => this == correct;
-  bool get isMarked => this != invalid;
+
+  /// Whether the answer is marked, recorded and can count as evidence.
+  bool get isMarked =>
+      this == correct || this == incorrect || this == equivalentNotSimplest;
 }
+
+/// The input contract under which typed answers are marked (LC-2R.C, C-4).
+///
+/// * Version 1 (LC-2 to LC-2R.B): only whole numbers were readable; a
+///   decimal, sign or fraction was treated as unreadable, explained and
+///   not recorded (a free retry).
+/// * Version 2: any well-formed number is an attempted answer. A decimal,
+///   fraction, negative or zero is marked (incorrect unless it equals the
+///   answer); only genuinely unreadable input and unaccepted units are
+///   explained without marking.
+///
+/// Records written under version 2 carry `inputContractVersion: 2`; older
+/// records have no field and are read exactly as before.
+const lessonInputContractVersion = 2;
+
+/// A typed answer after marking: the outcome and, for a marked answer that
+/// is not a plain whole number (or plain whole-number ratio), why. The
+/// detail is stored with the record for audit; it never changes evidence.
+class LessonTypedMark {
+  const LessonTypedMark(this.outcome, [this.detail]);
+
+  final LessonAnswerOutcome outcome;
+
+  /// One of [lessonTypedDetails], or null.
+  final String? detail;
+}
+
+/// Closed list of typed-answer details recorded under input contract 2.
+const lessonTypedDetails = {
+  'equivalent_not_simplest',
+  'non_integer',
+  'negative',
+  'zero',
+  'equivalent_form',
+  'non_whole_parts',
+  'zero_part',
+  'negative_part',
+};
 
 int greatestCommonDivisor(int a, int b) =>
     b == 0 ? a.abs() : greatestCommonDivisor(b, a % b);
@@ -82,71 +132,264 @@ List<int> simplestRatio(List<int> parts) {
   return [for (final p in parts) p ~/ g];
 }
 
-final _integerPattern = RegExp(r'^\d{1,9}$');
-final _ratioPattern = RegExp(r'^(\d{1,9})\s*:\s*(\d{1,9})$');
+/// An exact rational number read from typed input: [numerator] /
+/// [denominator] with a positive denominator. Digit counts are capped so
+/// every product below stays exact on every platform (under 2^53).
+class _Rational {
+  const _Rational(this.numerator, this.denominator, {required this.plain});
+
+  final int numerator;
+  final int denominator;
+
+  /// A plain unsigned whole number with no decimal point, fraction or sign.
+  final bool plain;
+
+  bool equalsInt(int value) => numerator == value * denominator;
+  bool get isWhole => numerator % denominator == 0;
+  bool get isNegative => numerator < 0;
+  bool get isZero => numerator == 0;
+}
+
+final _plainNumber = RegExp(r'^\d{1,9}$');
+final _thousands = RegExp(r'^\d{1,3}(?:,\d{3}){1,2}$');
+final _decimalNumber = RegExp(r'^(\d{0,9})\.(\d{1,6})$');
+final _fraction = RegExp(r'^(\d{1,6})/(\d{1,6})$');
+final _mixedNumber = RegExp(r'^(\d{1,6}) (\d{1,6})/(\d{1,6})$');
+
+/// Reads one unsigned-or-signed number: a whole number (optionally with
+/// thousands commas, e.g. 3,000), a decimal with a point (0.5, .5, 9.80),
+/// a fraction (24/2) or a mixed number (2 1/2). A comma is never a decimal
+/// separator here (3,5 is unreadable, not 3.5). Returns null when [text]
+/// is not one of these, or divides by zero.
+_Rational? _readNumber(String text) {
+  var s = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+  var sign = 1;
+  if (s.startsWith('-') || s.startsWith('−')) {
+    sign = -1;
+    s = s.substring(1).trimLeft();
+  } else if (s.startsWith('+')) {
+    s = s.substring(1).trimLeft();
+  }
+  if (_plainNumber.hasMatch(s)) {
+    return _Rational(sign * int.parse(s), 1, plain: sign == 1);
+  }
+  if (_thousands.hasMatch(s)) {
+    final n = int.parse(s.replaceAll(',', ''));
+    return _Rational(sign * n, 1, plain: sign == 1);
+  }
+  final d = _decimalNumber.firstMatch(s);
+  if (d != null) {
+    final whole = d[1]!.isEmpty ? 0 : int.parse(d[1]!);
+    final fraction = d[2]!;
+    var den = 1;
+    for (var i = 0; i < fraction.length; i++) {
+      den *= 10;
+    }
+    return _Rational(sign * (whole * den + int.parse(fraction)), den,
+        plain: false);
+  }
+  final f = _fraction.firstMatch(s);
+  if (f != null) {
+    final den = int.parse(f[2]!);
+    if (den == 0) return null;
+    return _Rational(sign * int.parse(f[1]!), den, plain: false);
+  }
+  final m = _mixedNumber.firstMatch(s);
+  if (m != null) {
+    final den = int.parse(m[3]!);
+    if (den == 0) return null;
+    return _Rational(sign * (int.parse(m[1]!) * den + int.parse(m[2]!)), den,
+        plain: false);
+  }
+  return null;
+}
+
+final _trailingWord = RegExp(r'^(.*?)\s*([A-Za-z]+)$');
+final _leadingCurrency = RegExp(r'^([-−+]?)\s*([£$€])\s*(.*)$');
 
 /// Accepted unit words in a pack's text asset: lower-case letters only, so a
 /// unit can never contain or be mistaken for a digit, sign or separator.
 final lessonUnitAliasPattern = RegExp(r'^[a-z]{1,16}$');
 
-/// Marks a typed whole-number answer. Spaces are ignored. A leading
-/// [currency] symbol (money items only) and one trailing unit from [units]
-/// (LC-2R.B, R-8: only the units the item itself declares) are accepted.
-/// Anything else that is not a whole number is [invalid]: for example a
-/// decimal, a sign, a different unit, a unit on an item without one, or
-/// two units.
-LessonAnswerOutcome checkIntegerAnswer(
+/// Marks a typed answer to a whole-number question (input contract 2).
+///
+/// * Empty input is [LessonAnswerOutcome.empty].
+/// * A leading currency symbol is accepted only if it is the item's
+///   [currency]; one trailing unit word only if it is one of the item's
+///   [units] (R-8). A readable number with any other unit or currency is
+///   [LessonAnswerOutcome.unitMismatch].
+/// * Any readable number (see [_readNumber]) is marked: correct when its
+///   value equals [expected] exactly (so 12, 12.0, +12, 24/2 and 12 g are
+///   all correct for 12 g), otherwise incorrect. A decimal, fraction,
+///   negative or zero is never a free retry.
+/// * Anything else is [LessonAnswerOutcome.invalid].
+LessonTypedMark markIntegerAnswer(
   String input,
   int expected, {
   List<String> units = const [],
   String? currency = '£',
 }) {
-  var s = input.replaceAll(RegExp(r'\s'), '');
-  if (currency != null && s.startsWith(currency)) {
-    s = s.substring(currency.length);
+  var s = input.trim();
+  if (s.isEmpty) return const LessonTypedMark(LessonAnswerOutcome.empty);
+  var wrongUnit = false;
+
+  final c = _leadingCurrency.firstMatch(s);
+  if (c != null) {
+    if (c[2] != currency) wrongUnit = true;
+    s = '${c[1]}${c[3]}';
   }
-  int? value;
-  if (_integerPattern.hasMatch(s)) {
-    value = int.parse(s);
+  final w = _trailingWord.firstMatch(s);
+  if (w != null && w[1]!.trim().isNotEmpty) {
+    if (!units.contains(w[2]!.toLowerCase())) wrongUnit = true;
+    s = w[1]!;
+  }
+  final value = _readNumber(s);
+  if (value == null) return const LessonTypedMark(LessonAnswerOutcome.invalid);
+  if (wrongUnit) {
+    return const LessonTypedMark(LessonAnswerOutcome.unitMismatch);
+  }
+  if (value.equalsInt(expected)) {
+    return LessonTypedMark(
+        LessonAnswerOutcome.correct, value.plain ? null : 'equivalent_form');
+  }
+  final String? detail;
+  if (value.isNegative) {
+    detail = 'negative';
+  } else if (value.isZero) {
+    detail = 'zero';
+  } else if (!value.isWhole) {
+    detail = 'non_integer';
   } else {
-    final lower = s.toLowerCase();
-    for (final unit in units) {
-      if (lower.length <= unit.length || !lower.endsWith(unit)) continue;
-      final number = s.substring(0, s.length - unit.length);
-      if (_integerPattern.hasMatch(number)) {
-        value = int.parse(number);
-        break;
-      }
-    }
+    detail = null;
   }
-  if (value == null) return LessonAnswerOutcome.invalid;
-  return value == expected
-      ? LessonAnswerOutcome.correct
-      : LessonAnswerOutcome.incorrect;
+  return LessonTypedMark(LessonAnswerOutcome.incorrect, detail);
 }
 
-/// Marks a typed two-part ratio such as `3:4`. Both parts must be whole
-/// numbers above zero, so no ratio ever needs a division by zero. Order
+/// [markIntegerAnswer] without the detail.
+LessonAnswerOutcome checkIntegerAnswer(
+  String input,
+  int expected, {
+  List<String> units = const [],
+  String? currency = '£',
+}) =>
+    markIntegerAnswer(input, expected, units: units, currency: currency)
+        .outcome;
+
+final _ratioParts = RegExp(r'^([^:]+):([^:]+)$');
+
+/// Marks a typed two-part ratio such as `3:4` (input contract 2). Order
 /// matters. Equivalence is tested by cross-multiplication, never division.
-LessonAnswerOutcome checkRatioAnswer(
+///
+/// * Each part may be any readable number. A ratio with a zero or negative
+///   part, or with non-whole parts (2.5:1), is marked incorrect, even when
+///   it is equivalent to the answer: this lesson writes ratios with
+///   positive whole-number parts.
+/// * Input that is not two readable numbers either side of one colon is
+///   [LessonAnswerOutcome.invalid]; nothing typed is
+///   [LessonAnswerOutcome.empty].
+LessonTypedMark markRatioAnswer(
   String input,
   List<int> expected,
   RatioAcceptance acceptance,
 ) {
-  final m = _ratioPattern.firstMatch(input.trim());
-  if (m == null) return LessonAnswerOutcome.invalid;
-  final a = int.parse(m[1]!);
-  final b = int.parse(m[2]!);
-  if (a == 0 || b == 0) return LessonAnswerOutcome.invalid;
-  final equivalent = a * expected[1] == b * expected[0];
-  if (!equivalent) return LessonAnswerOutcome.incorrect;
+  final s = input.trim();
+  if (s.isEmpty) return const LessonTypedMark(LessonAnswerOutcome.empty);
+  final m = _ratioParts.firstMatch(s);
+  if (m == null) return const LessonTypedMark(LessonAnswerOutcome.invalid);
+  final a = _readNumber(m[1]!);
+  final b = _readNumber(m[2]!);
+  if (a == null || b == null) {
+    return const LessonTypedMark(LessonAnswerOutcome.invalid);
+  }
+  if (a.isZero || b.isZero) {
+    return const LessonTypedMark(LessonAnswerOutcome.incorrect, 'zero_part');
+  }
+  if (a.isNegative || b.isNegative) {
+    return const LessonTypedMark(
+        LessonAnswerOutcome.incorrect, 'negative_part');
+  }
+  // a/b == e0/e1  <=>  a.n * b.d * e1 == b.n * a.d * e0 (all positive).
+  // BigInt keeps the products exact whatever the digit counts.
+  BigInt big(int v) => BigInt.from(v);
+  final equivalent = big(a.numerator) * big(b.denominator) * big(expected[1]) ==
+      big(b.numerator) * big(a.denominator) * big(expected[0]);
+  if (!a.isWhole || !b.isWhole) {
+    return LessonTypedMark(LessonAnswerOutcome.incorrect,
+        equivalent ? 'non_whole_parts' : 'non_integer');
+  }
+  final x = a.numerator ~/ a.denominator;
+  final y = b.numerator ~/ b.denominator;
+  final plain = a.plain && b.plain;
+  if (!equivalent) {
+    return const LessonTypedMark(LessonAnswerOutcome.incorrect);
+  }
   if (acceptance == RatioAcceptance.equivalent) {
-    return LessonAnswerOutcome.correct;
+    return LessonTypedMark(
+        LessonAnswerOutcome.correct, plain ? null : 'equivalent_form');
   }
   final simplest = simplestRatio(expected);
-  return a == simplest[0] && b == simplest[1]
-      ? LessonAnswerOutcome.correct
-      : LessonAnswerOutcome.equivalentNotSimplest;
+  return x == simplest[0] && y == simplest[1]
+      ? LessonTypedMark(
+          LessonAnswerOutcome.correct, plain ? null : 'equivalent_form')
+      : const LessonTypedMark(
+          LessonAnswerOutcome.equivalentNotSimplest, 'equivalent_not_simplest');
+}
+
+/// [markRatioAnswer] without the detail.
+LessonAnswerOutcome checkRatioAnswer(
+  String input,
+  List<int> expected,
+  RatioAcceptance acceptance,
+) =>
+    markRatioAnswer(input, expected, acceptance).outcome;
+
+/// How a pack orders multiple-choice options on screen (LC-2R.C, C-2).
+///
+/// The authored option order stays the source of truth for data, labels
+/// and the exposure key (which sorts option values, so it never depends on
+/// order). [seededShuffleV1] derives one fixed display order per item from
+/// the pack's salt, the item id and its exposure key: deterministic (the
+/// same on every device, launch and resumed session), independent of other
+/// items, and not tied to authoring order.
+enum LessonOptionOrderMethod {
+  authored('authored'),
+  seededShuffleV1('seeded_shuffle_v1');
+
+  const LessonOptionOrderMethod(this.wireValue);
+  final String wireValue;
+
+  static LessonOptionOrderMethod parse(String value) => values.firstWhere(
+        (m) => m.wireValue == value,
+        orElse: () =>
+            throw FormatException('Unknown option order method "$value".'),
+      );
+}
+
+/// Display order of [optionCount] options: element `p` is the authored
+/// index of the option shown at position `p`. Pure integer arithmetic that
+/// stays exact on every platform: a polynomial string hash modulo the prime
+/// 67108859, then a Park–Miller (MINSTD) generator driving a Fisher–Yates
+/// shuffle.
+List<int> lessonSeededOptionOrder(
+  String salt,
+  String itemId,
+  String exposureKey,
+  int optionCount,
+) {
+  var h = 0;
+  for (final rune in '$salt|$itemId|$exposureKey'.runes) {
+    h = (h * 31 + rune) % 67108859;
+  }
+  var x = h % 2147483646 + 1;
+  final order = [for (var i = 0; i < optionCount; i++) i];
+  for (var i = optionCount - 1; i > 0; i--) {
+    x = (x * 48271) % 2147483647;
+    final j = x % (i + 1);
+    final t = order[i];
+    order[i] = order[j];
+    order[j] = t;
+  }
+  return order;
 }
 
 /// Whether an item is offered and counted (LC-2R.A). A retired item stays in
@@ -245,6 +488,7 @@ class LessonAssessmentItem {
     this.acceptedUnits = const [],
     this.inputHint,
     this.invalidAnswerHint,
+    this.displayOrder,
   });
 
   final String id;
@@ -308,7 +552,28 @@ class LessonAssessmentItem {
   final String? inputHint;
   final String? invalidAnswerHint;
 
+  /// Multiple choice only: display position -> authored option index
+  /// (C-2). Null means the authored order.
+  final List<int>? displayOrder;
+
   bool get isActive => status == LessonItemStatus.active;
+
+  /// The options in the order they are shown, each still carrying its own
+  /// misconception label.
+  List<LessonAssessmentOption> get displayOptions => [
+        for (final i
+            in displayOrder ?? [for (var k = 0; k < options.length; k++) k])
+          options[i],
+      ];
+
+  /// Display position of the correct option.
+  int? get displayCorrectIndex => correctIndex == null
+      ? null
+      : (displayOrder?.indexOf(correctIndex!) ?? correctIndex);
+
+  /// Marks the option shown at display position [position].
+  LessonAnswerOutcome markDisplayedChoice(int position) =>
+      markChoice(displayOrder?[position] ?? position);
 
   /// The currency symbol a typed money answer may start with.
   String? get currency => check['currency'] as String?;
@@ -329,16 +594,21 @@ class LessonAssessmentItem {
       ? LessonAnswerOutcome.correct
       : LessonAnswerOutcome.incorrect;
 
-  LessonAnswerOutcome markTyped(String input) => switch (format) {
-        LessonAnswerFormat.integer => checkIntegerAnswer(
+  LessonAnswerOutcome markTyped(String input) =>
+      markTypedDetailed(input).outcome;
+
+  /// [markTyped] with the input-contract-2 detail (C-4).
+  LessonTypedMark markTypedDetailed(String input) => switch (format) {
+        LessonAnswerFormat.integer => markIntegerAnswer(
             input,
             integerAnswer!,
             units: acceptedUnits,
             currency: currency,
           ),
         LessonAnswerFormat.ratio =>
-          checkRatioAnswer(input, ratioAnswer!, ratioAcceptance!),
-        LessonAnswerFormat.multipleChoice => LessonAnswerOutcome.invalid,
+          markRatioAnswer(input, ratioAnswer!, ratioAcceptance!),
+        LessonAnswerFormat.multipleChoice =>
+          const LessonTypedMark(LessonAnswerOutcome.invalid),
       };
 }
 
@@ -407,6 +677,8 @@ class LessonAssessmentPack {
     this.evidencePolicyVersion = 2,
     this.structureRegistryAsset,
     this.structureRegistry,
+    this.optionOrderMethod = LessonOptionOrderMethod.authored,
+    this.optionOrderSalt,
   });
 
   final String packId;
@@ -431,6 +703,11 @@ class LessonAssessmentPack {
   /// Asset path of the reasoning-structure registry (policy 3).
   final String? structureRegistryAsset;
   final ReasoningStructureRegistry? structureRegistry;
+
+  /// How multiple-choice options are ordered on screen (C-2). Packs that
+  /// declare nothing keep the authored order.
+  final LessonOptionOrderMethod optionOrderMethod;
+  final String? optionOrderSalt;
 
   static const supportedSchemaVersion = 1;
   static const evidencePolicyId = 'lesson_objective_evidence';
@@ -494,6 +771,21 @@ class LessonAssessmentPack {
       fail('evidence policy $policyVersion needs a structure registry.');
     }
     final exposureKeys = <String, String>{};
+
+    var orderMethod = LessonOptionOrderMethod.authored;
+    String? orderSalt;
+    final rawOrder = structure['optionOrder'];
+    if (rawOrder != null) {
+      if (rawOrder is! Map<String, dynamic> || rawOrder['method'] is! String) {
+        fail('optionOrder must be {method: string, salt?: string}.');
+      }
+      orderMethod = LessonOptionOrderMethod.parse(rawOrder['method'] as String);
+      orderSalt = rawOrder['salt'] as String?;
+      if (orderMethod == LessonOptionOrderMethod.seededShuffleV1 &&
+          (orderSalt == null || orderSalt.trim().isEmpty)) {
+        fail('optionOrder ${orderMethod.wireValue} needs a salt.');
+      }
+    }
 
     String need(Map<String, dynamic> m, String key, String what) {
       final v = m[key];
@@ -694,6 +986,17 @@ class LessonAssessmentPack {
         acceptedUnits: List.unmodifiable(units),
         inputHint: inputHint,
         invalidAnswerHint: invalidHint,
+        displayOrder: format == LessonAnswerFormat.multipleChoice &&
+                orderMethod == LessonOptionOrderMethod.seededShuffleV1
+            ? List.unmodifiable(lessonSeededOptionOrder(
+                orderSalt!,
+                id,
+                // The exposure key ignores order and wording, so a
+                // wording-only revision keeps the item's display order.
+                storedKey ?? lessonExposureKey(check, optionValues),
+                options.length,
+              ))
+            : null,
       ));
     }
     if (items.isEmpty) fail('has no items.');
@@ -771,6 +1074,8 @@ class LessonAssessmentPack {
       evidencePolicyVersion: policyVersion,
       structureRegistryAsset: registryAsset,
       structureRegistry: usesStructures ? registry : null,
+      optionOrderMethod: orderMethod,
+      optionOrderSalt: orderSalt,
     );
   }
 

@@ -1,7 +1,7 @@
 {
   "lessonId": "lc1_ks3_ratio_foundations",
   "locale": "en-GB",
-  "contentVersion": 4,
+  "contentVersion": 5,
   "title": "Ratio: notation, simplifying and sharing",
   "summary": "Learn what a ratio means, how to write it in its simplest form, how to find equivalent ratios, and how to share an amount in a part:part or part:whole ratio.",
   "objectives": {
@@ -12,7 +12,8 @@
   },
   "prerequisites": {
     "number.times_tables_and_division": "Recall multiplication facts and use division to share equally.",
-    "number.common_factors": "Find a common factor, and the highest common factor, of two whole numbers."
+    "number.common_factors": "Find a common factor, and the highest common factor, of two whole numbers.",
+    "measures.metric_and_time_units": "Change between common units: metres and centimetres, kilograms and grams, litres and millilitres, hours and minutes, and minutes and seconds."
   },
   "sections": {
     "notation": {
@@ -22,9 +23,11 @@
         "The order matters. Red to blue is 3:5, but blue to red is 5:3. Always write the parts in the order the words give them.",
         "Here, 3:5 compares one part of the bag (red) with another part (blue). This is a part:part ratio.",
         "The ratio 3:5 is not the fraction 3/5. The bag has 3 + 5 = 8 counters altogether, so red is 3 out of 8, which is 3/8 of the bag, not 3/5.",
-        "You can also compare a part with the whole. Red to all the counters is 3:8. This is a part:whole ratio, and it matches the fraction 3/8."
+        "You can also compare a part with the whole. Red to all the counters is 3:8. This is a part:whole ratio, and it matches the fraction 3/8.",
+        "To turn a part:part ratio into a part:whole ratio, add the parts to find the whole. If cats to dogs at a shelter is 5:4, there are 5 + 4 = 9 animals in every group of that size, so cats to all the animals is 5:9.",
+        "You can also go the other way. To turn a part:whole ratio into a part:part ratio, subtract the part from the whole to find the other part. If red to all the counters is 3:8, then 8 − 3 = 5, so red to blue is 3:5. Check: 3 + 5 = 8, which is the whole again."
       ],
-      "keyPoint": "a:b compares the first quantity with the second, in that order. Red to blue 3:5 is part:part; red to all 3:8 is part:whole."
+      "keyPoint": "a:b compares the first quantity with the second, in that order. Red to blue 3:5 is part:part; red to all 3:8 is part:whole. Part:part to part:whole: add the parts. Part:whole to part:part: subtract the part from the whole."
     },
     "simplify": {
       "heading": "Simplifying a ratio",
@@ -32,9 +35,10 @@
         "You can divide both parts of a ratio by the same number, as long as it is not zero, without changing the comparison. For example, 10:15 becomes 2:3 when you divide both parts by 5.",
         "In this lesson every ratio has whole-number parts, so you divide by a common factor that leaves whole numbers.",
         "A ratio of whole numbers is in its simplest form when the only whole number that divides both parts is 1. Dividing by the highest common factor gets there in one step.",
-        "Both parts must use the same unit first. To compare 50 cm with 2 m, change 2 m to 200 cm. Then 50:200 simplifies to 1:4."
+        "Both parts must use the same unit first. To compare 50 cm with 2 m, change 2 m to 200 cm. Then 50:200 simplifies to 1:4.",
+        "The unit facts you need in this lesson are: 1 m = 100 cm, 1 kg = 1000 g, 1 litre = 1000 ml and 1 hour = 60 minutes (and 1 minute = 60 seconds). Change the larger unit into the smaller one, then simplify. For example, 3 litres is 3 × 1000 = 3000 ml, and 35 minutes : 1 hour is 35:60, which simplifies to 7:12 when you divide both parts by 5."
       ],
-      "keyPoint": "Divide both parts by the same common factor. Stop when they share no common factor except 1."
+      "keyPoint": "Divide both parts by the same common factor. Stop when they share no common factor except 1. If the units are different, change them to the same unit first."
     },
     "equivalent": {
       "heading": "Equivalent ratios",
@@ -42,6 +46,7 @@
         "Ratios are equivalent when you can get one from the other by multiplying, or dividing, both parts by the same non-zero number. 2:3, 4:6 and 10:15 are all equivalent.",
         "The number cannot be zero. Multiplying both parts of 2:3 by 0 gives 0:0, which no longer compares anything.",
         "To find a missing value, work out the scale factor from the part you know, then use the same factor on the other part. If 2:3 = 8:?, the first part was multiplied by 4, so the missing part is 3 × 4 = 12.",
+        "The value you know can be in either part. If 2:7 = ?:28, use the second part: 28 ÷ 7 = 4, so the missing part is 2 × 4 = 8.",
         "The scale factor can also make a part smaller. If 24:40 = 3:?, the first part was divided by 24 ÷ 3 = 8, so the missing part is 40 ÷ 8 = 5.",
         "Sometimes the scale factor is not a whole number. In 10:4 = 15:?, 10 does not go into 15 exactly. Simplify first: the highest common factor of 10 and 4 is 2, so 10:4 = 5:2. Now 15 ÷ 5 = 3, so the missing part is 2 × 3 = 6. (The scale factor from 10 to 15 is one and a half; simplifying first keeps the working in whole numbers.)"
       ],
@@ -131,6 +136,52 @@
         }
       ],
       "answer": "Jo gets £60 and Sam gets £36."
+    },
+    "we4_part_whole_to_part_part": {
+      "title": "Worked example 4: from part:whole to part:part",
+      "problem": "In a school orchestra, the ratio of string players to all the players is 7:12. The rest of the players play other instruments. Write the ratio of string players to the other players.",
+      "steps": [
+        {
+          "explanation": "Read the ratio carefully. 7:12 compares the string players with all the players, so it is a part:whole ratio. The 12 stands for the whole orchestra.",
+          "working": "strings : all = 7:12"
+        },
+        {
+          "explanation": "Subtract the part from the whole to find the other part.",
+          "working": "12 − 7 = 5"
+        },
+        {
+          "explanation": "Write the two parts in the order the question asks: string players first, then the others.",
+          "working": "strings : others = 7:5"
+        },
+        {
+          "explanation": "Check: the two parts add back up to the whole.",
+          "working": "7 + 5 = 12"
+        }
+      ],
+      "answer": "String players to other players is 7:5."
+    },
+    "we5_units": {
+      "title": "Worked example 5: simplifying with different units",
+      "problem": "A puppy weighs 4 kg. Each day it eats 250 g of food. Write the ratio of the food to the puppy's weight in its simplest form.",
+      "steps": [
+        {
+          "explanation": "Both quantities must use the same unit. Change the kilograms to grams: 1 kg = 1000 g.",
+          "working": "4 kg = 4 × 1000 = 4000 g"
+        },
+        {
+          "explanation": "Write the ratio in the order the question asks: food first, then weight.",
+          "working": "250:4000"
+        },
+        {
+          "explanation": "The highest common factor of 250 and 4000 is 250. Divide both parts by 250.",
+          "working": "250 ÷ 250 = 1 and 4000 ÷ 250 = 16"
+        },
+        {
+          "explanation": "Check: 1 and 16 have no common factor except 1, so the ratio is in its simplest form.",
+          "working": "250 g : 4 kg = 1:16"
+        }
+      ],
+      "answer": "Food to the puppy's weight is 1:16."
     }
   },
   "practiceExplanations": {

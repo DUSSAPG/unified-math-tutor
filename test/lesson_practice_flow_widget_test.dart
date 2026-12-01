@@ -379,7 +379,8 @@ void main() {
             expect(
                 find.byKey(const Key('lessonPracticeFeedback')), findsNothing,
                 reason: 'unreadable input is explained, not marked');
-            expect(find.textContaining('Enter a'), findsOneWidget);
+            expect(find.textContaining("We can't read that as a ratio"),
+                findsOneWidget);
           }
           if (!checkedNotSimplest &&
               item.ratioAcceptance == RatioAcceptance.simplest) {
@@ -488,7 +489,8 @@ void main() {
         reason: 'the recovery variant comes first and is typed');
     expect(pack.item('${pack.packId}.simplify_09')!.structureId,
         'ks3_ratio.simplify.units_then_simplify');
-    expect(find.textContaining('Threshold met for now'), findsNWidgets(4));
+    // LC-2R.C wording (was "Threshold met for now"); one per objective.
+    expect(find.text('Shown so far'), findsNWidgets(4));
 
     final all = records();
     final answers = all.where((e) => e['type'] == 'question_answered').toList();
@@ -619,6 +621,54 @@ void main() {
     expect(stored['result'], 'correct');
     expect(stored['answerFormat'], 'integer');
     semantics.dispose();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'LC-2R.C C-4/C-2: a decimal typed answer is marked and recorded, not '
+      'a free retry; a unit field gets a text keyboard; no option reveals '
+      'the answer before Check', (tester) async {
+    setViewport(tester, pixel6aPortrait);
+    await tester.pumpWidget(
+        lessonApp(lessonRouter('/topics/hub/lesson/$lessonId/practice')));
+    const target = 'lc2_ks3_ratio_assessment.equivalent_02';
+    for (var q = 1; q <= 8; q++) {
+      await pumpUntilFound(tester, find.text('Question $q of 8'));
+      final entry = entryOnScreen(tester, lesson);
+      if (!entry.isTyped) {
+        // C-2: the shown options are the item's display order, and nothing
+        // marks the correct one before Check.
+        final item = entry.assessmentItem!;
+        expect(entry.options, [for (final o in item.displayOptions) o.value]);
+        expect(find.text('Correct answer'), findsNothing);
+        expect(find.text('Your answer'), findsNothing);
+      }
+      if (entry.contentRef == target) break;
+      await answerCurrent(tester, correct: true);
+      expect(q, lessThan(8), reason: '$target is in the first session');
+    }
+    final field = find.byKey(const Key('lessonPracticeTypedAnswer'));
+    await tester.ensureVisible(field);
+    await tester.pump();
+    expect(tester.widget<TextField>(field).keyboardType, TextInputType.text,
+        reason: 'R-8 promises the unit can be typed');
+
+    await tester.enterText(field, '20.5 g');
+    await tester.pump();
+    final check = find.byKey(const Key('lessonPracticeCheckButton'));
+    await tester.ensureVisible(check);
+    await tester.pump();
+    await tapAndSettle(tester, check);
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('lessonPracticeFeedback')),
+            matching: find.text('Not quite. The correct answer is 20 g.')),
+        findsOneWidget);
+    final stored = records().singleWhere(
+        (r) => r['type'] == 'question_answered' && r['contentRef'] == target);
+    expect(stored['result'], 'incorrect');
+    expect(stored['detail'], 'non_integer');
+    expect(stored['inputContractVersion'], 2);
     expect(tester.takeException(), isNull);
   });
 }
