@@ -649,15 +649,16 @@ class _TypedAnswerField extends StatelessWidget {
       style: TextStyle(color: colors.primaryText, fontSize: 18),
       decoration: InputDecoration(
         labelText: entry.inputLabel,
-        helperText:
-            isRatio ? l10n.lessonTypedRatioHint : l10n.lessonTypedIntegerHint,
-        helperMaxLines: 3,
+        helperText: entry.inputHint ??
+            (isRatio ? l10n.lessonTypedRatioHint : l10n.lessonTypedIntegerHint),
+        helperMaxLines: 4,
         errorText: invalid
-            ? (isRatio
-                ? l10n.lessonTypedInvalidRatio
-                : l10n.lessonTypedInvalidInteger)
+            ? (entry.invalidAnswerHint ??
+                (isRatio
+                    ? l10n.lessonTypedInvalidRatio
+                    : l10n.lessonTypedInvalidInteger))
             : null,
-        errorMaxLines: 3,
+        errorMaxLines: 4,
         border: const OutlineInputBorder(),
       ),
     );

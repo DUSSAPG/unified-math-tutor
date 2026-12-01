@@ -183,11 +183,13 @@ void main() {
 
     test('part:part vs part:whole sharing illustration is correct', () {
       final text = all(section('share'));
+      // LC-2R.B R-6: "add the parts" is conditional on a part:part ratio.
       expect(
           text,
-          contains(
-              '(part:part), add the parts to find the total number of parts'));
+          contains('When the ratio compares one share with another, add the '
+              'parts to find how many equal parts there are altogether'));
       expect(text, contains('A part:whole ratio already gives the total'));
+      expect(text, contains('so do not add the parts'));
       // Red to all is 3:8 with 40 counters: one part 40 / 8 = 5, red 15.
       const part = 3, whole = 8, total = 40;
       expect(total % whole, 0);
@@ -218,6 +220,64 @@ void main() {
       expect(eq, contains('The number cannot be zero'));
       expect([2 * 0, 3 * 0], [0, 0]);
       expect(eq, contains('gives 0:0'));
+    });
+
+    test(
+        'R-6: the lesson teaches every method the assessment uses, and never '
+        'tells learners to add the parts unconditionally', () {
+      final share = all(section('share'));
+      final equivalent = all(section('equivalent'));
+      // The old unconditional instructions are gone.
+      expect(section('share').keyPoint,
+          isNot('Add the parts, find one part, then multiply.'));
+      expect(share, isNot(contains('first add the parts to find')));
+      expect(section('share').keyPoint, contains('part:whole ratio already'));
+
+      // Total from one known share: 4:5, 12 litres of red.
+      expect(12 % 4, 0);
+      expect(12 ~/ 4 * (4 + 5), 27);
+      for (final s in ['12 ÷ 4 = 3', '4 + 5 = 9', '9 × 3 = 27']) {
+        expect(share, contains(s));
+      }
+      // Total from a difference: 3:7, Ben has 20 more.
+      expect(20 % (7 - 3), 0);
+      expect(20 ~/ (7 - 3) * (3 + 7), 50);
+      for (final s in ['7 − 3 = 4', '20 ÷ 4 = 5', '10 × 5 = 50']) {
+        expect(share, contains(s));
+      }
+      // Scaling down: 24:40 = 3:? -> 5.
+      expect(24 % 3, 0);
+      expect(40 % (24 ~/ 3), 0);
+      expect(equivalent, contains('24 ÷ 3 = 8'));
+      expect(equivalent, contains('40 ÷ 8 = 5'));
+      // A non-whole-number scale factor: 10:4 = 15:? -> simplify to 5:2.
+      expect(15 % 10, isNot(0), reason: 'no whole-number scale factor');
+      expect(15 % 5, 0);
+      expect(15 * 4 % 10, 0);
+      expect(15 * 4 ~/ 10, 6);
+      expect(equivalent, contains('10:4 = 5:2'));
+      expect(equivalent, contains('2 × 3 = 6'));
+      expect(section('equivalent').keyPoint, contains('simplify the ratio'));
+    });
+
+    test('every arithmetic statement in the lesson sections is true', () {
+      final op = RegExp(r'(\d+)\s*([×÷+−])\s*(\d+)\s*=\s*(\d+)');
+      var checked = 0;
+      for (final s in lesson.sections) {
+        for (final m in op.allMatches(all(s))) {
+          final a = int.parse(m[1]!), b = int.parse(m[3]!);
+          final want = int.parse(m[4]!);
+          final got = switch (m[2]) {
+            '+' => a + b,
+            '−' => a - b,
+            '×' => a * b,
+            _ => b != 0 && a % b == 0 ? a ~/ b : -1,
+          };
+          expect(got, want, reason: '${s.id}: "${m[0]}"');
+          checked++;
+        }
+      }
+      expect(checked, greaterThan(12));
     });
 
     test('the lesson states it works with whole-number ratio parts', () {

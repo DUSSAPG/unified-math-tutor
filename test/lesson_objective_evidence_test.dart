@@ -38,8 +38,11 @@ void main() {
   setUp(() => clock = 0);
   String tick() => DateTime.utc(2026, 11, 29, 10, 0, clock++).toIso8601String();
 
+  /// [version] defaults to the item's current content version (LC-2R.B put
+  /// five items at version 2); pass a number to write another version, or
+  /// null for a record without one.
   Map<String, dynamic> answer(String suffix, bool correct,
-      {int? version = 1, String? objectiveId, String? timestamp}) {
+      {int? version = -1, String? objectiveId, String? timestamp}) {
     final item = lesson.assessment!.item('$_pack.$suffix')!;
     return {
       'type': 'question_answered',
@@ -47,7 +50,8 @@ void main() {
       'objectiveId': objectiveId ?? item.objectiveId,
       'contentRef': item.id,
       'result': correct ? 'correct' : 'incorrect',
-      if (version != null) 'itemContentVersion': version,
+      if (version != null)
+        'itemContentVersion': version == -1 ? item.contentVersion : version,
       'timestamp': timestamp ?? tick(),
     };
   }

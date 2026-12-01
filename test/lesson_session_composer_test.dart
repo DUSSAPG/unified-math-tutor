@@ -133,17 +133,29 @@ void main() {
     final r = EvidenceRecords(lesson);
     final s1 = r.session();
     r.answer(s1, 'equivalent_01', true);
-    r.answer(s1, 'equivalent_04', false); // scale down: no other variant
+    r.answer(s1, 'equivalent_04', false); // scale down (multiple choice)
     r.answer(s1, 'share_05', false); // part:whole (typed)
     r.answer(s1, 'share_02', true);
     r.complete(s1);
     final next = compose(r).refs.map(_short).toList();
     final share = next.where((n) => n.startsWith('share')).toList();
-    expect(share.first, 'share_06',
-        reason: 'part:whole needs recovery; its only fresh variant');
+    expect(share.first, 'share_10',
+        reason: 'part:whole needs recovery; its fresh typed variant '
+            '(LC-2R.B) recovers in one answer, ahead of share_06 and '
+            'share_09 (multiple choice)');
     final equivalent = next.where((n) => n.startsWith('equivalent')).toList();
+    expect(equivalent.first, 'equivalent_11',
+        reason: 'scale down needs recovery: a fresh typed variant');
     expect(equivalent, isNot(contains('equivalent_04')),
         reason: 'a seen item is never offered again');
+
+    // On the LC-2 pool, part:whole recovery could only use multiple choice
+    // and scale down had no fresh variant at all.
+    final thin = bindRatioLessonLc2Pool();
+    final thinNext = compose(r, thin).refs.map(_short).toList();
+    expect(thinNext.where((n) => n.startsWith('share')).first, 'share_06');
+    expect(thinNext.where((n) => n.startsWith('equivalent')),
+        isNot(contains(startsWith('equivalent_1'))));
   });
 
   group('resume', () {

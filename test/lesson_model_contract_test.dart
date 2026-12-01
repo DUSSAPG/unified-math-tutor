@@ -55,7 +55,8 @@ void main() {
     test('stable ids, versions and review status', () {
       expect(lesson.lessonId, _lessonId);
       expect(lesson.schemaVersion, Lesson.supportedSchemaVersion);
-      expect(lesson.contentVersion, 3);
+      // 4: LC-2R.B R-6 teaching text (sharing and equivalent methods).
+      expect(lesson.contentVersion, 4);
       expect(lesson.reviewStatus, LessonReviewStatus.pendingEducationalReview,
           reason: 'newly authored content stays pending until reviewed');
       expect(lesson.locale, 'en-GB');

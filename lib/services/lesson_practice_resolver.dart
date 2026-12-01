@@ -45,7 +45,9 @@ class LessonPracticeEntry {
         correctIndex = q.question.correctIndex,
         explanationSteps = q.item.explanationSteps,
         answerText = q.question.options[q.question.correctIndex],
-        inputLabel = null;
+        inputLabel = null,
+        inputHint = null,
+        invalidAnswerHint = null;
 
   LessonPracticeEntry.assessment(LessonAssessmentItem item)
       : contentRef = item.id,
@@ -59,7 +61,9 @@ class LessonPracticeEntry {
         correctIndex = item.correctIndex,
         explanationSteps = item.steps,
         answerText = item.answerText,
-        inputLabel = item.inputLabel;
+        inputLabel = item.inputLabel,
+        inputHint = item.inputHint,
+        invalidAnswerHint = item.invalidAnswerHint;
 
   final String contentRef;
   final String objectiveId;
@@ -73,6 +77,11 @@ class LessonPracticeEntry {
   final List<String> explanationSteps;
   final String answerText;
   final String? inputLabel;
+
+  /// Item-specific typed-field helper and error text (R-8); null means
+  /// the app's generic copy.
+  final String? inputHint;
+  final String? invalidAnswerHint;
 
   bool get isTyped => format.isConstructedResponse;
 

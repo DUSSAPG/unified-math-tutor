@@ -317,8 +317,8 @@ void main() {
   testWidgets(
       'assessment journey: objective label, labelled typed field, unreadable '
       'input is not marked, not-simplest feedback, Done checks; two composed '
-      'sessions meet the threshold where the pool allows and honestly say '
-      'none remain where it does not', (tester) async {
+      'sessions meet the threshold for every objective, simplifying through '
+      'a fresh typed recovery variant', (tester) async {
     setViewport(tester, pixel6aPortrait);
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
@@ -417,12 +417,12 @@ void main() {
       await pumpUntilFound(
           tester, find.byKey(const Key('lessonPracticeResults')));
       if (session == 0) {
-        // Units-then-simplify failed, and its only fresh variant is multiple
-        // choice, which cannot recover a structure on its own (D-3); the
-        // reachability check already says so after the first session.
+        // Units-then-simplify failed. LC-2R.B gave it fresh typed variants,
+        // so recovery is reachable and new questions are ready (on the LC-2
+        // pool its only fresh variant was multiple choice: noneRemaining).
         expect(
             find.byKey(const ValueKey('lessonEvidenceAvailability-'
-                'ks3_ratio.simplify-noneRemaining')),
+                'ks3_ratio.simplify-availableNow')),
             findsOneWidget);
         expect(
             find.byKey(const ValueKey('lessonEvidenceAvailability-'
@@ -455,26 +455,40 @@ void main() {
           'not a final grade.',
           reason: id);
     }
-    // Simplifying: units-then-simplify failed once; its only fresh variant
-    // is multiple choice, which cannot recover on its own (D-3), and
-    // identify-simplest has a single item. HCF divide is shown, so three
-    // structures cannot be reached: the app says no new questions remain.
+    // Simplifying: units-then-simplify failed once. The composer put its
+    // fresh typed variant first in session 2 (LC-2R.B, simplify_09), one
+    // typed answer recovered it, and three structures were reached. On the
+    // LC-2 pool this objective could not get there (engine tests cover
+    // that with the LC-2 pool fixture).
     expect(
         find.byKey(const ValueKey('lessonEvidence-ks3_ratio.simplify-'
-            'developing')),
+            'thresholdMet')),
         findsOneWidget);
     expect(
-        find.byKey(const ValueKey('lessonEvidenceAvailability-'
-            'ks3_ratio.simplify-noneRemaining')),
-        findsOneWidget);
+        tester
+            .widget<Text>(find.byKey(
+                const ValueKey('lessonEvidenceDetail-ks3_ratio.simplify')))
+            .data,
+        'You answered 3 different kinds of question correctly on your first '
+        'try, across 2 sessions. This is a check on your answers so far, '
+        'not a final grade.');
     expect(
         tester
             .widget<Text>(
                 find.byKey(const ValueKey('lessonEvidenceStructureCounts-'
                     'ks3_ratio.simplify')))
             .data,
-        'Kinds of question answered correctly: 2 of 3 tried');
-    expect(find.textContaining('Threshold met for now'), findsNWidgets(3));
+        'Kinds of question answered correctly: 3 of 3 tried');
+    final s2 = (records()
+            .where((r) => r['type'] == 'assessment_session_started')
+            .last['refs'] as List)
+        .cast<String>();
+    expect(s2.firstWhere((r) => r.contains('.simplify_')),
+        '${pack.packId}.simplify_09',
+        reason: 'the recovery variant comes first and is typed');
+    expect(pack.item('${pack.packId}.simplify_09')!.structureId,
+        'ks3_ratio.simplify.units_then_simplify');
+    expect(find.textContaining('Threshold met for now'), findsNWidgets(4));
 
     final all = records();
     final answers = all.where((e) => e['type'] == 'question_answered').toList();
@@ -484,7 +498,7 @@ void main() {
         hasLength(1));
     for (final a in answers) {
       final item = pack.item(a['contentRef'] as String)!;
-      expect(a['itemContentVersion'], 1);
+      expect(a['itemContentVersion'], item.contentVersion);
       expect(item.objectiveId, a['objectiveId']);
       expect(a['sessionInstanceId'], isA<String>());
       expect(a['exposureKey'], item.exposureKey);
@@ -545,6 +559,66 @@ void main() {
     expect(ledger.counted.map((a) => a.contentRef),
         isNot(contains(second.contentRef)));
     expect(ledger.counted, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'LC-2R.B R-8: feedback only after Check; a typed answer with a unit '
+      'shows its own hint, explains a wrong unit without marking it, and '
+      'accepts the number with its unit', (tester) async {
+    setViewport(tester, pixel6aPortrait, textScale: 1.3);
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+        lessonApp(lessonRouter('/topics/hub/lesson/$lessonId/practice')));
+    const target = 'lc2_ks3_ratio_assessment.equivalent_02';
+    for (var q = 1; q <= 8; q++) {
+      await pumpUntilFound(tester, find.text('Question $q of 8'));
+      expect(find.byKey(const Key('lessonPracticeFeedback')), findsNothing,
+          reason: 'no correctness shown before Check');
+      final entry = entryOnScreen(tester, lesson);
+      if (entry.contentRef == target) break;
+      await answerCurrent(tester, correct: true);
+      expect(q, lessThan(8), reason: '$target is in the first session');
+    }
+    final entry = entryOnScreen(tester, lesson);
+    expect(entry.inputHint, isNotNull);
+    expect(entry.inputHint, contains('g'));
+    final field = find.byKey(const Key('lessonPracticeTypedAnswer'));
+    await tester.ensureVisible(field);
+    await tester.pump();
+    expect(find.text(entry.inputHint!), findsOneWidget);
+    expect(tester.getSize(field).height, greaterThanOrEqualTo(48));
+
+    // A money sign on a grams question: explained, not marked, not stored.
+    await tester.enterText(field, '£20');
+    await tester.pump();
+    final check = find.byKey(const Key('lessonPracticeCheckButton'));
+    await tester.ensureVisible(check);
+    await tester.pump();
+    await tapAndSettle(tester, check);
+    expect(find.byKey(const Key('lessonPracticeFeedback')), findsNothing);
+    expect(find.text(entry.invalidAnswerHint!), findsOneWidget);
+    expect(
+        records().where((r) =>
+            r['type'] == 'question_answered' && r['contentRef'] == target),
+        isEmpty);
+
+    // The number with the item's own unit is marked correct.
+    await tester.enterText(field, '20 g');
+    await tester.pump();
+    await tester.ensureVisible(check);
+    await tester.pump();
+    await tapAndSettle(tester, check);
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('lessonPracticeFeedback')),
+            matching: find.text('Correct')),
+        findsOneWidget);
+    final stored = records().singleWhere(
+        (r) => r['type'] == 'question_answered' && r['contentRef'] == target);
+    expect(stored['result'], 'correct');
+    expect(stored['answerFormat'], 'integer');
+    semantics.dispose();
     expect(tester.takeException(), isNull);
   });
 }

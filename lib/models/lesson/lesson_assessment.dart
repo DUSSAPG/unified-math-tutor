@@ -85,13 +85,42 @@ List<int> simplestRatio(List<int> parts) {
 final _integerPattern = RegExp(r'^\d{1,9}$');
 final _ratioPattern = RegExp(r'^(\d{1,9})\s*:\s*(\d{1,9})$');
 
-/// Marks a typed whole-number answer. Spaces and a leading `£` are
-/// ignored; anything else that is not a whole number is [invalid].
-LessonAnswerOutcome checkIntegerAnswer(String input, int expected) {
+/// Accepted unit words in a pack's text asset: lower-case letters only, so a
+/// unit can never contain or be mistaken for a digit, sign or separator.
+final lessonUnitAliasPattern = RegExp(r'^[a-z]{1,16}$');
+
+/// Marks a typed whole-number answer. Spaces are ignored. A leading
+/// [currency] symbol (money items only) and one trailing unit from [units]
+/// (LC-2R.B, R-8: only the units the item itself declares) are accepted.
+/// Anything else that is not a whole number is [invalid]: for example a
+/// decimal, a sign, a different unit, a unit on an item without one, or
+/// two units.
+LessonAnswerOutcome checkIntegerAnswer(
+  String input,
+  int expected, {
+  List<String> units = const [],
+  String? currency = '£',
+}) {
   var s = input.replaceAll(RegExp(r'\s'), '');
-  if (s.startsWith('£')) s = s.substring(1);
-  if (!_integerPattern.hasMatch(s)) return LessonAnswerOutcome.invalid;
-  return int.parse(s) == expected
+  if (currency != null && s.startsWith(currency)) {
+    s = s.substring(currency.length);
+  }
+  int? value;
+  if (_integerPattern.hasMatch(s)) {
+    value = int.parse(s);
+  } else {
+    final lower = s.toLowerCase();
+    for (final unit in units) {
+      if (lower.length <= unit.length || !lower.endsWith(unit)) continue;
+      final number = s.substring(0, s.length - unit.length);
+      if (_integerPattern.hasMatch(number)) {
+        value = int.parse(number);
+        break;
+      }
+    }
+  }
+  if (value == null) return LessonAnswerOutcome.invalid;
+  return value == expected
       ? LessonAnswerOutcome.correct
       : LessonAnswerOutcome.incorrect;
 }
@@ -213,6 +242,9 @@ class LessonAssessmentItem {
     this.exposureKey,
     this.status = LessonItemStatus.active,
     this.retiredReason,
+    this.acceptedUnits = const [],
+    this.inputHint,
+    this.invalidAnswerHint,
   });
 
   final String id;
@@ -266,7 +298,20 @@ class LessonAssessmentItem {
   final LessonItemStatus status;
   final String? retiredReason;
 
+  /// Unit words a typed whole-number answer may end with (LC-2R.B, R-8),
+  /// from the locale text asset; the first is the one shown to learners.
+  /// Empty for items without a unit.
+  final List<String> acceptedUnits;
+
+  /// Item-specific helper and error text for the typed field, from the
+  /// locale text asset. Null means the app's generic copy.
+  final String? inputHint;
+  final String? invalidAnswerHint;
+
   bool get isActive => status == LessonItemStatus.active;
+
+  /// The currency symbol a typed money answer may start with.
+  String? get currency => check['currency'] as String?;
 
   /// The correct answer as a value, not display text (audit rules A5 and
   /// A8 compare these): the correct option, the whole number, or the ratio.
@@ -285,7 +330,12 @@ class LessonAssessmentItem {
       : LessonAnswerOutcome.incorrect;
 
   LessonAnswerOutcome markTyped(String input) => switch (format) {
-        LessonAnswerFormat.integer => checkIntegerAnswer(input, integerAnswer!),
+        LessonAnswerFormat.integer => checkIntegerAnswer(
+            input,
+            integerAnswer!,
+            units: acceptedUnits,
+            currency: currency,
+          ),
         LessonAnswerFormat.ratio =>
           checkRatioAnswer(input, ratioAnswer!, ratioAcceptance!),
         LessonAnswerFormat.multipleChoice => LessonAnswerOutcome.invalid,
@@ -538,6 +588,36 @@ class LessonAssessmentPack {
           (inputLabel == null || inputLabel.trim().isEmpty)) {
         fail('typed item $id has no input label.');
       }
+      // R-8: units are declared per item, with their own instructions.
+      final units = t['acceptedUnits'] == null
+          ? const <String>[]
+          : _strings(t, 'acceptedUnits');
+      final inputHint = t['inputHint'] as String?;
+      final invalidHint = t['invalidAnswerHint'] as String?;
+      if (units.isNotEmpty) {
+        if (format != LessonAnswerFormat.integer) {
+          fail('only whole-number items may accept units ($id).');
+        }
+        if (units.toSet().length != units.length ||
+            units.any((u) => !lessonUnitAliasPattern.hasMatch(u))) {
+          fail('item $id units must be distinct lower-case words.');
+        }
+        for (final hint in [inputHint, invalidHint]) {
+          if (hint == null || !hint.contains(units.first)) {
+            fail('item $id needs input and error hints naming '
+                '"${units.first}".');
+          }
+        }
+      }
+      if ((inputHint != null || invalidHint != null) &&
+          (!format.isConstructedResponse ||
+              inputHint == null ||
+              invalidHint == null ||
+              inputHint.trim().isEmpty ||
+              invalidHint.trim().isEmpty)) {
+        fail('item $id: typed hints come as a non-empty pair, on typed '
+            'items only.');
+      }
 
       final optionValues = [for (final o in options) o.value];
       final structureId = raw['structureId'] as String?;
@@ -611,6 +691,9 @@ class LessonAssessmentPack {
         exposureKey: storedKey,
         status: status,
         retiredReason: retiredReason,
+        acceptedUnits: List.unmodifiable(units),
+        inputHint: inputHint,
+        invalidAnswerHint: invalidHint,
       ));
     }
     if (items.isEmpty) fail('has no items.');

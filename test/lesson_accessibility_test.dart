@@ -109,7 +109,10 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
       expect(find.byType(MascotCard), findsNothing);
       expect(find.text('Sharing in a ratio'), findsOneWidget);
-      expect(find.text('Add the parts, find one part, then multiply.'),
+      expect(
+          find.text('Find one part first. Add the parts only when the ratio '
+              'is part:part and you need the number of parts in the whole; a '
+              'part:whole ratio already gives it.'),
           findsOneWidget);
 
       await openExamples(tester);

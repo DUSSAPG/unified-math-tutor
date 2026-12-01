@@ -1,14 +1,14 @@
 {
   "lessonId": "lc1_ks3_ratio_foundations",
   "locale": "en-GB",
-  "contentVersion": 3,
+  "contentVersion": 4,
   "title": "Ratio: notation, simplifying and sharing",
   "summary": "Learn what a ratio means, how to write it in its simplest form, how to find equivalent ratios, and how to share an amount in a part:part or part:whole ratio.",
   "objectives": {
     "ks3_ratio.notation": "Use ratio notation a:b to compare two quantities, keeping the parts in the right order.",
     "ks3_ratio.simplify": "Write a ratio in its simplest form by dividing both parts by a common factor.",
     "ks3_ratio.equivalent": "Recognise equivalent ratios and use a scale factor to find a missing value.",
-    "ks3_ratio.share": "Share a total amount in a given ratio, either part:part (such as 5:3 between two people) or part:whole."
+    "ks3_ratio.share": "Share a total amount in a given ratio, either part:part (such as 5:3 between two people) or part:whole, and find the total from one share or from the difference between two shares."
   },
   "prerequisites": {
     "number.times_tables_and_division": "Recall multiplication facts and use division to share equally.",
@@ -41,20 +41,22 @@
       "paragraphs": [
         "Ratios are equivalent when you can get one from the other by multiplying, or dividing, both parts by the same non-zero number. 2:3, 4:6 and 10:15 are all equivalent.",
         "The number cannot be zero. Multiplying both parts of 2:3 by 0 gives 0:0, which no longer compares anything.",
-        "To find a missing value, work out the scale factor from the part you know, then use the same factor on the other part. If 2:3 = 8:?, the first part was multiplied by 4, so the missing part is 3 × 4 = 12."
+        "To find a missing value, work out the scale factor from the part you know, then use the same factor on the other part. If 2:3 = 8:?, the first part was multiplied by 4, so the missing part is 3 × 4 = 12.",
+        "The scale factor can also make a part smaller. If 24:40 = 3:?, the first part was divided by 24 ÷ 3 = 8, so the missing part is 40 ÷ 8 = 5.",
+        "Sometimes the scale factor is not a whole number. In 10:4 = 15:?, 10 does not go into 15 exactly. Simplify first: the highest common factor of 10 and 4 is 2, so 10:4 = 5:2. Now 15 ÷ 5 = 3, so the missing part is 2 × 3 = 6. (The scale factor from 10 to 15 is one and a half; simplifying first keeps the working in whole numbers.)"
       ],
-      "keyPoint": "Whatever you do to one part, do the same to the other, using the same non-zero number."
+      "keyPoint": "Whatever you do to one part, do the same to the other, using the same non-zero number. If the scale factor is not a whole number, simplify the ratio first."
     },
     "share": {
       "heading": "Sharing in a ratio",
       "paragraphs": [
-        "To share an amount in a ratio, first add the parts to find how many equal parts there are altogether.",
-        "Divide the total by that number to find the size of one part. Then multiply by each part of the ratio.",
-        "Check that the shares add back up to the total.",
-        "When the ratio compares one share with another (part:part), add the parts to find the total number of parts.",
-        "A part:whole ratio already gives the total number of parts. If red to all counters is 3:8 and there are 40 counters, one part is 40 ÷ 8 = 5, so 3 × 5 = 15 counters are red."
+        "Every sharing question has the same idea: find the size of one part, then multiply. What you divide by to find one part depends on what you know.",
+        "Part:part ratio and the total. When the ratio compares one share with another, add the parts to find how many equal parts there are altogether. Divide the total by that number to find one part, then multiply by each part of the ratio. Check that the shares add back up to the total.",
+        "Part:whole ratio and the total. A part:whole ratio already gives the total number of parts, so do not add the parts. If red to all counters is 3:8 and there are 40 counters, one part is 40 ÷ 8 = 5, so 3 × 5 = 15 counters are red.",
+        "One share and the ratio, total unknown. Divide the share you know by its own number of parts. If red and white paint are mixed 4:5 and there are 12 litres of red, one part is 12 ÷ 4 = 3 litres. The whole mix is 4 + 5 = 9 parts, so the total is 9 × 3 = 27 litres.",
+        "The difference between two shares, total unknown. The difference is a number of parts too. If Ann and Ben share sweets 3:7 and Ben has 20 more, the difference is 7 − 3 = 4 parts, so one part is 20 ÷ 4 = 5 sweets. There are 3 + 7 = 10 parts, so the total is 10 × 5 = 50 sweets."
       ],
-      "keyPoint": "Add the parts, find one part, then multiply."
+      "keyPoint": "Find one part first. Add the parts only when the ratio is part:part and you need the number of parts in the whole; a part:whole ratio already gives it."
     }
   },
   "studioLinks": {

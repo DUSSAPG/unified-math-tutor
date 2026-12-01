@@ -43,6 +43,55 @@ const _mapping = {
   'share_04': 'total_from_difference',
   'share_05': 'part_whole_share',
   'share_06': 'part_whole_share',
+  // LC-2R.B: authored variants of the same 15 structures (no new structure).
+  'notation_07': 'order_from_counts',
+  'notation_08': 'order_from_counts',
+  'notation_09': 'form_part_whole',
+  'notation_10': 'form_part_whole',
+  'notation_11': 'part_part_to_fraction',
+  'notation_12': 'part_part_to_fraction',
+  'notation_13': 'part_part_to_fraction',
+  'notation_14': 'part_whole_to_part_part',
+  'notation_15': 'part_whole_to_part_part',
+  'notation_16': 'part_whole_to_part_part',
+  'simplify_07': 'hcf_divide',
+  'simplify_08': 'hcf_divide',
+  'simplify_09': 'units_then_simplify',
+  'simplify_10': 'units_then_simplify',
+  'simplify_11': 'units_then_simplify',
+  'simplify_12': 'identify_simplest',
+  'simplify_13': 'identify_simplest',
+  'simplify_14': 'identify_simplest',
+  'equivalent_07': 'identify_equivalent',
+  'equivalent_08': 'identify_equivalent',
+  'equivalent_09': 'identify_equivalent',
+  'equivalent_10': 'scale_up_missing',
+  'equivalent_11': 'scale_down_missing',
+  'equivalent_12': 'scale_down_missing',
+  'equivalent_13': 'scale_down_missing',
+  'equivalent_14': 'simplify_then_scale',
+  'equivalent_15': 'simplify_then_scale',
+  'equivalent_16': 'simplify_then_scale',
+  'share_07': 'part_part_share',
+  'share_08': 'part_part_share',
+  'share_09': 'part_whole_share',
+  'share_10': 'part_whole_share',
+  'share_11': 'total_from_one_share',
+  'share_12': 'total_from_one_share',
+  'share_13': 'total_from_one_share',
+  'share_14': 'total_from_difference',
+  'share_15': 'total_from_difference',
+  'share_16': 'total_from_difference',
+};
+
+/// Structures whose method is recognition among given options, where a
+/// typed answer would not test the method (contract 10.4): multiple choice
+/// only is allowed. Everything else needs at least one typed variant.
+const _choiceOnly = {
+  'identify_simplest',
+  'identify_equivalent',
+  // A typed fraction answer format does not exist yet (LC-2R.B report).
+  'part_part_to_fraction',
 };
 
 Map<String, dynamic> _copy(Map<String, dynamic> m) =>
@@ -161,30 +210,38 @@ void main() {
     });
 
     test(
-        'A5: variants of a structure have different answers, except the '
-        'known R-7 defect', () {
+        'A5: variants of a structure have different answers and different '
+        'numbers (R-7 fixed in LC-2R.B)', () {
       final collisions = <String>[];
       final byStructure = <String, List<LessonAssessmentItem>>{};
       for (final i in pack.items) {
         (byStructure[i.structureId!] ??= []).add(i);
       }
+      String numbers(LessonAssessmentItem i) => {
+            for (final e in i.check.entries)
+              if (e.key != 'kind' && e.key != 'currency') e.key: e.value,
+          }.toString();
       for (final items in byStructure.values) {
         for (var a = 0; a < items.length; a++) {
           for (var b = a + 1; b < items.length; b++) {
-            if (items[a].answerValue == items[b].answerValue) {
-              collisions.add('${items[a].id.split('.').last}='
-                  '${items[b].id.split('.').last}');
+            final x = items[a], y = items[b];
+            final sameAnswer = x.answerValue == y.answerValue;
+            final sameNumbers = x.check['kind'] == y.check['kind'] &&
+                x.check['kind'] != 'identify_simplest' &&
+                numbers(x) == numbers(y);
+            if (sameAnswer || sameNumbers) {
+              collisions.add('${x.id.split('.').last}='
+                  '${y.id.split('.').last}');
             }
           }
         }
       }
-      expect(collisions, ['simplify_01=simplify_03'],
-          reason: 'R-7: both 2:3; a content fix for LC-2R.B');
+      expect(collisions, isEmpty);
     });
 
     test(
-        'A6: no answer equals its own scale factor or one part, except the '
-        'known R-1 defect', () {
+        'A6: no answer equals its own scale factor or one part (R-1 fixed '
+        'in LC-2R.B)', () {
       final flagged = <String>[];
       for (final i in pack.items) {
         final c = i.check;
@@ -219,23 +276,45 @@ void main() {
           flagged.add(i.id.split('.').last);
         }
       }
-      expect(flagged, ['equivalent_04'],
-          reason: 'R-1: the answer 4 is also the scale factor; LC-2R.B');
+      expect(flagged, isEmpty);
     });
 
     test(
-        'A7: the pool is below the reference-implementation minimums '
-        '(documented, not hidden)', () {
-      final thin = <String>[];
-      for (final s in registry.structures) {
-        final n = pack.items.where((i) => i.structureId == s.structureId);
-        if (n.length < 3) thin.add(s.structureId.split('.').last);
+        'A7: every structure meets the reference-implementation pool '
+        'minimums (D-10, contract 10.4)', () {
+      for (final o in _objectives) {
+        final structures = registry.forObjective(o);
+        // Minimum 3 (T1 reachable). 4 is recommended; simplifying has 3
+        // registry structures (an open educator-review item, not a defect).
+        expect(structures.length, greaterThanOrEqualTo(3), reason: o);
+        var typedStructures = 0;
+        for (final s in structures) {
+          final items = pack.items
+              .where((i) => i.structureId == s.structureId && i.isActive)
+              .toList();
+          final short = s.structureId.split('.').last;
+          // One first try plus at least two recovery opportunities.
+          expect(items.length, greaterThanOrEqualTo(3), reason: short);
+          final typed = items.where((i) => i.format.isConstructedResponse);
+          final choice = items.where((i) => !i.format.isConstructedResponse);
+          if (_choiceOnly.contains(short)) {
+            expect(typed, isEmpty, reason: short);
+            // Recovery by choice needs two consecutive correct answers
+            // after a miss: a first try plus two more.
+            expect(choice.length, greaterThanOrEqualTo(3), reason: short);
+          } else {
+            expect(typed.length, greaterThanOrEqualTo(2),
+                reason: '$short: a typed first try and a typed recovery');
+            expect(choice, isNotEmpty, reason: short);
+            typedStructures++;
+          }
+          // Contexts vary within a structure (not one story re-numbered).
+          final contexts = items.map((i) => i.contextTag).toSet();
+          expect(contexts.length, greaterThanOrEqualTo(2), reason: short);
+        }
+        expect(typedStructures, greaterThanOrEqualTo(2),
+            reason: '$o: choice-only structures need typed ones beside them');
       }
-      expect(thin, hasLength(13),
-          reason: 'only hcf_divide and scale_up_missing have 3 variants; '
-              'content work for LC-2R.B (D-10)');
-      expect(thin, isNot(contains('hcf_divide')));
-      expect(thin, isNot(contains('scale_up_missing')));
     });
   });
 

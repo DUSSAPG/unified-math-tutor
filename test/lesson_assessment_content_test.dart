@@ -126,6 +126,29 @@ String? _distractor(Map<String, dynamic> c, String misconception,
     case 'reversed_part_whole':
       final a = c['first'] as int, b = c['second'] as int;
       return _r([b, a + b]);
+    case 'part_part_instead_of_part_whole':
+      expect(c['whole'], isTrue, reason: 'only for a part:whole question');
+      return _r([c['first'] as int, c['second'] as int]);
+    case 'part_whole_kept_for_part_part':
+      return _r(_ints(c['partWhole']));
+    case 'rest_to_whole':
+      final pw = _ints(c['partWhole']);
+      return _r([pw[1] - pw[0], pw[1]]);
+    case 'multiplied_one_part_only':
+      final r = ratio(), f = p['factor'] as int;
+      expect(f, greaterThan(1));
+      return _r([r[0] * f, r[1]]);
+    case 'divided_one_part_only':
+      final r = ratio(), d = p['divisor'] as int;
+      expect(r[0] % d, 0);
+      return _r([r[0] ~/ d, r[1]]);
+    case 'shared_equally':
+      final total = c['total'] as int;
+      expect(total % 2, 0);
+      return '${total ~/ 2}';
+    case 'known_share_used_as_one_part':
+      final r = ratio();
+      return '${(c['knownValue'] as int) * (r[0] + r[1])}';
     case 'ratio_read_as_fraction':
       final r = ratio(), k = c['part'] as int;
       return '${r[k]}/${r[1 - k]}';
@@ -161,6 +184,10 @@ String? _distractor(Map<String, dynamic> c, String misconception,
       }
       return _r([for (final x in ratio()) x + a]);
     case 'subtracted_same_number':
+      if (kind == 'equivalent_choice') {
+        final s = p['subtract'] as int;
+        return _r([for (final x in ratio()) x - s]);
+      }
       final s = p['subtract'] as int, r = ratio(), k = c['knownIndex'] as int;
       expect(s, r[k] - (c['knownValue'] as int));
       return '${r[1 - k] - s}';
@@ -176,11 +203,18 @@ String? _distractor(Map<String, dynamic> c, String misconception,
       final r = ratio(), k = c['knownIndex'] as int;
       return '${r[1 - k] * (c['knownValue'] as int)}';
     case 'gave_other_share':
+      if (kind == 'share_from_one_share') {
+        final r = ratio(), k = c['knownIndex'] as int;
+        return '${(c['knownValue'] as int) ~/ r[k] * r[1 - k]}';
+      }
       final r = ratio(), total = c['total'] as int, a = c['ask'] as int;
       return '${total ~/ (r[0] + r[1]) * r[1 - a]}';
     case 'one_part_only':
       if (kind == 'share_part_whole') {
         return '${(c['total'] as int) ~/ _ints(c['partWhole'])[1]}';
+      }
+      if (kind == 'share_from_one_share') {
+        return '${(c['knownValue'] as int) ~/ ratio()[c['knownIndex'] as int]}';
       }
       final r = ratio();
       return '${(c['total'] as int) ~/ (r[0] + r[1])}';
@@ -235,13 +269,14 @@ void main() {
   });
 
   group('identity, distribution and provenance', () {
-    test('24 items with unique, stable ids under the pack namespace', () {
+    test('62 items with unique, stable ids under the pack namespace', () {
+      // LC-2: 24 items (_01 to _06). LC-2R.B: 38 more (_07 onwards).
       expect(pack.packId, _packId);
-      expect(pack.items, hasLength(24));
+      expect(pack.items, hasLength(62));
       final ids = pack.items.map((i) => i.id).toList();
       expect(ids.toSet(), hasLength(ids.length));
       final pattern = RegExp(
-          r'^lc2_ks3_ratio_assessment\.(notation|simplify|equivalent|share)_0[1-6]$');
+          r'^lc2_ks3_ratio_assessment\.(notation|simplify|equivalent|share)_(0[1-9]|1[0-6])$');
       for (final i in pack.items) {
         expect(pattern.hasMatch(i.id), isTrue, reason: i.id);
         expect(i.objectiveId, 'ks3_ratio.${i.id.split('.')[1].split('_')[0]}',
@@ -249,29 +284,83 @@ void main() {
       }
     });
 
-    test('6 items per objective: 3 multiple choice and 3 typed', () {
+    test('items per objective, with both response formats', () {
+      // objective: (items, typed). LC-2 had 6 per objective, 3 typed.
+      const counts = {
+        'ks3_ratio.notation': (16, 6),
+        'ks3_ratio.simplify': (14, 6),
+        'ks3_ratio.equivalent': (16, 7),
+        'ks3_ratio.share': (16, 8),
+      };
       for (final o in _objectives) {
         final mine = pack.items.where((i) => i.objectiveId == o).toList();
-        expect(mine, hasLength(6), reason: o);
-        expect(mine.where((i) => i.format.isConstructedResponse), hasLength(3),
+        expect(mine, hasLength(counts[o]!.$1), reason: o);
+        expect(mine.where((i) => i.format.isConstructedResponse),
+            hasLength(counts[o]!.$2),
             reason: o);
       }
       expect(lesson.objectives.map((o) => o.id), _objectives);
     });
 
     test('versions, pending review and original provenance on every item', () {
-      // LC-2R.A bumped the pack to 2 (metadata only); items stay at 1.
-      expect(pack.contentVersion, 2);
+      // LC-2R.A: pack 2 (metadata only). LC-2R.B: pack 3 (new items and the
+      // five corrected LC-2 items at item version 2).
+      const revised = {
+        'notation_03': 'R-7',
+        'notation_06': 'R-7',
+        'simplify_03': 'R-7',
+        'equivalent_04': 'R-1',
+        'share_02': 'R-2',
+      };
+      expect(pack.contentVersion, 3);
       expect(pack.reviewStatus, LessonReviewStatus.pendingEducationalReview);
       expect(pack.provenance.authorship, 'original');
       expect(pack.provenance.sources, isEmpty);
       expect(pack.provenance.note, contains('No book'));
+      expect(pack.provenance.note, contains('LC-2R.B'));
+      final raw = {
+        for (final i in (structure['items'] as List).cast<Map>()) i['id']: i,
+      };
       for (final i in pack.items) {
-        expect(i.contentVersion, 1, reason: i.id);
+        final short = i.id.split('.').last;
+        final number = int.parse(short.split('_').last);
+        final prov = raw[i.id]!['provenance'] as Map;
         expect(i.reviewStatus, LessonReviewStatus.pendingEducationalReview,
             reason: 'never declared reviewed: ${i.id}');
         expect(i.provenance.authorship, 'original', reason: i.id);
         expect(i.provenance.sources, isEmpty, reason: i.id);
+        expect(i.isActive, isTrue, reason: i.id);
+        if (revised.containsKey(short)) {
+          expect(i.contentVersion, 2, reason: i.id);
+          expect(prov['revision'], startsWith('LC-2R.B ${revised[short]}'),
+              reason: i.id);
+        } else {
+          expect(i.contentVersion, 1, reason: i.id);
+          expect(prov['revision'], isNull, reason: i.id);
+        }
+        if (number >= 7) {
+          expect(prov['sprint'], 'LC-2R.B', reason: i.id);
+        }
+      }
+    });
+
+    test('every item names the misconceptions it can reveal', () {
+      final known = <String>{};
+      for (final i in pack.items) {
+        known.addAll(i.options.map((o) => o.misconception).whereType<String>());
+      }
+      // Typed items cannot carry option labels, so the structure lists the
+      // misconceptions each one is designed to expose (review metadata).
+      known.add('added_parts_for_part_whole');
+      for (final raw in (structure['items'] as List).cast<Map>()) {
+        final targets = (raw['targetMisconceptions'] as List?)?.cast<String>();
+        if (raw['format'] == 'mcq') {
+          expect(targets, isNull, reason: '${raw['id']} uses option labels');
+        } else {
+          expect(targets, isNotEmpty, reason: '${raw['id']}');
+          expect(known.containsAll(targets!), isTrue,
+              reason: '${raw['id']}: $targets');
+        }
       }
     });
 
@@ -472,7 +561,7 @@ void main() {
 
     test('part:whole sharing differs from adding the parts', () {
       final pw = pack.items.where((i) => i.check['kind'] == 'share_part_whole');
-      expect(pw, hasLength(2));
+      expect(pw, hasLength(4));
       for (final i in pw) {
         final p = _ints(i.check['partWhole']), total = i.check['total'] as int;
         expect(p[0], lessThan(p[1]), reason: 'a part is less than the whole');
@@ -480,11 +569,13 @@ void main() {
             reason:
                 'wrongly adding the parts cannot give a whole share: ${i.id}');
       }
-      final notation = pack.items
-          .where((i) => i.check['kind'] == 'part_whole_to_part_part')
-          .single;
-      final p = _ints(notation.check['partWhole']);
-      expect(p[1] - p[0], greaterThan(0));
+      final notation =
+          pack.items.where((i) => i.check['kind'] == 'part_whole_to_part_part');
+      expect(notation, hasLength(4));
+      for (final i in notation) {
+        final p = _ints(i.check['partWhole']);
+        expect(p[1] - p[0], greaterThan(0), reason: i.id);
+      }
     });
 
     test('no check can divide by zero or produce a non-positive value', () {
@@ -513,9 +604,13 @@ void main() {
         };
         expect(i.answerText, contains(value), reason: i.id);
       }
-      final money = pack.items.where((i) => i.check['currency'] != null).single;
-      expect(money.check['currency'], '£');
-      expect(money.answerText, '£${money.integerAnswer}');
+      final money = pack.items.where((i) => i.check['currency'] != null);
+      expect(money.map((i) => i.id.split('.').last),
+          ['share_01', 'share_07', 'share_13', 'share_16']);
+      for (final i in money) {
+        expect(i.check['currency'], '£');
+        expect(i.answerText, '£${i.answerValue}', reason: i.id);
+      }
     });
 
     test('every arithmetic statement in every explanation is true', () {
@@ -555,17 +650,29 @@ void main() {
   group('typed answer acceptance', () {
     LessonAssessmentItem item(String suffix) => pack.item('$_packId.$suffix')!;
 
-    test('integer answers: whole numbers only, spaces and £ tolerated', () {
-      final e2 = item('equivalent_02'); // 20
-      expect(e2.markTyped('20'), LessonAnswerOutcome.correct);
-      expect(e2.markTyped(' 20 '), LessonAnswerOutcome.correct);
+    test(
+        'integer answers: whole numbers only; the item\'s own unit, or £ on '
+        'money items, is tolerated (R-8)', () {
+      final e2 = item('equivalent_02'); // 20 g
+      expect(e2.acceptedUnits, ['g', 'gram', 'grams']);
+      for (final ok in ['20', ' 20 ', '20g', '20 g', '20 G', '20 grams']) {
+        expect(e2.markTyped(ok), LessonAnswerOutcome.correct, reason: ok);
+      }
       expect(e2.markTyped('21'), LessonAnswerOutcome.incorrect);
+      expect(e2.markTyped('21 g'), LessonAnswerOutcome.incorrect);
       for (final bad in [
         '',
         ' ',
+        'g',
         '20.0',
+        '20.0 g',
         '-20',
-        '20g',
+        '20kg',
+        '20 cm',
+        '20 g g',
+        'g20',
+        '20 g 5',
+        '£20',
         '2 0x',
         'twenty',
         '1/2',
@@ -574,10 +681,125 @@ void main() {
         expect(e2.markTyped(bad), LessonAnswerOutcome.invalid, reason: bad);
       }
       final h1 = item('share_01'); // £35
+      expect(h1.acceptedUnits, isEmpty);
       expect(h1.markTyped('£35'), LessonAnswerOutcome.correct);
       expect(h1.markTyped('£ 35'), LessonAnswerOutcome.correct);
+      expect(h1.markTyped('35'), LessonAnswerOutcome.correct);
+      expect(h1.markTyped('35£'), LessonAnswerOutcome.invalid);
+      expect(h1.markTyped('35 g'), LessonAnswerOutcome.invalid);
       expect(h1.markTyped('10'), LessonAnswerOutcome.incorrect,
           reason: "Amir's share is not Bea's");
+      // Litres and millilitres: a shorter unit never swallows a longer one.
+      final e3 = item('equivalent_03'); // 12 litres, accepts "l"
+      expect(e3.markTyped('12 l'), LessonAnswerOutcome.correct);
+      expect(e3.markTyped('12 litres'), LessonAnswerOutcome.correct);
+      expect(e3.markTyped('12ml'), LessonAnswerOutcome.invalid);
+      final e15 = item('equivalent_15'); // 75 ml
+      expect(e15.markTyped('75 ml'), LessonAnswerOutcome.correct);
+      expect(e15.markTyped('75 l'), LessonAnswerOutcome.invalid);
+      // An item without a unit accepts digits only.
+      final h5 = item('share_05'); // 12 counters
+      expect(h5.acceptedUnits, isEmpty);
+      expect(h5.markTyped('12'), LessonAnswerOutcome.correct);
+      expect(h5.markTyped('12 g'), LessonAnswerOutcome.invalid);
+      expect(h5.markTyped('£12'), LessonAnswerOutcome.invalid);
+    });
+
+    test(
+        'R-8: every unit-labelled typed answer declares its units and says '
+        'so in its helper and error text', () {
+      final unitWord = RegExp(r'^£?\d+(?: (\w+))?$');
+      for (final i in pack.items.where((i) => i.format.isConstructedResponse)) {
+        if (i.format == LessonAnswerFormat.ratio) {
+          expect(i.acceptedUnits, isEmpty, reason: i.id);
+          continue;
+        }
+        final m = unitWord.firstMatch(i.answerText);
+        expect(m, isNotNull, reason: '${i.id}: "${i.answerText}"');
+        final unit = m![1];
+        if (unit == null) {
+          expect(i.acceptedUnits, isEmpty, reason: i.id);
+          if (i.currency != null) {
+            expect(i.inputHint, contains('£'), reason: i.id);
+            expect(i.invalidAnswerHint, contains('£'), reason: i.id);
+          }
+          continue;
+        }
+        expect(i.acceptedUnits, contains(unit), reason: i.id);
+        expect(i.inputHint, contains(i.acceptedUnits.first), reason: i.id);
+        expect(i.invalidAnswerHint, contains(i.acceptedUnits.first),
+            reason: i.id);
+        expect(i.inputHint, contains('leave it out'), reason: i.id);
+        // The shown answer is itself accepted as typed.
+        expect(i.markTyped(i.answerText), LessonAnswerOutcome.correct,
+            reason: i.id);
+      }
+    });
+
+    test('unit declarations fail bind loudly when malformed', () {
+      void bad(void Function(Map<String, dynamic> t) mutate) {
+        final s = _copy(structure), t = _copy(text);
+        mutate((t['items'] as Map)['$_packId.equivalent_02']
+            as Map<String, dynamic>);
+        expect(
+            () => LessonAssessmentPack.bind(s, t, lesson, registry: registry),
+            throwsFormatException);
+      }
+
+      bad((t) => t['acceptedUnits'] = ['G']);
+      bad((t) => t['acceptedUnits'] = ['g', 'g']);
+      bad((t) => t['acceptedUnits'] = ['5g']);
+      bad((t) => t.remove('inputHint'));
+      bad((t) => t['invalidAnswerHint'] = 'Enter a whole number.');
+      final s = _copy(structure), t = _copy(text);
+      ((t['items'] as Map)['$_packId.notation_02'] as Map)['acceptedUnits'] = [
+        'g'
+      ];
+      expect(() => LessonAssessmentPack.bind(s, t, lesson, registry: registry),
+          throwsFormatException,
+          reason: 'ratio items take no units');
+    });
+
+    test('R-7: no item reuses the numbers of a lesson example', () {
+      // Every worked example and section example of the lesson, by the
+      // objective it teaches: the numbers a learner has already seen worked
+      // through. [a, b] matches any item of that objective using a:b;
+      // [a, b, n] only when n is also its total, known value or difference.
+      const examples = {
+        'ks3_ratio.notation': [
+          [3, 5], [3, 8], [5, 3], [8, 3], //
+        ],
+        'ks3_ratio.simplify': [
+          [18, 24], [10, 15], [50, 2], [50, 200], //
+        ],
+        'ks3_ratio.equivalent': [
+          [2, 7, 10], [2, 3, 8], [24, 40, 3], [10, 4, 15], //
+        ],
+        'ks3_ratio.share': [
+          [5, 3, 96], [3, 8, 40], [4, 5, 12], [3, 7, 20], //
+        ],
+      };
+      for (final i in pack.items) {
+        final c = i.check;
+        final parts = [
+          ...?(c['ratio'] as List?)?.cast<int>(),
+          ...?(c['partWhole'] as List?)?.cast<int>(),
+          if (c['first'] != null) ...[c['first'] as int, c['second'] as int],
+          for (final q in (c['quantities'] as List? ?? const []).cast<Map>())
+            q['value'] as int,
+        ];
+        final extra = [
+          for (final k in ['total', 'knownValue', 'difference'])
+            if (c[k] != null) c[k] as int,
+        ];
+        for (final e in examples[i.objectiveId]!) {
+          final sameParts = parts.length == 2 &&
+              parts[0] == e[0] &&
+              parts[1] == e[1] &&
+              (e.length == 2 || extra.contains(e[2]));
+          expect(sameParts, isFalse, reason: '${i.id} reuses $e');
+        }
+      }
     });
 
     test('notation ratios accept any equivalent form in the right order', () {
@@ -661,7 +883,14 @@ void main() {
             reason: 'no session repeats an evidence group');
         seen.addAll(s);
       }
-      expect(seen, hasLength(24), reason: 'every item is used exactly once');
+      // The fixed sessions are the LC-2 (policy 2) rotation, kept so its
+      // historical results are unchanged: each LC-2 item exactly once.
+      // Policy 3 composes sessions instead (lesson_session_composer.dart),
+      // so the LC-2R.B items are offered without being listed here.
+      expect(seen, {
+        for (final i in pack.items)
+          if (int.parse(i.id.split('_').last) <= 6) i.id,
+      });
     });
 
     test('the lesson rotates 3 assessment sessions then the 2 bank sessions',

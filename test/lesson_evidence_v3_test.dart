@@ -88,8 +88,10 @@ void main() {
     });
 
     test(
-        '3. a memorised repeat is not fresh; the honest result is developing '
-        'with no remaining questions (simplifying)', () {
+        '3. a memorised repeat is not fresh; on the LC-2 pool the honest '
+        'result is none remaining, on the LC-2R.B pool recovery is offered '
+        '(simplifying)', () {
+      final thin = bindRatioLessonLc2Pool();
       final r = EvidenceRecords(lesson);
       final s1 = r.session();
       r.answer(s1, 'simplify_01', false);
@@ -106,14 +108,28 @@ void main() {
               .map((a) => a.correct),
           [false],
           reason: 'only the first, fresh answer counts');
-      final e = v3(r, _simplify);
-      expect(e.check.demonstrated, {
-        'ks3_ratio.simplify.hcf_divide',
-        'ks3_ratio.simplify.units_then_simplify',
-      });
-      expect(e.state, ObjectiveEvidenceState.developing);
-      expect(e.availability, ObjectiveAvailability.noneRemaining,
-          reason: 'identify-simplest has one item, already answered');
+      // R-7: simplify_03 no longer shares simplify_01's answer, so its
+      // recovery is not a memorised 2:3.
+      expect(
+          lesson.assessment!
+              .item(EvidenceRecords.ref('simplify_03'))!
+              .answerValue,
+          isNot(lesson.assessment!
+              .item(EvidenceRecords.ref('simplify_01'))!
+              .answerValue));
+      for (final l in [thin, lesson]) {
+        final e = v3(r, _simplify, l);
+        expect(e.check.demonstrated, {
+          'ks3_ratio.simplify.hcf_divide',
+          'ks3_ratio.simplify.units_then_simplify',
+        });
+        expect(e.state, ObjectiveEvidenceState.developing);
+      }
+      expect(v3(r, _simplify, thin).availability,
+          ObjectiveAvailability.noneRemaining,
+          reason: 'LC-2: identify-simplest had one item, already answered');
+      expect(v3(r, _simplify).availability, ObjectiveAvailability.availableNow,
+          reason: 'LC-2R.B: identify-simplest has three fresh variants');
     });
 
     test(
@@ -239,54 +255,57 @@ void main() {
     test(
         '8. exhausted pool: developing with none remaining; a later pack '
         'with fresh variants makes questions available, no record changes', () {
-      final r = EvidenceRecords(lesson);
+      // The learner's records are written against the LC-2 pool (the thin
+      // catalogue); the LC-2R.B pack is the "later pack with fresh
+      // variants" of the contract scenario.
+      final thin = bindRatioLessonLc2Pool();
+      final r = EvidenceRecords(thin);
       final s1 = r.session();
       r.answer(s1, 'notation_01', true);
       r.answer(s1, 'notation_04', true);
       r.answer(s1, 'notation_03', false);
       r.answer(s1, 'notation_06', false);
       r.complete(s1);
-      expect(v3(r, _notation).state, ObjectiveEvidenceState.developing);
+      expect(v3(r, _notation, thin).state, ObjectiveEvidenceState.developing);
       final s2 = r.session();
       r.answer(s2, 'notation_02', true);
       r.answer(s2, 'notation_05', true);
       r.complete(s2);
-      final e = v3(r, _notation);
+      final e = v3(r, _notation, thin);
       expect(e.state, ObjectiveEvidenceState.developing);
       expect(e.availability, ObjectiveAvailability.noneRemaining);
+      expect(
+          composeLessonSession(
+            lesson: thin,
+            ledger: EvidenceLedger.build(thin, r.records),
+            completedBankSessions: 0,
+          ).refs.where((ref) => ref.contains('.notation_')),
+          isEmpty,
+          reason: 'nothing fresh to compose for notation');
 
-      // Two fresh part:part -> fraction variants (multiple choice): enough
-      // to recover that structure (two consecutive correct, D-3).
+      // The LC-2R.B pack adds three fresh variants to each failed structure
+      // (part:part to fraction, part:whole to part:part): recovery is now
+      // reachable, and no stored record changes.
       final before = jsonEncode(r.records);
-      final grown = bindRatioLessonWith((s, t) {
-        final base = packItem(s, 'notation_03');
-        final texts = t['items'] as Map<String, dynamic>;
-        for (final (n, ratio) in [
-          ('07', [2, 7]),
-          ('08', [4, 5]),
-        ]) {
-          final id = '$ratioPackId.notation_$n';
-          final copy = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
-          copy['id'] = id;
-          copy['check'] = <String, dynamic>{
-            ...copy['check'] as Map<String, dynamic>,
-            'ratio': ratio,
-          };
-          final a = ratio[0], b = ratio[1];
-          final options =
-              (copy['answer']['options'] as List).cast<Map<String, dynamic>>();
-          final values = ['$a/${a + b}', '$a/$b', '$b/${a + b}', '$b/$a'];
-          for (var i = 0; i < 4; i++) {
-            options[i]['value'] = values[i];
-          }
-          copy['exposureKey'] =
-              lessonExposureKey(copy['check'] as Map<String, dynamic>, values);
-          (s['items'] as List).add(copy);
-          texts[id] = texts['$ratioPackId.notation_03'];
-        }
-      });
-      final grownResult = v3(r, _notation, grown);
-      expect(grownResult.availability, ObjectiveAvailability.availableNow);
+      final grown = v3(r, _notation);
+      expect(grown.state, ObjectiveEvidenceState.developing);
+      expect(grown.availability, ObjectiveAvailability.availableNow);
+      final next = composeLessonSession(
+        lesson: lesson,
+        ledger: EvidenceLedger.build(lesson, r.records),
+        completedBankSessions: 0,
+      );
+      final notation = [
+        for (final ref in next.refs)
+          if (ref.contains('.notation_')) lesson.assessment!.item(ref)!,
+      ];
+      expect(
+          notation.map((i) => i.structureId).toSet(),
+          {
+            'ks3_ratio.notation.part_part_to_fraction',
+            'ks3_ratio.notation.part_whole_to_part_part',
+          },
+          reason: 'the composer offers the structures needing recovery first');
       expect(jsonEncode(r.records), before);
     });
   });
@@ -345,9 +364,11 @@ void main() {
       final ledger = EvidenceLedger.build(lesson, r.records);
       expect(ledger.counted, isEmpty);
       expect(ledger.freshItems(lesson, _simplify).map((i) => i.id), [
-        EvidenceRecords.ref('simplify_03'),
-        EvidenceRecords.ref('simplify_05'),
-        EvidenceRecords.ref('simplify_06'),
+        for (final n in [
+          '03', '05', '06', '07', '08', '09', '10', '11', //
+          '12', '13', '14'
+        ])
+          EvidenceRecords.ref('simplify_$n'),
       ]);
       expect(v3(r, _simplify).state, ObjectiveEvidenceState.notAssessed);
     });
@@ -375,7 +396,9 @@ void main() {
     test(
         'available next session: every fresh item is on a structure failed '
         'in the current session, and the threshold is still reachable', () {
-      final r = EvidenceRecords(lesson);
+      // On the LC-2 pool, where every other structure is used up.
+      final thin = bindRatioLessonLc2Pool();
+      final r = EvidenceRecords(thin);
       final s1 = r.session();
       // Simplifying: HCF divide (every variant) and identify-simplest shown;
       // units-then-simplify failed. Its fresh typed variant could recover
@@ -385,35 +408,40 @@ void main() {
       r.answer(s1, 'simplify_03', true);
       r.answer(s1, 'simplify_06', true);
       r.answer(s1, 'simplify_04', false);
-      final e = v3(r, _simplify);
+      final e = v3(r, _simplify, thin);
       expect(e.state, ObjectiveEvidenceState.developing);
       expect(e.availability, ObjectiveAvailability.availableNextSession);
+      // The LC-2R.B pool still has fresh variants of unfailed structures.
+      expect(v3(r, _simplify).availability, ObjectiveAvailability.availableNow);
       r.complete(s1);
       final s2 = r.session();
       expect(
           evaluateObjectiveV3(
-                  lesson: lesson,
-                  ledger: EvidenceLedger.build(lesson, r.records),
+                  lesson: thin,
+                  ledger: EvidenceLedger.build(thin, r.records),
                   objectiveId: _simplify,
                   currentSessionInstanceId: s2)
               .availability,
           ObjectiveAvailability.availableNow);
       r.answer(s2, 'simplify_05', true);
-      expect(v3(r, _simplify).state, ObjectiveEvidenceState.thresholdMet);
+      expect(v3(r, _simplify, thin).state, ObjectiveEvidenceState.thresholdMet);
     });
 
     test(
         'T4 can make recovery impossible: two recent failures with only two '
-        'fresh items left is honestly none remaining', () {
-      final r = EvidenceRecords(lesson);
+        'fresh items left is honestly none remaining (LC-2 pool); the '
+        'LC-2R.B pool makes the same learner recoverable', () {
+      final thin = bindRatioLessonLc2Pool();
+      final r = EvidenceRecords(thin);
       final s1 = r.session();
       r.answer(s1, 'share_03', true);
       r.answer(s1, 'share_04', true);
       r.answer(s1, 'share_02', false);
       r.answer(s1, 'share_06', false);
-      final e = v3(r, _share);
+      final e = v3(r, _share, thin);
       expect(e.state, ObjectiveEvidenceState.developing);
       expect(e.availability, ObjectiveAvailability.noneRemaining);
+      expect(v3(r, _share).availability, ObjectiveAvailability.availableNow);
     });
 
     test('recovery by multiple choice needs two consecutive correct (D-3)', () {
