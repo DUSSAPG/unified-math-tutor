@@ -123,7 +123,23 @@ String? _distractor(Map<String, dynamic> c, String misconception,
     case 'part_whole_instead_of_part_part':
       final a = c['first'] as int, b = c['second'] as int;
       return _r([a, a + b]);
-    case 'reversed_part_whole':
+    // LC-2R.D C-7: one label per error. "The other part compared with the
+    // whole" is the same mistake whether the whole came from counts or from
+    // a given ratio; asking for part:part makes it a different mistake.
+    case 'other_part_to_whole_for_part_part':
+      if (kind == 'part_whole_to_part_part') {
+        final pw = _ints(c['partWhole']);
+        return _r([pw[1] - pw[0], pw[1]]);
+      }
+      expect(c['whole'], isFalse, reason: 'only for a part:part question');
+      final a = c['first'] as int, b = c['second'] as int;
+      return _r([b, a + b]);
+    case 'other_part_to_whole':
+      if (kind == 'part_part_to_part_whole') {
+        final r = ratio(), k = c['part'] as int;
+        return _r([r[1 - k], r[0] + r[1]]);
+      }
+      expect(c['whole'], isTrue, reason: 'only for a part:whole question');
       final a = c['first'] as int, b = c['second'] as int;
       return _r([b, a + b]);
     case 'part_part_instead_of_part_whole':
@@ -131,9 +147,6 @@ String? _distractor(Map<String, dynamic> c, String misconception,
       return _r([c['first'] as int, c['second'] as int]);
     case 'part_whole_kept_for_part_part':
       return _r(_ints(c['partWhole']));
-    case 'rest_to_whole':
-      final pw = _ints(c['partWhole']);
-      return _r([pw[1] - pw[0], pw[1]]);
     case 'multiplied_one_part_only':
       final r = ratio(), f = p['factor'] as int;
       expect(f, greaterThan(1));
@@ -149,20 +162,20 @@ String? _distractor(Map<String, dynamic> c, String misconception,
     case 'known_share_used_as_one_part':
       final r = ratio();
       return '${(c['knownValue'] as int) * (r[0] + r[1])}';
-    case 'ratio_read_as_fraction':
+    // C-7: named for the asked part, so the label is right whichever part
+    // is asked (the old "ratio read as fraction" name was wrong whenever
+    // the second part was asked).
+    case 'part_over_other_part':
       final r = ratio(), k = c['part'] as int;
       return '${r[k]}/${r[1 - k]}';
     case 'other_part_fraction':
       final r = ratio(), k = c['part'] as int;
       return '${r[1 - k]}/${r[0] + r[1]}';
-    case 'reversed_ratio_read_as_fraction':
+    case 'other_part_over_part':
       final r = ratio(), k = c['part'] as int;
       return '${r[1 - k]}/${r[k]}';
     case 'part_part_kept_for_part_whole':
       return _r(ratio());
-    case 'other_part_whole':
-      final r = ratio(), k = c['part'] as int;
-      return _r([r[1 - k], r[0] + r[1]]);
     case 'common_factor_not_highest':
       final f = p['factor'] as int;
       final r = kind == 'simplify_units' ? _unitsConverted(c) : ratio();
@@ -173,7 +186,10 @@ String? _distractor(Map<String, dynamic> c, String misconception,
     case 'no_unit_conversion':
       final qs = (c['quantities'] as List).cast<Map<String, dynamic>>();
       return _r(simplestRatio([for (final q in qs) q['value'] as int]));
-    case 'not_simplest':
+    case 'missed_common_factor':
+      // Checked by property: params.factor is the highest common factor
+      // the learner missed (see "wrong options are genuinely wrong").
+      expect(kind, 'identify_simplest');
       return null;
     case 'added_same_number':
       final a = p['add'] as int;
@@ -202,14 +218,22 @@ String? _distractor(Map<String, dynamic> c, String misconception,
     case 'multiplied_by_known_value':
       final r = ratio(), k = c['knownIndex'] as int;
       return '${r[1 - k] * (c['knownValue'] as int)}';
-    case 'gave_other_share':
-      if (kind == 'share_from_one_share') {
-        final r = ratio(), k = c['knownIndex'] as int;
-        return '${(c['knownValue'] as int) ~/ r[k] * r[1 - k]}';
+    // C-7: asked for one part's share, found the other part's share. In a
+    // part:whole ratio the other part is the rest of the whole.
+    case 'answered_other_part':
+      if (kind == 'share_part_whole') {
+        final pw = _ints(c['partWhole']), total = c['total'] as int;
+        return '${total - total ~/ pw[1] * pw[0]}';
       }
+      expect(kind, 'share_part_part');
       final r = ratio(), total = c['total'] as int, a = c['ask'] as int;
       return '${total ~/ (r[0] + r[1]) * r[1 - a]}';
-    case 'one_part_only':
+    // C-7: asked for the total, stopped at the share that was not given.
+    case 'stopped_at_other_share':
+      expect(kind, 'share_from_one_share');
+      final r = ratio(), k = c['knownIndex'] as int;
+      return '${(c['knownValue'] as int) ~/ r[k] * r[1 - k]}';
+    case 'stopped_at_one_part':
       if (kind == 'share_part_whole') {
         return '${(c['total'] as int) ~/ _ints(c['partWhole'])[1]}';
       }
@@ -224,17 +248,14 @@ String? _distractor(Map<String, dynamic> c, String misconception,
     case 'difference_used_as_one_part':
       final r = ratio();
       return '${(c['difference'] as int) * (r[0] + r[1])}';
-    case 'gave_larger_share':
-    case 'gave_smaller_share':
+    case 'stopped_at_larger_share':
+    case 'stopped_at_smaller_share':
       final r = ratio(), d = c['difference'] as int;
       final one = d ~/ (r[1] - r[0]).abs();
-      final big = misconception == 'gave_larger_share';
+      final big = misconception == 'stopped_at_larger_share';
       final part =
           big ? (r[0] > r[1] ? r[0] : r[1]) : (r[0] < r[1] ? r[0] : r[1]);
       return '${part * one}';
-    case 'gave_the_rest':
-      final pw = _ints(c['partWhole']), total = c['total'] as int;
-      return '${total - total ~/ pw[1] * pw[0]}';
     case 'divided_by_part':
       final pw = _ints(c['partWhole']), total = c['total'] as int;
       expect(total % pw[0], 0);
@@ -305,7 +326,8 @@ void main() {
     test('versions, pending review and original provenance on every item', () {
       // LC-2R.A: pack 2 (metadata only). LC-2R.B: pack 3 (new items and the
       // five corrected LC-2 items at item version 2). LC-2R.C: pack 4
-      // (notation_14 wording, C-1; option display order, C-2).
+      // (notation_14 wording, C-1; option display order, C-2). LC-2R.D:
+      // pack 5 (misconception labels, C-7; three wording revisions, C-11).
       const revised = {
         'notation_03': 'LC-2R.B R-7',
         'notation_06': 'LC-2R.B R-7',
@@ -313,8 +335,11 @@ void main() {
         'equivalent_04': 'LC-2R.B R-1',
         'share_02': 'LC-2R.B R-2',
         'notation_14': 'LC-2R.C C-1',
+        'simplify_05': 'LC-2R.D C-11',
+        'simplify_10': 'LC-2R.D C-11',
+        'share_11': 'LC-2R.D C-11',
       };
-      expect(pack.contentVersion, 4);
+      expect(pack.contentVersion, 5);
       expect(pack.reviewStatus, LessonReviewStatus.pendingEducationalReview);
       expect(pack.provenance.authorship, 'original');
       expect(pack.provenance.sources, isEmpty);

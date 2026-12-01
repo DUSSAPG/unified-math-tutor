@@ -1,7 +1,7 @@
 {
   "lessonId": "lc1_ks3_ratio_foundations",
   "locale": "en-GB",
-  "contentVersion": 5,
+  "contentVersion": 6,
   "title": "Ratio: notation, simplifying and sharing",
   "summary": "Learn what a ratio means, how to write it in its simplest form, how to find equivalent ratios, and how to share an amount in a part:part or part:whole ratio.",
   "objectives": {
@@ -182,6 +182,56 @@
         }
       ],
       "answer": "Food to the puppy's weight is 1:16."
+    },
+    "we6_total_from_one_share": {
+      "title": "Worked example 6: finding the total from one share",
+      "problem": "A trail mix contains raisins and peanuts in the ratio 7:8 by mass. A bag of the mix contains 184 g of peanuts. What is the mass of the whole bag?",
+      "steps": [
+        {
+          "explanation": "Identify the parts. 7:8 compares raisins with peanuts, so it is a part:part ratio. Raisins are 7 parts and peanuts are 8 parts.",
+          "working": "raisins : peanuts = 7:8"
+        },
+        {
+          "explanation": "Every part of the ratio has the same mass, so divide the mass you know by its own number of parts. Do not divide by 15: the 184 g is the peanuts only, not the whole bag.",
+          "working": "one part = 184 g ÷ 8 = 23 g"
+        },
+        {
+          "explanation": "The whole bag is all the parts together. Add the parts, then multiply by the mass of one part.",
+          "working": "7 + 8 = 15 parts, and 15 × 23 g = 345 g"
+        },
+        {
+          "explanation": "Check: work out the raisins, then add the two shares. They should make the total and still be in the ratio 7:8.",
+          "working": "raisins = 7 × 23 = 161 g; 161 g + 184 g = 345 g; 161:184 = 7:8"
+        }
+      ],
+      "answer": "The whole bag has a mass of 345 g."
+    },
+    "we7_total_from_difference": {
+      "title": "Worked example 7: finding the total from a difference",
+      "problem": "A plank is cut into two pieces in the ratio 9:5. The longer piece is 76 cm longer than the shorter piece. How long was the plank before it was cut?",
+      "steps": [
+        {
+          "explanation": "Identify the parts. 9:5 compares the longer piece with the shorter piece, so it is a part:part ratio. The longer piece is 9 parts and the shorter piece is 5 parts.",
+          "working": "longer : shorter = 9:5"
+        },
+        {
+          "explanation": "Every part is the same length, so the longer piece is longer only because it has more parts. The difference between the pieces is a number of parts too.",
+          "working": "9 − 5 = 4 parts"
+        },
+        {
+          "explanation": "Those 4 parts make the 76 cm difference, so divide to find one part. Do not use 76 cm as one part, or as the whole plank.",
+          "working": "one part = 76 cm ÷ 4 = 19 cm"
+        },
+        {
+          "explanation": "The whole plank is all the parts together.",
+          "working": "9 + 5 = 14 parts, and 14 × 19 cm = 266 cm"
+        },
+        {
+          "explanation": "Check: work out each piece. The difference should be 76 cm and the two pieces should add up to the total.",
+          "working": "longer = 9 × 19 = 171 cm; shorter = 5 × 19 = 95 cm; 171 − 95 = 76 and 171 + 95 = 266"
+        }
+      ],
+      "answer": "The plank was 266 cm long before it was cut."
     }
   },
   "practiceExplanations": {

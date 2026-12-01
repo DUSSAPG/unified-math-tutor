@@ -57,7 +57,9 @@ void main() {
       expect(lesson.schemaVersion, Lesson.supportedSchemaVersion);
       // 4: LC-2R.B R-6 teaching text (sharing and equivalent methods).
       // 5: LC-2R.C C-3 (part:whole to part:part, units, worked examples).
-      expect(lesson.contentVersion, 5);
+      // 6: LC-2R.D C-3c (worked examples for a total from one share and
+      // from a difference).
+      expect(lesson.contentVersion, 6);
       expect(lesson.reviewStatus, LessonReviewStatus.pendingEducationalReview,
           reason: 'newly authored content stays pending until reviewed');
       expect(lesson.locale, 'en-GB');
@@ -75,6 +77,8 @@ void main() {
         'we3_share',
         'we4_part_whole_to_part_part',
         'we5_units',
+        'we6_total_from_one_share',
+        'we7_total_from_difference',
       ]);
       expect(lesson.practice.setId, '$_lessonId.practice_v1');
       for (var i = 0; i < lesson.practice.items.length; i++) {

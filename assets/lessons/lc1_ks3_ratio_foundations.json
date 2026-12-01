@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lessonId": "lc1_ks3_ratio_foundations",
-  "contentVersion": 5,
+  "contentVersion": 6,
   "reviewStatus": "pending_educational_review",
   "curriculumMapping": "england_national_curriculum",
   "topicId": "ratio_proportion",
@@ -187,6 +187,49 @@
         "result": [
           1,
           16
+        ]
+      }
+    },
+    {
+      "id": "we6_total_from_one_share",
+      "objectiveIds": [
+        "ks3_ratio.share"
+      ],
+      "check": {
+        "kind": "share_from_one_share",
+        "ratio": [
+          7,
+          8
+        ],
+        "knownIndex": 1,
+        "knownValue": 184,
+        "unit": "g",
+        "onePart": 23,
+        "total": 345,
+        "result": [
+          161,
+          184
+        ]
+      }
+    },
+    {
+      "id": "we7_total_from_difference",
+      "objectiveIds": [
+        "ks3_ratio.share"
+      ],
+      "check": {
+        "kind": "share_from_difference",
+        "ratio": [
+          9,
+          5
+        ],
+        "difference": 76,
+        "unit": "cm",
+        "onePart": 19,
+        "total": 266,
+        "result": [
+          171,
+          95
         ]
       }
     }

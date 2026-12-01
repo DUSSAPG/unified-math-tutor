@@ -351,3 +351,20 @@ Sections 1–12 above are the audit as written at `36e6520`. They have not been 
 | C-12, physical TalkBack check | **Open** (device UAT). |
 
 Educational acceptance and public release remain **NO-GO**.
+
+## Addendum 2: corrections made in LC-2R.D
+
+The table above records LC-2R.C and is left as written. This second table records only what LC-2R.D did with the findings that were still open. Details and evidence are in [LC2RD_FINAL_EDUCATIONAL_PREPARATION.md](LC2RD_FINAL_EDUCATIONAL_PREPARATION.md).
+
+| Finding | Status after LC-2R.D |
+|---|---|
+| C-3c, worked examples for one share and for a difference | **Corrected.** Worked examples 6 (total from one share, 7:8) and 7 (total from a difference, 9:5), each with a check step and a "why it works" step. Lesson contentVersion 6. |
+| C-5, £ missing on money options | **Corrected.** Money options show "£" for display only; values, marking and exposure keys are unchanged. |
+| C-6, bank rights | **Open** (release blocker; unchanged). |
+| C-7, misconception labels | **Corrected.** 11 labels replaced by 10, on 42 options and 11 targets of 9 typed items; a closed label vocabulary is now tested. |
+| C-9, simplify has only 3 structures | **Decided, not built.** A fourth structure is proposed for educator review; three structures are kept, and the limits are documented and tested. |
+| C-10, Results wording | Unchanged since LC-2R.C; still pending linguistic and educator review. |
+| C-11, minor wording | **Corrected** for simplify_05, simplify_10 and share_11 (item contentVersion 2, same exposure keys). simplify_03 and equivalent_01 were reviewed and left for the educator. |
+| C-12, physical TalkBack check | **Open** (device UAT). |
+
+Educational acceptance and public release remain **NO-GO**.

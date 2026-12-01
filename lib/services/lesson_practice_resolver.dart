@@ -59,7 +59,7 @@ class LessonPracticeEntry {
         prompt = item.prompt,
         // C-2: options in the item's fixed display order; correctIndex is
         // the display position, and marking maps back to the authored one.
-        options = [for (final o in item.displayOptions) o.value],
+        options = item.displayOptionLabels,
         correctIndex = item.displayCorrectIndex,
         explanationSteps = item.steps,
         answerText = item.answerText,

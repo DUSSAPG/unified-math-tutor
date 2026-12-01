@@ -1,7 +1,7 @@
 {
   "packId": "lc2_ks3_ratio_assessment",
   "locale": "en-GB",
-  "contentVersion": 4,
+  "contentVersion": 5,
   "objectiveLabels": {
     "ks3_ratio.notation": "Ratio notation",
     "ks3_ratio.simplify": "Simplifying ratios",
@@ -213,15 +213,15 @@
       "answerText": "1:5"
     },
     "lc2_ks3_ratio_assessment.simplify_05": {
-      "prompt": "A film lasts 2 hours. The adverts before it last 45 minutes. Write the ratio of advert time to film time in its simplest form.",
+      "prompt": "A train journey takes 2 hours. Charlie reads a book for 45 minutes of the journey. Write the ratio of reading time to journey time in its simplest form.",
       "steps": [
         "Both times need the same unit. 2 hours is 2 × 60 = 120 minutes.",
-        "Advert time comes first: 45:120.",
+        "Reading time comes first: 45:120.",
         "The highest common factor of 45 and 120 is 15.",
         "Divide both parts by 15: 45 ÷ 15 = 3 and 120 ÷ 15 = 8, so the simplest form is 3:8."
       ],
       "answerText": "3:8",
-      "inputLabel": "Advert time to film time, simplest form"
+      "inputLabel": "Reading time to journey time, simplest form"
     },
     "lc2_ks3_ratio_assessment.simplify_06": {
       "prompt": "Which of these ratios is already in its simplest form?",
@@ -265,9 +265,9 @@
       "inputLabel": "Simplest form"
     },
     "lc2_ks3_ratio_assessment.simplify_10": {
-      "prompt": "A glass holds 300 ml of juice and a jug holds 2 litres. Write the ratio of the glass's volume to the jug's volume in its simplest form.",
+      "prompt": "A glass holds 300 ml and a jug holds 2 litres. Write the ratio of the capacity of the glass to the capacity of the jug in its simplest form.",
       "steps": [
-        "Both volumes need the same unit. 2 litres is 2 × 1000 = 2000 ml.",
+        "Both capacities need the same unit. 2 litres is 2 × 1000 = 2000 ml.",
         "The glass comes first: 300:2000.",
         "The highest common factor of 300 and 2000 is 100.",
         "Divide both parts by 100: 300 ÷ 100 = 3 and 2000 ÷ 100 = 20, so the simplest form is 3:20. 150:1 comes from forgetting to change litres to millilitres."
@@ -559,7 +559,8 @@
       "steps": [
         "2:9 compares green with all the counters: it is part:whole. The 9 already stands for the whole bag, so do not add the parts.",
         "One part is 54 ÷ 9 = 6 counters.",
-        "Green is 2 parts: 2 × 6 = 12 counters."
+        "Green is 2 parts: 2 × 6 = 12 counters.",
+        "Check: the other 9 − 2 = 7 parts are 7 × 6 = 42 counters, and 12 + 42 = 54."
       ],
       "answerText": "12",
       "inputLabel": "Number of green counters"
@@ -570,7 +571,7 @@
         "3:10 is part:whole: the 10 stands for all the pupils.",
         "One part is 240 ÷ 10 = 24 pupils.",
         "Pupils who walk are 3 parts: 3 × 24 = 72.",
-        "168 is the number of pupils who do not walk: 240 − 72 = 168."
+        "Check: the pupils who do not walk are the other 10 − 3 = 7 parts, so 7 × 24 = 168 pupils, and 72 + 168 = 240."
       ],
       "answerText": "72"
     },
@@ -608,7 +609,7 @@
         "5:12 is part:whole: the 12 already stands for all the people asked, so do not add the parts.",
         "One part is 120 ÷ 12 = 10 people.",
         "Cycling is 5 parts: 5 × 10 = 50 people.",
-        "70 is the number who did not choose cycling: 120 − 50 = 70."
+        "Check: the people who did not choose cycling are the other 12 − 5 = 7 parts, so 7 × 10 = 70 people, and 50 + 70 = 120."
       ],
       "answerText": "50"
     },
@@ -631,7 +632,7 @@
       "invalidAnswerHint": "Enter a whole number of metres, for example 7. You can add m after it, or leave it out."
     },
     "lc2_ks3_ratio_assessment.share_11": {
-      "prompt": "A crumble topping mixes flour and oats in the ratio 3:5. A cook uses 25 g of oats. How many grams of topping does she make altogether?",
+      "prompt": "A crumble topping mixes flour and oats in the ratio 3:5. A cook uses 25 g of oats. How many grams of topping does the cook make altogether?",
       "steps": [
         "Oats are 5 parts, and the cook uses 25 g of oats.",
         "One part is 25 ÷ 5 = 5 g.",

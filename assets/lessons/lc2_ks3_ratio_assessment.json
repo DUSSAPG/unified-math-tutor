@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packId": "lc2_ks3_ratio_assessment",
   "lessonId": "lc1_ks3_ratio_foundations",
-  "contentVersion": 4,
+  "contentVersion": 5,
   "reviewStatus": "pending_educational_review",
   "provenance": {
     "authorship": "original",
@@ -66,7 +66,7 @@
           },
           {
             "value": "4:13",
-            "misconception": "reversed_part_whole"
+            "misconception": "other_part_to_whole_for_part_part"
           }
         ],
         "correctIndex": 1
@@ -149,7 +149,7 @@
           },
           {
             "value": "2/9",
-            "misconception": "ratio_read_as_fraction"
+            "misconception": "part_over_other_part"
           },
           {
             "value": "9/11",
@@ -157,7 +157,7 @@
           },
           {
             "value": "9/2",
-            "misconception": "reversed_ratio_read_as_fraction"
+            "misconception": "other_part_over_part"
           }
         ],
         "correctIndex": 0
@@ -241,7 +241,7 @@
           },
           {
             "value": "3:5",
-            "misconception": "other_part_whole"
+            "misconception": "other_part_to_whole"
           },
           {
             "value": "2:5"
@@ -340,7 +340,7 @@
           },
           {
             "value": "11:17",
-            "misconception": "reversed_part_whole"
+            "misconception": "other_part_to_whole_for_part_part"
           }
         ],
         "correctIndex": 2
@@ -426,7 +426,7 @@
           },
           {
             "value": "7:11",
-            "misconception": "reversed_part_whole"
+            "misconception": "other_part_to_whole"
           },
           {
             "value": "11:4",
@@ -476,7 +476,7 @@
       },
       "targetMisconceptions": [
         "part_part_kept_for_part_whole",
-        "other_part_whole"
+        "other_part_to_whole"
       ]
     },
     {
@@ -514,7 +514,7 @@
         "options": [
           {
             "value": "6/5",
-            "misconception": "ratio_read_as_fraction"
+            "misconception": "part_over_other_part"
           },
           {
             "value": "5/11",
@@ -522,7 +522,7 @@
           },
           {
             "value": "5/6",
-            "misconception": "reversed_ratio_read_as_fraction"
+            "misconception": "other_part_over_part"
           },
           {
             "value": "6/11"
@@ -569,11 +569,11 @@
           },
           {
             "value": "7/3",
-            "misconception": "ratio_read_as_fraction"
+            "misconception": "part_over_other_part"
           },
           {
             "value": "3/7",
-            "misconception": "reversed_ratio_read_as_fraction"
+            "misconception": "other_part_over_part"
           },
           {
             "value": "3/10",
@@ -618,14 +618,14 @@
         "options": [
           {
             "value": "5/8",
-            "misconception": "ratio_read_as_fraction"
+            "misconception": "part_over_other_part"
           },
           {
             "value": "5/13"
           },
           {
             "value": "8/5",
-            "misconception": "reversed_ratio_read_as_fraction"
+            "misconception": "other_part_over_part"
           },
           {
             "value": "8/13",
@@ -677,7 +677,7 @@
           },
           {
             "value": "7:10",
-            "misconception": "rest_to_whole"
+            "misconception": "other_part_to_whole_for_part_part"
           },
           {
             "value": "7:3",
@@ -774,7 +774,7 @@
           },
           {
             "value": "3:4",
-            "misconception": "rest_to_whole"
+            "misconception": "other_part_to_whole_for_part_part"
           }
         ],
         "correctIndex": 0
@@ -981,11 +981,12 @@
     {
       "id": "lc2_ks3_ratio_assessment.simplify_05",
       "objectiveId": "ks3_ratio.simplify",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "reviewStatus": "pending_educational_review",
       "provenance": {
         "authorship": "original",
-        "sources": []
+        "sources": [],
+        "revision": "LC-2R.D C-11: wording only (45 minutes of adverts before a film was unrealistic); new context with the same quantities (45 min : 2 h) and answer, so the exposure key is unchanged (D-11)."
       },
       "evidenceGroup": "simplify.with_units",
       "structureId": "ks3_ratio.simplify.units_then_simplify",
@@ -1056,14 +1057,14 @@
         "options": [
           {
             "value": "6:9",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 3
             }
           },
           {
             "value": "4:10",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 2
             }
@@ -1073,7 +1074,7 @@
           },
           {
             "value": "14:7",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 7
             }
@@ -1233,12 +1234,13 @@
     {
       "id": "lc2_ks3_ratio_assessment.simplify_10",
       "objectiveId": "ks3_ratio.simplify",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "reviewStatus": "pending_educational_review",
       "provenance": {
         "authorship": "original",
         "sources": [],
-        "sprint": "LC-2R.B"
+        "sprint": "LC-2R.B",
+        "revision": "LC-2R.D C-11: wording only (\"holds 300 ml of juice\" mixed contents with capacity); now compares capacities. Same quantities and options, so the exposure key is unchanged (D-11)."
       },
       "evidenceGroup": "simplify.with_units",
       "structureId": "ks3_ratio.simplify.units_then_simplify",
@@ -1373,7 +1375,7 @@
         "options": [
           {
             "value": "9:12",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 3
             }
@@ -1383,14 +1385,14 @@
           },
           {
             "value": "8:20",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 4
             }
           },
           {
             "value": "15:5",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 5
             }
@@ -1428,21 +1430,21 @@
         "options": [
           {
             "value": "4:14",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 2
             }
           },
           {
             "value": "18:27",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 9
             }
           },
           {
             "value": "21:35",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 7
             }
@@ -1483,14 +1485,14 @@
         "options": [
           {
             "value": "10:4",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 2
             }
           },
           {
             "value": "12:30",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 6
             }
@@ -1500,7 +1502,7 @@
           },
           {
             "value": "22:33",
-            "misconception": "not_simplest",
+            "misconception": "missed_common_factor",
             "params": {
               "factor": 11
             }
@@ -2341,8 +2343,8 @@
         "value": 35
       },
       "targetMisconceptions": [
-        "gave_other_share",
-        "one_part_only"
+        "answered_other_part",
+        "stopped_at_one_part"
       ]
     },
     {
@@ -2382,14 +2384,14 @@
         "options": [
           {
             "value": "27",
-            "misconception": "gave_other_share"
+            "misconception": "answered_other_part"
           },
           {
             "value": "45"
           },
           {
             "value": "9",
-            "misconception": "one_part_only"
+            "misconception": "stopped_at_one_part"
           },
           {
             "value": "36",
@@ -2436,7 +2438,7 @@
       },
       "targetMisconceptions": [
         "known_share_used_as_one_part",
-        "gave_other_share"
+        "stopped_at_other_share"
       ]
     },
     {
@@ -2481,11 +2483,11 @@
           },
           {
             "value": "42",
-            "misconception": "gave_larger_share"
+            "misconception": "stopped_at_larger_share"
           },
           {
             "value": "24",
-            "misconception": "gave_smaller_share"
+            "misconception": "stopped_at_smaller_share"
           }
         ],
         "correctIndex": 1
@@ -2526,7 +2528,7 @@
       },
       "targetMisconceptions": [
         "added_parts_for_part_whole",
-        "gave_the_rest"
+        "answered_other_part"
       ]
     },
     {
@@ -2563,7 +2565,7 @@
         "options": [
           {
             "value": "168",
-            "misconception": "gave_the_rest"
+            "misconception": "answered_other_part"
           },
           {
             "value": "80",
@@ -2574,7 +2576,7 @@
           },
           {
             "value": "24",
-            "misconception": "one_part_only"
+            "misconception": "stopped_at_one_part"
           }
         ],
         "correctIndex": 2
@@ -2617,7 +2619,7 @@
         "options": [
           {
             "value": "36",
-            "misconception": "gave_other_share"
+            "misconception": "answered_other_part"
           },
           {
             "value": "42",
@@ -2628,7 +2630,7 @@
           },
           {
             "value": "12",
-            "misconception": "one_part_only"
+            "misconception": "stopped_at_one_part"
           }
         ],
         "correctIndex": 2
@@ -2670,8 +2672,8 @@
         "value": 54
       },
       "targetMisconceptions": [
-        "gave_other_share",
-        "one_part_only",
+        "answered_other_part",
+        "stopped_at_one_part",
         "shared_equally"
       ]
     },
@@ -2710,14 +2712,14 @@
         "options": [
           {
             "value": "70",
-            "misconception": "gave_the_rest"
+            "misconception": "answered_other_part"
           },
           {
             "value": "50"
           },
           {
             "value": "10",
-            "misconception": "one_part_only"
+            "misconception": "stopped_at_one_part"
           },
           {
             "value": "24",
@@ -2763,18 +2765,19 @@
       },
       "targetMisconceptions": [
         "added_parts_for_part_whole",
-        "gave_the_rest"
+        "answered_other_part"
       ]
     },
     {
       "id": "lc2_ks3_ratio_assessment.share_11",
       "objectiveId": "ks3_ratio.share",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "reviewStatus": "pending_educational_review",
       "provenance": {
         "authorship": "original",
         "sources": [],
-        "sprint": "LC-2R.B"
+        "sprint": "LC-2R.B",
+        "revision": "LC-2R.D C-11: wording only (an unnamed cook was \"she\"; now \"the cook\"). Same numbers and options, so the exposure key is unchanged (D-11)."
       },
       "evidenceGroup": "share.from_one_share",
       "structureId": "ks3_ratio.share.total_from_one_share",
@@ -2803,7 +2806,7 @@
         "options": [
           {
             "value": "15",
-            "misconception": "gave_other_share"
+            "misconception": "stopped_at_other_share"
           },
           {
             "value": "40"
@@ -2814,7 +2817,7 @@
           },
           {
             "value": "5",
-            "misconception": "one_part_only"
+            "misconception": "stopped_at_one_part"
           }
         ],
         "correctIndex": 1
@@ -2857,7 +2860,7 @@
         "value": 44
       },
       "targetMisconceptions": [
-        "gave_other_share",
+        "stopped_at_other_share",
         "known_share_used_as_one_part"
       ]
     },
@@ -2902,11 +2905,11 @@
           },
           {
             "value": "45",
-            "misconception": "gave_other_share"
+            "misconception": "stopped_at_other_share"
           },
           {
             "value": "9",
-            "misconception": "one_part_only"
+            "misconception": "stopped_at_one_part"
           },
           {
             "value": "126",
@@ -2953,7 +2956,7 @@
       },
       "targetMisconceptions": [
         "difference_used_as_one_part",
-        "gave_larger_share"
+        "stopped_at_larger_share"
       ]
     },
     {
@@ -2992,7 +2995,7 @@
         "options": [
           {
             "value": "54",
-            "misconception": "gave_larger_share"
+            "misconception": "stopped_at_larger_share"
           },
           {
             "value": "78"
@@ -3003,7 +3006,7 @@
           },
           {
             "value": "24",
-            "misconception": "gave_smaller_share"
+            "misconception": "stopped_at_smaller_share"
           }
         ],
         "correctIndex": 1
@@ -3047,7 +3050,7 @@
       },
       "targetMisconceptions": [
         "difference_used_as_one_part",
-        "gave_larger_share"
+        "stopped_at_larger_share"
       ]
     }
   ],

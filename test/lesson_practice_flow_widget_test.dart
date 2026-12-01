@@ -639,7 +639,7 @@ void main() {
         // C-2: the shown options are the item's display order, and nothing
         // marks the correct one before Check.
         final item = entry.assessmentItem!;
-        expect(entry.options, [for (final o in item.displayOptions) o.value]);
+        expect(entry.options, item.displayOptionLabels);
         expect(find.text('Correct answer'), findsNothing);
         expect(find.text('Your answer'), findsNothing);
       }

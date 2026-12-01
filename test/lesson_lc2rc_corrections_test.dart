@@ -241,11 +241,17 @@ void main() {
     test('the practice entry shows and marks the display order', () {
       for (final i in mcq) {
         final e = LessonPracticeEntry.assessment(i);
-        expect(e.options, [for (final o in i.displayOptions) o.value]);
+        // LC-2R.D C-5: money options show their currency; the values in
+        // the display order are unchanged.
+        expect(e.options, i.displayOptionLabels);
+        expect(e.options, [
+          for (final o in i.displayOptions) '${i.currency ?? ''}${o.value}'
+        ]);
         expect(e.correctIndex, i.displayCorrectIndex);
         expect(e.answerText, i.answerText);
         for (var p = 0; p < e.options.length; p++) {
-          expect(e.markChoice(p).isCorrect, e.options[p] == i.answerValue,
+          expect(e.markChoice(p).isCorrect,
+              i.displayOptions[p].value == i.answerValue,
               reason: '${i.id} position $p');
         }
       }

@@ -79,9 +79,10 @@ void main() {
           e.answer,
         ].join('\n');
 
-    test('five examples, every objective covered', () {
-      // LC-2R.C added WE4 (part:whole to part:part) and WE5 (units).
-      expect(lesson.workedExamples, hasLength(5));
+    test('seven examples, every objective covered', () {
+      // LC-2R.C added WE4 (part:whole to part:part) and WE5 (units);
+      // LC-2R.D added WE6 (total from one share) and WE7 (from a difference).
+      expect(lesson.workedExamples, hasLength(7));
       final covered = {
         for (final e in lesson.workedExamples) ...e.objectiveIds
       };
@@ -191,6 +192,151 @@ void main() {
       expect(text, contains('${converted[1]} ÷ $hcf = ${result[1]}'));
       expect(e.answer, contains('${result[0]}:${result[1]}'));
       expect(_assessedAnswers, isNot(contains('${result[0]}:${result[1]}')));
+    });
+
+    /// Every number in any assessed item's check data, and every two-part
+    /// ratio there, so a worked example never reuses an assessed question's
+    /// numbers (LC-2R.D C-3c).
+    final packItems =
+        (_json('assets/lessons/lc2_ks3_ratio_assessment.json')['items'] as List)
+            .cast<Map<String, dynamic>>();
+    Set<int> checkNumbers() {
+      final out = <int>{};
+      void walk(Object? v) {
+        if (v is int) out.add(v);
+        if (v is List) v.forEach(walk);
+        if (v is Map) v.values.forEach(walk);
+      }
+
+      for (final i in packItems) {
+        walk(i['check']);
+      }
+      return out;
+    }
+
+    Set<String> checkRatios() => {
+          for (final i in packItems)
+            for (final key in ['ratio', 'partWhole'])
+              if (i['check'][key] is List) (i['check'][key] as List).join(':'),
+        };
+
+    test('WE6 total from one share: 7:8, 184 g of peanuts -> 345 g, checked',
+        () {
+      final e = ex('we6_total_from_one_share');
+      final c = e.check;
+      expect(c['kind'], 'share_from_one_share');
+      expect(e.objectiveIds, ['ks3_ratio.share']);
+      final r = (c['ratio'] as List).cast<int>();
+      final k = c['knownIndex'] as int, known = c['knownValue'] as int;
+      expect(known % r[k], 0, reason: 'a whole-number part');
+      final one = known ~/ r[k];
+      expect(one, c['onePart']);
+      final parts = r[0] + r[1];
+      expect(parts * one, c['total']);
+      final shares = [r[0] * one, r[1] * one];
+      expect(shares, c['result']);
+      expect(shares[k], known);
+      expect(shares[0] + shares[1], c['total'], reason: 'shares add up');
+      expect(_gcd(shares[0], shares[1]), one,
+          reason: 'the shares simplify back to the ratio');
+      final text = allText(e);
+      final unit = c['unit'] as String;
+      // Parts identified, then each step in order, with units.
+      expect(text, contains('part:part'));
+      expect(text, contains('${r[0]}:${r[1]}'));
+      expect(text, contains('$known $unit ÷ ${r[k]} = $one $unit'));
+      expect(text, contains('${r[0]} + ${r[1]} = $parts parts'));
+      expect(text, contains('$parts × $one $unit = ${parts * one} $unit'));
+      // The check step adds the shares back to the total.
+      expect(
+          text,
+          contains('${shares[0]} $unit + ${shares[1]} $unit = '
+              '${parts * one} $unit'));
+      expect(text, contains('${shares[0]}:${shares[1]} = ${r[0]}:${r[1]}'));
+      // Why it works, and the trap the assessment's distractors target.
+      expect(text, contains('Every part of the ratio has the same mass'));
+      expect(text, contains('Do not divide by $parts'));
+      expect(e.answer, contains('${parts * one} $unit'));
+      // No assessed question's answer, ratio or numbers.
+      expect(_assessedAnswers, isNot(contains('${parts * one}')));
+      expect(checkRatios(), isNot(contains('${r[0]}:${r[1]}')));
+      expect(checkRatios(), isNot(contains('${r[1]}:${r[0]}')));
+      expect(checkNumbers().intersection({known, one, parts * one, shares[0]}),
+          isEmpty);
+    });
+
+    test('WE7 total from a difference: 9:5, 76 cm longer -> 266 cm, checked',
+        () {
+      final e = ex('we7_total_from_difference');
+      final c = e.check;
+      expect(c['kind'], 'share_from_difference');
+      expect(e.objectiveIds, ['ks3_ratio.share']);
+      final r = (c['ratio'] as List).cast<int>();
+      final d = c['difference'] as int;
+      final gap = (r[0] - r[1]).abs();
+      expect(gap, greaterThan(1), reason: 'the difference is several parts');
+      expect(d % gap, 0, reason: 'a whole-number part');
+      final one = d ~/ gap;
+      expect(one, c['onePart']);
+      final parts = r[0] + r[1];
+      expect(parts * one, c['total']);
+      final shares = [r[0] * one, r[1] * one];
+      expect(shares, c['result']);
+      expect(shares[0] - shares[1], d, reason: 'the pieces differ by d');
+      expect(shares[0] + shares[1], c['total']);
+      final text = allText(e);
+      final unit = c['unit'] as String;
+      expect(text, contains('part:part'));
+      expect(text, contains('${r[0]}:${r[1]}'));
+      expect(text, contains('${r[0]} − ${r[1]} = $gap parts'));
+      expect(text, contains('$d $unit ÷ $gap = $one $unit'));
+      expect(text, contains('${r[0]} + ${r[1]} = $parts parts'));
+      expect(text, contains('$parts × $one $unit = ${parts * one} $unit'));
+      // The check step recovers both the difference and the total.
+      expect(text, contains('${r[0]} × $one = ${shares[0]} $unit'));
+      expect(text, contains('${r[1]} × $one = ${shares[1]} $unit'));
+      expect(text, contains('${shares[0]} − ${shares[1]} = $d'));
+      expect(text, contains('${shares[0]} + ${shares[1]} = ${parts * one}'));
+      // Why it works, and the trap ("difference used as one part").
+      expect(
+          text,
+          contains('the longer piece is longer only because it has '
+              'more parts'));
+      expect(text, contains('Do not use $d $unit as one part'));
+      expect(e.answer, contains('${parts * one} $unit'));
+      expect(_assessedAnswers, isNot(contains('${parts * one}')));
+      expect(checkRatios(), isNot(contains('${r[0]}:${r[1]}')));
+      expect(checkRatios(), isNot(contains('${r[1]}:${r[0]}')));
+      expect(
+          checkNumbers()
+              .intersection({d, one, parts * one, shares[0], shares[1]}),
+          isEmpty);
+    });
+
+    test('C-3c: every assessed sharing method has a worked example', () {
+      final kinds = {for (final e in lesson.workedExamples) e.check['kind']};
+      // The lesson's WE3 uses the older kind name 'share' (part:part).
+      expect(
+          kinds,
+          containsAll(
+              ['share', 'share_from_one_share', 'share_from_difference']));
+      final assessed = {
+        for (final i in packItems)
+          if ((i['check']['kind'] as String).startsWith('share_'))
+            i['check']['kind'],
+      };
+      expect(assessed, {
+        'share_part_part',
+        'share_part_whole',
+        'share_from_one_share',
+        'share_from_difference',
+      });
+      // share_part_whole is taught by the Learn paragraph with 3:8 of 40.
+      final share = lesson.sections
+          .singleWhere((s) => s.id == 'share')
+          .paragraphs
+          .join('\n');
+      expect(share, contains('one part is 40 ÷ 8 = 5'));
     });
 
     test(

@@ -575,8 +575,22 @@ class LessonAssessmentItem {
   LessonAnswerOutcome markDisplayedChoice(int position) =>
       markChoice(displayOrder?[position] ?? position);
 
-  /// The currency symbol a typed money answer may start with.
+  /// The currency symbol a typed money answer may start with, and that
+  /// money options are shown with (C-5).
   String? get currency => check['currency'] as String?;
+
+  /// The text shown for [option] (C-5). A money item shows its currency
+  /// before each amount ("£48"); every other option shows its value as
+  /// authored. Display only: marking, exposure keys and records use
+  /// [LessonAssessmentOption.value], which never changes.
+  String optionLabel(LessonAssessmentOption option) {
+    final symbol = currency;
+    return symbol == null ? option.value : '$symbol${option.value}';
+  }
+
+  /// [displayOptions] as shown to the learner.
+  List<String> get displayOptionLabels =>
+      [for (final o in displayOptions) optionLabel(o)];
 
   /// The correct answer as a value, not display text (audit rules A5 and
   /// A8 compare these): the correct option, the whole number, or the ratio.
@@ -855,6 +869,13 @@ class LessonAssessmentPack {
               fail('item $id: every wrong option, and only those, must '
                   'name a misconception.');
             }
+          }
+          // C-5: a currency symbol is shown only on plain amounts, never
+          // on a ratio or a fraction (which has no unit).
+          if (check['currency'] != null &&
+              options.any((o) => !_plainNumber.hasMatch(o.value))) {
+            fail('item $id: a currency is only allowed when every option is '
+                'a plain amount.');
           }
         case LessonAnswerFormat.integer:
           integerAnswer = answer['value'] as int?;
