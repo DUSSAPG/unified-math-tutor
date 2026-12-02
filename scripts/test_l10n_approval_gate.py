@@ -234,8 +234,10 @@ class SyntheticGateTest(unittest.TestCase):
 class RepositoryGateTest(unittest.TestCase):
     """The real repository: the Swiss drafts (AS-1, Phase 2 P0 and Phase 3 P1) are not approved."""
 
-    # AS-1 (33 per locale) + Swiss Phase 2 P0 + Swiss Phase 3 P1 drafts and corrections.
-    EXPECTED_PENDING = {"de_CH": 530, "fr_CH": 508, "it_CH": 432}
+    # AS-1 (33 per locale) + Swiss Phase 2 P0 + Swiss Phase 3 P1 drafts and corrections,
+    # + LC-2R.A lesson-evidence drafts, + LC-2R.C (1 new key per locale:
+    # lessonTypedUnitNotAccepted; its 7 redrafted keys were already pending).
+    EXPECTED_PENDING = {"de_CH": 556, "fr_CH": 534, "it_CH": 458}
 
     def _counts(self, pairs) -> dict[str, int]:
         counts: dict[str, int] = {}

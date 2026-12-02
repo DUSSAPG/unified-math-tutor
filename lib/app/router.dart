@@ -12,6 +12,9 @@ import '../screens/tutor/tutor_screen.dart';
 import '../screens/topics/topics_screen.dart';
 import '../screens/topics/topic_learning_hub_screen.dart';
 import '../screens/topics/ratio_foundations_screen.dart';
+import '../screens/lessons/lesson_screen.dart';
+import '../screens/lessons/lesson_worked_examples_screen.dart';
+import '../screens/lessons/lesson_practice_screen.dart';
 import '../screens/settings/help_screen.dart';
 import '../screens/settings/parent_teacher_tools_screen.dart';
 import '../screens/settings/parent_cheat_sheet_screen.dart';
@@ -700,6 +703,35 @@ final GoRouter appRouter = GoRouter(
                       path: 'ratio-foundations',
                       builder: (context, state) =>
                           const RatioFoundationsScreen(),
+                    ),
+                    // LC-1 lesson journey (Learn → Worked examples →
+                    // Practice → Results). Same Topics-branch hosting as
+                    // the Hub and Ratio Foundations; reached by push() from
+                    // the Hub's lesson card, so Back always returns to the
+                    // Hub. Worked examples hands over to practice with
+                    // pushReplacement, so Back from practice returns to the
+                    // lesson. An unknown lessonId shows the lesson's own
+                    // "not available" state.
+                    GoRoute(
+                      path: 'lesson/:lessonId',
+                      builder: (context, state) => LessonScreen(
+                        lessonId: state.pathParameters['lessonId']!,
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'examples',
+                          builder: (context, state) =>
+                              LessonWorkedExamplesScreen(
+                                lessonId: state.pathParameters['lessonId']!,
+                              ),
+                        ),
+                        GoRoute(
+                          path: 'practice',
+                          builder: (context, state) => LessonPracticeScreen(
+                            lessonId: state.pathParameters['lessonId']!,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

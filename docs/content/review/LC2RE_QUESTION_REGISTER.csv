@@ -1,0 +1,543 @@
+﻿row_type,content_class,id,objective_id,objective_label,structure_id,reasoning_method,difficulty,format,content_version,review_status,authorship,sources,sprint,revision_note,evidence_role,prompt,input_format,options_authored,options_as_shown,correct_answer_value,correct_answer_text,correct_option_shown,explanation,target_misconceptions,context_tag,exposure_key,item_sha256,reviewer_outcome,reviewer_comment,required_correction
+assessment_item,original,lc2_ks3_ratio_assessment.notation_01,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.order_from_counts,Write a part:part ratio from two counts in the order the question asks.,1,mcq,1,pending_educational_review,original,none,LC-2,,assessment,A pencil case holds 4 pencils and 9 pens. What is the ratio of pens to pencils?,multiple choice (4 options),"4:9 [reversed_order]
+9:4 [correct]
+9:13 [part_whole_instead_of_part_part]
+4:13 [other_part_to_whole_for_part_part]","A) 4:9
+B) 9:4
+C) 4:13
+D) 9:13",9:4,9:4,B,"The question asks for pens first, then pencils.
+There are 9 pens and 4 pencils, so pens to pencils is 9:4.
+4:9 would be pencils to pens: the order matters.",,stationery,"ratio_from_counts:{first=9;second=4;whole=false}|4:13,4:9,9:13,9:4",ae004d9b08c41bb24d29e27c4d772cd2e0820238c64aaa4306ae9831c67084e4,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_02,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.order_from_counts,Write a part:part ratio from two counts in the order the question asks.,1,ratio,1,pending_educational_review,original,none,LC-2,,assessment,A netball team won 7 matches and lost 3. Write the ratio of wins to losses.,"typed ratio a:b; any equivalent ratio accepted; field label: ""Ratio of wins to losses""",,,7:3,7:3,,"Wins come first in the question, then losses.
+The team won 7 and lost 3, so wins to losses is 7:3.
+7 and 3 have no common factor except 1, so 7:3 is already in its simplest form.",reversed_order,sport,ratio_from_counts:{first=7;second=3;whole=false},3e0a23ba89fd716c2690c8e219344a8bd0013a39eb48e70a445a3a5cf09f174a,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_03,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_part_to_fraction,Turn a part:part ratio into the fraction one part is of the whole.,2,mcq,2,pending_educational_review,original,none,LC-2,"LC-2R.B R-7: v1 reused the lesson's worked numbers (3:5 and 3/8); new numbers, new exposure key.",assessment,Orange juice and water are mixed in the ratio 2:9. What fraction of the drink is orange juice?,multiple choice (4 options),"2/11 [correct]
+2/9 [part_over_other_part]
+9/11 [other_part_fraction]
+9/2 [other_part_over_part]","A) 2/9
+B) 2/11
+C) 9/2
+D) 9/11",2/11,2/11,B,"2:9 compares juice with water. It is a part:part ratio.
+The whole drink has 2 + 9 = 11 equal parts.
+Juice is 2 of those 11 parts, so juice is 2/11 of the drink.
+2/9 compares juice with water only, not with the whole drink.",,drinks,"part_part_to_fraction:{part=0;ratio=[2,9]}|2/11,2/9,9/11,9/2",c135eb9343ed44f1abf679c9ed0fe224325e0f3e263a9f719dba880ef5d348e9,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_04,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.form_part_whole,"Find the whole by adding the parts, then write a part:whole ratio.",2,ratio,1,pending_educational_review,original,none,LC-2,,assessment,A class has 12 girls and 15 boys. Write the ratio of girls to the whole class.,"typed ratio a:b; any equivalent ratio accepted; field label: ""Ratio of girls to the whole class""",,,12:27,12:27 (or 4:9),,"This compares a part (the girls) with the whole class, so it is a part:whole ratio.
+The whole class is 12 + 15 = 27 pupils.
+Girls to the whole class is 12:27.
+You may also simplify it: dividing both parts by 3 gives 4:9.",part_part_instead_of_part_whole;reversed_order,class,ratio_from_counts:{first=12;second=15;whole=true},5d0de13fffa3acf9b455890aba1c1a9ecf51b759fb53a23b2a2df623229bd549,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_05,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.form_part_whole,"Find the whole by adding the parts, then write a part:whole ratio.",2,mcq,1,pending_educational_review,original,none,LC-2,,assessment,"In a chess club, the ratio of adults to children is 2:3. What is the ratio of adults to all the members?",multiple choice (4 options),"2:3 [part_part_kept_for_part_whole]
+3:5 [other_part_to_whole]
+2:5 [correct]
+5:2 [reversed_order]","A) 2:5
+B) 3:5
+C) 5:2
+D) 2:3",2:5,2:5,A,"2:3 compares adults with children: it is part:part.
+For every 2 adults there are 3 children, so every group of 2 + 3 = 5 members has 2 adults.
+Adults to all the members is 2:5.",,club,"part_part_to_part_whole:{part=0;ratio=[2,3]}|2:3,2:5,3:5,5:2",6fb2e733e781f87c1ed4128762d102f3313f8c97476381229e7c38f8a273d470,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_06,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_whole_to_part_part,Find the other part from a part:whole ratio and write part:part.,2,ratio,2,pending_educational_review,original,none,LC-2,"LC-2R.B R-7: v1 reused the lesson's worked numbers (3:8 and 3:5); new numbers, new exposure key.",assessment,Every counter in a bag is either red or blue. The ratio of red counters to all the counters is 5:12. Write the ratio of red counters to blue counters.,"typed ratio a:b; any equivalent ratio accepted; field label: ""Ratio of red to blue""",,,5:7,5:7,,"5:12 compares red with all the counters: it is part:whole.
+Out of every 12 counters, 5 are red, so 12 − 5 = 7 are blue.
+Red to blue is 5:7.",part_whole_kept_for_part_part;reversed_order,counters,"part_whole_to_part_part:{partWhole=[5,12]}",b2eced7f8c2cc396f84db15990c47397cee99a1eec011f6c7cfc33e33444c065,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_07,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.order_from_counts,Write a part:part ratio from two counts in the order the question asks.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,A car park has 11 cars and 6 vans. What is the ratio of vans to cars?,multiple choice (4 options),"11:6 [reversed_order]
+6:17 [part_whole_instead_of_part_part]
+6:11 [correct]
+11:17 [other_part_to_whole_for_part_part]","A) 6:17
+B) 11:17
+C) 6:11
+D) 11:6",6:11,6:11,C,"The question asks for vans first, then cars.
+There are 6 vans and 11 cars, so vans to cars is 6:11.
+11:6 would be cars to vans, and 6:17 compares the vans with all the vehicles.",,transport,"ratio_from_counts:{first=6;second=11;whole=false}|11:17,11:6,6:11,6:17",1a65a30429d0d64b2e0044b41d582b314ca99ec199f37a3ec3d50bd7eba82826,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_08,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.order_from_counts,Write a part:part ratio from two counts in the order the question asks.,1,ratio,1,pending_educational_review,original,none,LC-2R.B,,assessment,A row of floor tiles has 5 grey tiles and 8 white tiles. Write the ratio of white tiles to grey tiles.,"typed ratio a:b; any equivalent ratio accepted; field label: ""Ratio of white tiles to grey tiles""",,,8:5,8:5,,"White tiles come first in the question, then grey tiles.
+There are 8 white tiles and 5 grey tiles, so white to grey is 8:5.
+Writing 5:8 would give grey to white: the order matters.",reversed_order;part_whole_instead_of_part_part,tiles_visual_description,ratio_from_counts:{first=8;second=5;whole=false},ffff506933e6b90a1092881d44ba410b801d988a9e7b15730aa07e98aecdc3f9,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_09,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.form_part_whole,"Find the whole by adding the parts, then write a part:whole ratio.",2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,"A fruit bowl holds 7 apples and 4 oranges, and nothing else. What is the ratio of oranges to all the fruit in the bowl?",multiple choice (4 options),"4:7 [part_part_instead_of_part_whole]
+4:11 [correct]
+7:11 [other_part_to_whole]
+11:4 [reversed_order]","A) 11:4
+B) 7:11
+C) 4:11
+D) 4:7",4:11,4:11,C,"This compares a part (the oranges) with the whole bowl, so it is a part:whole ratio.
+The whole bowl holds 4 + 7 = 11 pieces of fruit.
+Oranges to all the fruit is 4:11.
+4:7 compares oranges with apples only: that is part:part.",,fruit,"ratio_from_counts:{first=4;second=7;whole=true}|11:4,4:11,4:7,7:11",a46d07c74d69463c0c71a4dd8846e98a01fb73ebdf3d3c0567843c35be9fc9cb,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_10,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.form_part_whole,"Find the whole by adding the parts, then write a part:whole ratio.",2,ratio,1,pending_educational_review,original,none,LC-2R.B,,assessment,Squash is made by mixing concentrate and water in the ratio 1:6. Write the ratio of concentrate to the whole drink.,"typed ratio a:b; any equivalent ratio accepted; field label: ""Ratio of concentrate to the whole drink""",,,1:7,1:7,,"1:6 compares concentrate with water: it is part:part.
+Every 1 + 6 = 7 equal parts of drink contain 1 part of concentrate.
+Concentrate to the whole drink is 1:7.",part_part_kept_for_part_whole;other_part_to_whole,drinks,"part_part_to_part_whole:{part=0;ratio=[1,6]}",886d1c3d82e70dc68d7831484f5d54bb2ffab18b797a1a6d01cdefdd70418980,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_11,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_part_to_fraction,Turn a part:part ratio into the fraction one part is of the whole.,2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,A flower bed has only roses and tulips. The ratio of roses to tulips is 5:6. What fraction of the flowers are tulips?,multiple choice (4 options),"6/5 [part_over_other_part]
+5/11 [other_part_fraction]
+5/6 [other_part_over_part]
+6/11 [correct]","A) 5/11
+B) 6/5
+C) 5/6
+D) 6/11",6/11,6/11,D,"5:6 compares roses with tulips. It is a part:part ratio.
+The whole flower bed has 5 + 6 = 11 equal parts.
+Tulips are 6 of those 11 parts, so tulips are 6/11 of the flowers.
+6/5 compares tulips with roses, not with all the flowers.",,garden,"part_part_to_fraction:{part=1;ratio=[5,6]}|5/11,5/6,6/11,6/5",416185d4cb690573e6bfb1776e901cb082e2b9f0e1ff76254a1c298a4895ee30,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_12,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_part_to_fraction,Turn a part:part ratio into the fraction one part is of the whole.,2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,An amount is split into two parts in the ratio 7:3. What fraction of the whole amount is the first part?,multiple choice (4 options),"7/10 [correct]
+7/3 [part_over_other_part]
+3/7 [other_part_over_part]
+3/10 [other_part_fraction]","A) 7/10
+B) 3/10
+C) 3/7
+D) 7/3",7/10,7/10,A,"7:3 compares the first part with the second part.
+The whole amount has 7 + 3 = 10 equal parts.
+The first part is 7 of those 10 parts, so it is 7/10 of the whole.
+7/3 compares the two parts with each other, not with the whole.",,none,"part_part_to_fraction:{part=0;ratio=[7,3]}|3/10,3/7,7/10,7/3",cdef4026cd50271e5f8a3ce7cbb2d7449ee16cb64d8a2c508705f0b1cae87156,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_13,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_part_to_fraction,Turn a part:part ratio into the fraction one part is of the whole.,2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Every singer in a choir is a soprano or an alto. The ratio of sopranos to altos is 8:5. What fraction of the choir are altos?,multiple choice (4 options),"5/8 [part_over_other_part]
+5/13 [correct]
+8/5 [other_part_over_part]
+8/13 [other_part_fraction]","A) 8/5
+B) 8/13
+C) 5/8
+D) 5/13",5/13,5/13,D,"8:5 compares sopranos with altos. It is a part:part ratio.
+The whole choir has 8 + 5 = 13 equal parts.
+Altos are 5 of those 13 parts, so altos are 5/13 of the choir.
+5/8 compares altos with sopranos only, not with the whole choir.",,music,"part_part_to_fraction:{part=1;ratio=[8,5]}|5/13,5/8,8/13,8/5",3a0348e7508e9ca6a9d6c848d1643ceec6674aebe0608d61aceb7427b6b6f8d7,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_14,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_whole_to_part_part,Find the other part from a part:whole ratio and write part:part.,2,mcq,2,pending_educational_review,original,none,LC-2R.B,"LC-2R.C C-1: wording only (""Every other member does not swim"" could mean alternate members); same numbers and options, so the exposure key is unchanged (D-11).",assessment,"In a sports club, the ratio of members who swim to all the members is 3:10. The rest of the members do not swim. What is the ratio of members who swim to members who do not?",multiple choice (4 options),"3:10 [part_whole_kept_for_part_part]
+3:7 [correct]
+7:10 [other_part_to_whole_for_part_part]
+7:3 [reversed_order]","A) 7:3
+B) 3:7
+C) 7:10
+D) 3:10",3:7,3:7,B,"3:10 compares swimmers with all the members: it is part:whole.
+Out of every 10 members, 3 swim, so 10 − 3 = 7 do not.
+Swimmers to non-swimmers is 3:7.",,sport,"part_whole_to_part_part:{partWhole=[3,10]}|3:10,3:7,7:10,7:3",707dc477ba51e1eae1e09c898edf3125da0a7ddd6d638e9ae1f789b208575466,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_15,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_whole_to_part_part,Find the other part from a part:whole ratio and write part:part.,2,ratio,1,pending_educational_review,original,none,LC-2R.B,,assessment,"On a shelf, the ratio of hardback books to all the books is 7:11. The rest are paperbacks. Write the ratio of hardbacks to paperbacks.","typed ratio a:b; any equivalent ratio accepted; field label: ""Ratio of hardbacks to paperbacks""",,,7:4,7:4,,"7:11 compares hardbacks with all the books: it is part:whole.
+Out of every 11 books, 7 are hardbacks, so 11 − 7 = 4 are paperbacks.
+Hardbacks to paperbacks is 7:4.",part_whole_kept_for_part_part;reversed_order,books,"part_whole_to_part_part:{partWhole=[7,11]}",e7e534ee5ad6b1c5b5515ff2ec8fae64649fde410d0b683a99ecd781e7ec4862,,,
+assessment_item,original,lc2_ks3_ratio_assessment.notation_16,ks3_ratio.notation,Ratio notation,ks3_ratio.notation.part_whole_to_part_part,Find the other part from a part:whole ratio and write part:part.,2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,"In a car park, the ratio of electric cars to all the cars is 1:4. The other cars are not electric. What is the ratio of electric cars to cars that are not electric?",multiple choice (4 options),"1:3 [correct]
+3:1 [reversed_order]
+1:4 [part_whole_kept_for_part_part]
+3:4 [other_part_to_whole_for_part_part]","A) 1:4
+B) 1:3
+C) 3:1
+D) 3:4",1:3,1:3,B,"1:4 compares electric cars with all the cars: it is part:whole.
+Out of every 4 cars, 1 is electric, so 4 − 1 = 3 are not.
+Electric to not electric is 1:3.",,transport,"part_whole_to_part_part:{partWhole=[1,4]}|1:3,1:4,3:1,3:4",e17c0abbef6f07cad8286f5696000bbf8369a84f4e225d0fbaf4de89390ffd52,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_01,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.hcf_divide,Divide both parts by their highest common factor.,1,mcq,1,pending_educational_review,original,none,LC-2,,assessment,Write 12:18 in its simplest form.,multiple choice (4 options),"4:6 [common_factor_not_highest; {""factor"":3}]
+2:3 [correct]
+3:2 [reversed_order]
+6:9 [common_factor_not_highest; {""factor"":2}]","A) 6:9
+B) 4:6
+C) 2:3
+D) 3:2",2:3,2:3,C,"The highest common factor of 12 and 18 is 6.
+Divide both parts by 6: 12 ÷ 6 = 2 and 18 ÷ 6 = 3.
+2 and 3 have no common factor except 1, so the simplest form is 2:3.
+4:6 and 6:9 are equivalent, but they can still be simplified.",,none,"simplify:{ratio=[12,18]}|2:3,3:2,4:6,6:9",6130e39bf6d69ab3d72339ca5ae0bc12bd7e06d7a6c99899ce93bec0339c351f,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_02,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.hcf_divide,Divide both parts by their highest common factor.,1,ratio,1,pending_educational_review,original,none,LC-2,,assessment,Write 15:25 in its simplest form.,"typed ratio a:b; simplest form required; field label: ""Simplest form""",,,3:5,3:5,,"The highest common factor of 15 and 25 is 5.
+Divide both parts by 5: 15 ÷ 5 = 3 and 25 ÷ 5 = 5.
+3 and 5 have no common factor except 1, so the simplest form is 3:5.",common_factor_not_highest,none,"simplify:{ratio=[15,25]}",53b2ae1a34458b4effd4ece150e5696e55e3dffe4451ac67a6a8fd0865eeb628,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_03,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.hcf_divide,Divide both parts by their highest common factor.,2,ratio,2,pending_educational_review,original,none,LC-2,LC-2R.B R-7/A5: v1 had the same answer (2:3) as simplify_01; new numbers and answer.,assessment,A school has 32 teachers and 40 teaching assistants. Write the ratio of teachers to teaching assistants in its simplest form.,"typed ratio a:b; simplest form required; field label: ""Teachers to teaching assistants, simplest form""",,,4:5,4:5,,"Teachers come first: 32:40.
+The highest common factor of 32 and 40 is 8.
+Divide both parts by 8: 32 ÷ 8 = 4 and 40 ÷ 8 = 5.
+The simplest form is 4:5. Dividing by 2 or 4 instead leaves a ratio that can still be simplified.",common_factor_not_highest;reversed_order,school_staff,"simplify:{ratio=[32,40]}",57257419f85d842409ce456dbbe1b90d444d06c1b06dc88383360925ef124477,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_04,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.units_then_simplify,"Convert both quantities to the same unit, then simplify.",2,mcq,1,pending_educational_review,original,none,LC-2,,assessment,Write the ratio 40 cm : 2 m in its simplest form.,multiple choice (4 options),"20:1 [no_unit_conversion]
+2:10 [common_factor_not_highest; {""factor"":20}]
+5:1 [reversed_order]
+1:5 [correct]","A) 1:5
+B) 20:1
+C) 5:1
+D) 2:10",1:5,1:5,A,"Both parts need the same unit. 2 m is 2 × 100 = 200 cm.
+The ratio is 40:200.
+The highest common factor of 40 and 200 is 40. Divide both parts by 40: 40 ÷ 40 = 1 and 200 ÷ 40 = 5.
+The simplest form is 1:5. Without changing the units you would get 40:2 = 20:1, which compares different units.",,length,"simplify_units:{factor=100;quantities=[{unit=cm;value=40},{unit=m;value=2}];toUnit=cm}|1:5,20:1,2:10,5:1",bf72235d6ed6c13d6830bac23150cfa2f9912cf060d3628d0f6e47d3e8377a4e,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_05,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.units_then_simplify,"Convert both quantities to the same unit, then simplify.",3,ratio,2,pending_educational_review,original,none,LC-2,"LC-2R.D C-11: wording only (45 minutes of adverts before a film was unrealistic); new context with the same quantities (45 min : 2 h) and answer, so the exposure key is unchanged (D-11).",assessment,A train journey takes 2 hours. Charlie reads a book for 45 minutes of the journey. Write the ratio of reading time to journey time in its simplest form.,"typed ratio a:b; simplest form required; field label: ""Reading time to journey time, simplest form""",,,3:8,3:8,,"Both times need the same unit. 2 hours is 2 × 60 = 120 minutes.
+Reading time comes first: 45:120.
+The highest common factor of 45 and 120 is 15.
+Divide both parts by 15: 45 ÷ 15 = 3 and 120 ÷ 15 = 8, so the simplest form is 3:8.",no_unit_conversion;common_factor_not_highest,time,"simplify_units:{factor=60;quantities=[{unit=min;value=45},{unit=h;value=2}];toUnit=min}",781efa64712b5d5fa5fbc91b43d242018f9cd02db038306494951362012ba8a4,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_06,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.identify_simplest,Decide which ratio has no common factor other than 1.,1,mcq,1,pending_educational_review,original,none,LC-2,,assessment,Which of these ratios is already in its simplest form?,multiple choice (4 options),"6:9 [missed_common_factor; {""factor"":3}]
+4:10 [missed_common_factor; {""factor"":2}]
+5:8 [correct]
+14:7 [missed_common_factor; {""factor"":7}]","A) 14:7
+B) 6:9
+C) 5:8
+D) 4:10",5:8,5:8,C,"A ratio of whole numbers is in its simplest form when the only common factor of its parts is 1.
+6:9 can be divided by 3, 4:10 by 2 and 14:7 by 7.
+5 and 8 have no common factor except 1, so 5:8 is in its simplest form.",,none,"identify_simplest:{}|14:7,4:10,5:8,6:9",66babbd534307eb7c902eadaa3801773b32d0c4249ff291badb05503724779d8,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_07,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.hcf_divide,Divide both parts by their highest common factor.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Write 30:72 in its simplest form.,multiple choice (4 options),"15:36 [common_factor_not_highest; {""factor"":2}]
+10:24 [common_factor_not_highest; {""factor"":3}]
+12:5 [reversed_order]
+5:12 [correct]","A) 5:12
+B) 12:5
+C) 10:24
+D) 15:36",5:12,5:12,A,"The highest common factor of 30 and 72 is 6.
+Divide both parts by 6: 30 ÷ 6 = 5 and 72 ÷ 6 = 12.
+5 and 12 have no common factor except 1, so the simplest form is 5:12.
+15:36 and 10:24 are equivalent, but they can still be simplified.",,none,"simplify:{ratio=[30,72]}|10:24,12:5,15:36,5:12",1ffba86bc79fae03efa84f31eb7a338f7903891cc9295bcb27cb18501819e94a,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_08,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.hcf_divide,Divide both parts by their highest common factor.,2,ratio,1,pending_educational_review,original,none,LC-2R.B,,assessment,A bag of mixed nuts contains 63 g of almonds and 81 g of cashews. Write the ratio of almonds to cashews in its simplest form.,"typed ratio a:b; simplest form required; field label: ""Almonds to cashews, simplest form""",,,7:9,7:9,,"Almonds come first: 63:81. Both amounts are in grams.
+The highest common factor of 63 and 81 is 9.
+Divide both parts by 9: 63 ÷ 9 = 7 and 81 ÷ 9 = 9.
+7 and 9 have no common factor except 1, so the simplest form is 7:9. Dividing by 3 only gives 21:27, which can still be simplified.",common_factor_not_highest;reversed_order,cooking,"simplify:{ratio=[63,81]}",51a6793d4ac7c4eda35cbace6e8bde2e0b8002d61a70c9dfb0b018ff101ff332,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_09,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.units_then_simplify,"Convert both quantities to the same unit, then simplify.",2,ratio,1,pending_educational_review,original,none,LC-2R.B,,assessment,Write the ratio 400 g : 3 kg in its simplest form.,"typed ratio a:b; simplest form required; field label: ""Simplest form""",,,2:15,2:15,,"Both parts need the same unit. 3 kg is 3 × 1000 = 3000 g.
+The ratio is 400:3000.
+The highest common factor of 400 and 3000 is 200. Divide both parts by 200: 400 ÷ 200 = 2 and 3000 ÷ 200 = 15.
+The simplest form is 2:15. Without changing the units you would get 400:3, which compares grams with kilograms.",no_unit_conversion;common_factor_not_highest,mass,"simplify_units:{factor=1000;quantities=[{unit=g;value=400},{unit=kg;value=3}];toUnit=g}",d489697a2f51a8884198f5e546964004ffb006e776908db153c2504c7bfe5a47,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_10,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.units_then_simplify,"Convert both quantities to the same unit, then simplify.",3,mcq,2,pending_educational_review,original,none,LC-2R.B,"LC-2R.D C-11: wording only (""holds 300 ml of juice"" mixed contents with capacity); now compares capacities. Same quantities and options, so the exposure key is unchanged (D-11).",assessment,A glass holds 300 ml and a jug holds 2 litres. Write the ratio of the capacity of the glass to the capacity of the jug in its simplest form.,multiple choice (4 options),"150:1 [no_unit_conversion]
+3:20 [correct]
+6:40 [common_factor_not_highest; {""factor"":50}]
+20:3 [reversed_order]","A) 20:3
+B) 3:20
+C) 6:40
+D) 150:1",3:20,3:20,B,"Both capacities need the same unit. 2 litres is 2 × 1000 = 2000 ml.
+The glass comes first: 300:2000.
+The highest common factor of 300 and 2000 is 100.
+Divide both parts by 100: 300 ÷ 100 = 3 and 2000 ÷ 100 = 20, so the simplest form is 3:20. 150:1 comes from forgetting to change litres to millilitres.",,drinks,"simplify_units:{factor=1000;quantities=[{unit=ml;value=300},{unit=l;value=2}];toUnit=ml}|150:1,20:3,3:20,6:40",a35c54184fcfe0c30e9085445c22ef26a619e9de0c4840e7d09f81f0548aa3dc,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_11,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.units_then_simplify,"Convert both quantities to the same unit, then simplify.",3,ratio,1,pending_educational_review,original,none,LC-2R.B,,assessment,A football training session lasts 2 hours. The warm-up takes 20 minutes. Write the ratio of warm-up time to the whole session in its simplest form.,"typed ratio a:b; simplest form required; field label: ""Warm-up time to session time, simplest form""",,,1:6,1:6,,"Both times need the same unit. 2 hours is 2 × 60 = 120 minutes.
+Warm-up time comes first: 20:120.
+The highest common factor of 20 and 120 is 20.
+Divide both parts by 20: 20 ÷ 20 = 1 and 120 ÷ 20 = 6, so the simplest form is 1:6.",no_unit_conversion;common_factor_not_highest,time,"simplify_units:{factor=60;quantities=[{unit=min;value=20},{unit=h;value=2}];toUnit=min}",26f746671178c63d5f26c829602b685df0d1470d131b207475e0b45f9d02ecd5,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_12,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.identify_simplest,Decide which ratio has no common factor other than 1.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Which of these ratios cannot be simplified any further?,multiple choice (4 options),"9:12 [missed_common_factor; {""factor"":3}]
+7:10 [correct]
+8:20 [missed_common_factor; {""factor"":4}]
+15:5 [missed_common_factor; {""factor"":5}]","A) 15:5
+B) 9:12
+C) 8:20
+D) 7:10",7:10,7:10,D,"A ratio of whole numbers cannot be simplified further when the only common factor of its parts is 1.
+9:12 can be divided by 3, 8:20 by 4 and 15:5 by 5.
+7 and 10 have no common factor except 1, so 7:10 is in its simplest form.",,none,"identify_simplest:{}|15:5,7:10,8:20,9:12",94d14fba62d9af27598643106468c00fdf2bf71df3948ae208246cc24af51db0,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_13,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.identify_simplest,Decide which ratio has no common factor other than 1.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Three of these ratios can be simplified. Which one is already in its simplest form?,multiple choice (4 options),"4:14 [missed_common_factor; {""factor"":2}]
+18:27 [missed_common_factor; {""factor"":9}]
+21:35 [missed_common_factor; {""factor"":7}]
+11:6 [correct]","A) 4:14
+B) 11:6
+C) 21:35
+D) 18:27",11:6,11:6,B,"Check each ratio for a common factor other than 1.
+4:14 can be divided by 2, 18:27 by 9 and 21:35 by 7.
+11 and 6 have no common factor except 1, so 11:6 is already in its simplest form.",,none,"identify_simplest:{}|11:6,18:27,21:35,4:14",3c0bc0e0a10ae0734b799d854dd3d170fabec3abf6fcbd325cc90da3b116b4db,,,
+assessment_item,original,lc2_ks3_ratio_assessment.simplify_14,ks3_ratio.simplify,Simplifying ratios,ks3_ratio.simplify.identify_simplest,Decide which ratio has no common factor other than 1.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Four classes each wrote the ratio of pupils who walk to school to pupils who cycle. Which class's ratio is already in its simplest form?,multiple choice (4 options),"10:4 [missed_common_factor; {""factor"":2}]
+12:30 [missed_common_factor; {""factor"":6}]
+9:16 [correct]
+22:33 [missed_common_factor; {""factor"":11}]","A) 12:30
+B) 22:33
+C) 10:4
+D) 9:16",9:16,9:16,D,"A ratio is in its simplest form when its parts have no common factor except 1.
+10:4 can be divided by 2, 12:30 by 6 and 22:33 by 11.
+9 and 16 have no common factor except 1, so 9:16 is in its simplest form.",,school,"identify_simplest:{}|10:4,12:30,22:33,9:16",ccac9a66dda3e814680de5dc4ac8cc399774fcaf04abacb3d075264079050a9e,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_01,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.identify_equivalent,Recognise an equivalent ratio by checking both parts use the same scale factor.,1,mcq,1,pending_educational_review,original,none,LC-2,,assessment,Which ratio is equivalent to 3:4?,multiple choice (4 options),"5:6 [added_same_number; {""add"":2}]
+9:12 [correct]
+4:3 [reversed_order]
+6:7 [added_same_number; {""add"":3}]","A) 6:7
+B) 5:6
+C) 4:3
+D) 9:12",9:12,9:12,D,"Equivalent ratios multiply or divide both parts by the same non-zero number.
+3 × 3 = 9 and 4 × 3 = 12, so 9:12 is equivalent to 3:4.
+Adding the same number to both parts, as in 5:6 or 6:7, does not keep the ratio the same.",,none,"equivalent_choice:{ratio=[3,4]}|4:3,5:6,6:7,9:12",08c35486a095aa638d4349310e4cc511da76ada90a11aab1fd2029e0817b2431,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_02,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_up_missing,Find a missing value by multiplying the other part by the scale factor.,2,integer,1,pending_educational_review,original,none,LC-2,,assessment,A recipe uses sugar and flour in the ratio 2:5. How many grams of flour go with 8 g of sugar?,"typed whole number; unit may be typed or left out: g, gram, grams; field label: ""Flour in grams""; hint: ""Type the number of grams as a whole number. You can add g after it, or leave it out.""",,,20,20 g,,"Sugar is the first part of the ratio: 2:5 = 8:?
+The scale factor from 2 to 8 is 8 ÷ 2 = 4.
+Multiply the flour part by the same factor: 5 × 4 = 20.
+Check: 8:20 divided by 4 is 2:5.",added_same_number;multiplied_by_known_value,recipe,"missing_value:{knownIndex=0;knownValue=8;method=scale_up;ratio=[2,5]}",2b0db53a0ca86119137623ae1854b7675f3630f3a1fb355de68b775c9cffcb46,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_03,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_up_missing,Find a missing value by multiplying the other part by the scale factor.,2,integer,1,pending_educational_review,original,none,LC-2,,assessment,Yellow and blue paint are mixed in the ratio 3:7. A painter uses 28 litres of blue paint. How many litres of yellow paint are needed?,"typed whole number; unit may be typed or left out: litres, litre, l; field label: ""Yellow paint in litres""; hint: ""Type the number of litres as a whole number. You can add litres after it, or leave it out.""",,,12,12 litres,,"Blue is the second part of the ratio: 3:7 = ?:28.
+The scale factor from 7 to 28 is 28 ÷ 7 = 4.
+Multiply the yellow part by the same factor: 3 × 4 = 12.
+Check: 12:28 divided by 4 is 3:7.",added_same_number;swapped_ratio_parts,paint,"missing_value:{knownIndex=1;knownValue=28;method=scale_up;ratio=[3,7]}",33fcedee78bdc48c4cf7b6fb553933bacae55a89e67c5fcea6bd35b5c7a685c6,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_04,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_down_missing,Find a missing value by dividing the other part by the scale factor.,2,mcq,2,pending_educational_review,original,none,LC-2,"LC-2R.B R-1/A6: v1's answer (4) equalled its own scale factor (4); new numbers: factor 5, answer 4.",assessment,Complete the equivalent ratio: 15:20 = 3:?,multiple choice (4 options),"8 [subtracted_same_number; {""subtract"":12}]
+4 [correct]
+100 [multiplied_instead_of_divided]
+20 [other_part_unchanged]","A) 20
+B) 8
+C) 4
+D) 100",4,4,C,"The first part goes from 15 to 3, so it is divided by 15 ÷ 3 = 5.
+Divide the second part by the same number: 20 ÷ 5 = 4.
+So 15:20 = 3:4.
+Subtracting 12 from both parts would give 3:8, which is not equivalent.",,none,"missing_value:{knownIndex=0;knownValue=3;method=scale_down;ratio=[15,20]}|100,20,4,8",7b3145b354b8e0b2683a0a5ea1a328fa6653659c43a4dfb30417e77ed92643f5,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_05,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.simplify_then_scale,"Simplify first when there is no whole-number scale factor, then scale.",3,integer,1,pending_educational_review,original,none,LC-2,,assessment,Complete the equivalent ratio: 4:6 = 10:?,"typed whole number; field label: ""Missing number""",,,15,15,,"4 does not go into 10 exactly, so first simplify 4:6. The highest common factor of 4 and 6 is 2: 4 ÷ 2 = 2 and 6 ÷ 2 = 3, so 4:6 = 2:3.
+The scale factor from 2 to 10 is 10 ÷ 2 = 5.
+Multiply the other part by the same factor: 3 × 5 = 15.
+Check: 10:15 simplifies to 2:3, the same as 4:6.",added_same_number;other_part_unchanged,none,"missing_value:{knownIndex=0;knownValue=10;method=simplify_then_scale;ratio=[4,6]}",c074b5d8259d2fe9f4db26a35fdaf8d668d4411ac709bd87c46feb21d05b863f,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_06,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_up_missing,Find a missing value by multiplying the other part by the scale factor.,2,mcq,1,pending_educational_review,original,none,LC-2,,assessment,A pancake recipe uses 4 cups of flour for every 3 cups of milk. How many cups of milk are needed with 12 cups of flour?,multiple choice (4 options),"11 [added_same_number; {""add"":8}]
+16 [swapped_ratio_parts]
+9 [correct]
+36 [multiplied_by_known_value]","A) 16
+B) 36
+C) 9
+D) 11",9,9 cups,C,"Flour to milk is 4:3, and flour is the part you know: 4:3 = 12:?
+The scale factor from 4 to 12 is 12 ÷ 4 = 3.
+Multiply the milk part by the same factor: 3 × 3 = 9.
+Adding 8 to both parts would give 12:11, which is not equivalent to 4:3.",,recipe,"missing_value:{knownIndex=0;knownValue=12;method=scale_up;ratio=[4,3]}|11,16,36,9",1c743fa9eb12c02b4727f7eb4c6abe6213f549b02c845dcd8ee906327a19d1a7,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_07,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.identify_equivalent,Recognise an equivalent ratio by checking both parts use the same scale factor.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Which ratio is equivalent to 5:2?,multiple choice (4 options),"8:5 [added_same_number; {""add"":3}]
+15:6 [correct]
+2:5 [reversed_order]
+10:2 [multiplied_one_part_only; {""factor"":2}]","A) 2:5
+B) 10:2
+C) 15:6
+D) 8:5",15:6,15:6,C,"Equivalent ratios multiply or divide both parts by the same non-zero number.
+5 × 3 = 15 and 2 × 3 = 6, so 15:6 is equivalent to 5:2.
+10:2 doubles only the first part, and 8:5 adds 3 to both parts: neither keeps the ratio the same.",,none,"equivalent_choice:{ratio=[5,2]}|10:2,15:6,2:5,8:5",fe08a18b6b829028c445874e42fc7122e4be5d01ab1c5774c1b8488fa94a8e6b,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_08,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.identify_equivalent,Recognise an equivalent ratio by checking both parts use the same scale factor.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,A flapjack recipe uses oats and raisins in the ratio 4:1. Which of these mixes uses oats and raisins in the same ratio?,multiple choice (4 options),"12:3 [correct]
+6:3 [added_same_number; {""add"":2}]
+8:1 [multiplied_one_part_only; {""factor"":2}]
+1:4 [reversed_order]","A) 1:4
+B) 12:3
+C) 6:3
+D) 8:1",12:3,12:3,B,"The same ratio means both parts are multiplied by the same number.
+4 × 3 = 12 and 1 × 3 = 3, so 12:3 is the same ratio as 4:1.
+6:3 adds 2 to both parts, and 8:1 doubles only the oats: both change the ratio.",,recipe,"equivalent_choice:{ratio=[4,1]}|12:3,1:4,6:3,8:1",4f01558fb65293b18021946ba50bca174421c1def74d64b235e3be8f85563ea7,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_09,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.identify_equivalent,Recognise an equivalent ratio by checking both parts use the same scale factor.,1,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Which ratio is equivalent to 20:35?,multiple choice (4 options),"15:30 [subtracted_same_number; {""subtract"":5}]
+35:20 [reversed_order]
+4:7 [correct]
+4:35 [divided_one_part_only; {""divisor"":5}]","A) 4:35
+B) 35:20
+C) 15:30
+D) 4:7",4:7,4:7,D,"Equivalent ratios can also be found by dividing both parts by the same number.
+20 ÷ 5 = 4 and 35 ÷ 5 = 7, so 4:7 is equivalent to 20:35.
+15:30 subtracts 5 from both parts, and 4:35 divides only the first part: neither keeps the ratio the same.",,none,"equivalent_choice:{ratio=[20,35]}|15:30,35:20,4:35,4:7",ce4febac9d495c41578595890f020610e294e76646ada2529fc77debda7b01dc,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_10,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_up_missing,Find a missing value by multiplying the other part by the scale factor.,2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,A fruit punch mixes pineapple juice and lemonade in the ratio 3:8. How many litres of lemonade go with 15 litres of pineapple juice?,multiple choice (4 options),"20 [added_same_number; {""add"":12}]
+8 [other_part_unchanged]
+40 [correct]
+120 [multiplied_by_known_value]","A) 40
+B) 8
+C) 120
+D) 20",40,40 litres,A,"Pineapple juice is the first part of the ratio: 3:8 = 15:?
+The scale factor from 3 to 15 is 15 ÷ 3 = 5.
+Multiply the lemonade part by the same factor: 8 × 5 = 40.
+Check: 15:40 divided by 5 is 3:8.",,drinks,"missing_value:{knownIndex=0;knownValue=15;method=scale_up;ratio=[3,8]}|120,20,40,8",74420f1b3c839621c6c1bbaa4d123c612126f9f6ccb907e6db64003e0ad47534,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_11,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_down_missing,Find a missing value by dividing the other part by the scale factor.,2,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,A photo is 36 cm wide and 48 cm tall. A smaller copy has the same ratio of width to height and is 9 cm wide. How tall is the smaller copy?,"typed whole number; unit may be typed or left out: cm, centimetre, centimetres; field label: ""Height of the copy in centimetres""; hint: ""Type the number of centimetres as a whole number. You can add cm after it, or leave it out.""",,,12,12 cm,,"Width to height is 36:48, and the copy is 9 cm wide: 36:48 = 9:?
+The width goes from 36 to 9, so it is divided by 36 ÷ 9 = 4.
+Divide the height by the same number: 48 ÷ 4 = 12.
+Check: 9:12 multiplied by 4 is 36:48.",subtracted_same_number;multiplied_instead_of_divided,photos,"missing_value:{knownIndex=0;knownValue=9;method=scale_down;ratio=[36,48]}",6b6ce49bde750a78039c2a3a9cd00bd1482075d8b220a3a019381ec604ad3dc8,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_12,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_down_missing,Find a missing value by dividing the other part by the scale factor.,2,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,Complete the equivalent ratio: 42:18 = ?:3,"typed whole number; field label: ""Missing number""",,,7,7,,"The second part goes from 18 to 3, so it is divided by 18 ÷ 3 = 6.
+Divide the first part by the same number: 42 ÷ 6 = 7.
+So 42:18 = 7:3.
+Subtracting 15 from both parts would give 27:3, which is not equivalent.",subtracted_same_number;multiplied_instead_of_divided,none,"missing_value:{knownIndex=1;knownValue=3;method=scale_down;ratio=[42,18]}",c75662c54cb563dc50a439024b73f631a3f52b113b5b992fcc56f771d223d4aa,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_13,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.scale_down_missing,Find a missing value by dividing the other part by the scale factor.,2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,A builder mixes sand and cement in the ratio 30:6 by weight. A smaller batch with the same ratio uses 2 kg of cement. How many kilograms of sand does it need?,multiple choice (4 options),"30 [other_part_unchanged]
+10 [correct]
+26 [subtracted_same_number; {""subtract"":4}]
+90 [multiplied_instead_of_divided]","A) 26
+B) 10
+C) 90
+D) 30",10,10 kg,B,"Cement is the second part of the ratio: 30:6 = ?:2.
+The cement goes from 6 to 2, so it is divided by 6 ÷ 2 = 3.
+Divide the sand by the same number: 30 ÷ 3 = 10.
+Check: 10:2 multiplied by 3 is 30:6.",,building,"missing_value:{knownIndex=1;knownValue=2;method=scale_down;ratio=[30,6]}|10,26,30,90",a86f466d39037706073ba725c27829db98bf67865e2907435080a362bf2ed6ec,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_14,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.simplify_then_scale,"Simplify first when there is no whole-number scale factor, then scale.",3,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Complete the equivalent ratio: 6:14 = 9:?,multiple choice (4 options),"17 [added_same_number; {""add"":3}]
+21 [correct]
+14 [other_part_unchanged]
+126 [multiplied_by_known_value]","A) 21
+B) 14
+C) 126
+D) 17",21,21,A,"6 does not go into 9 exactly, so first simplify 6:14. The highest common factor of 6 and 14 is 2: 6 ÷ 2 = 3 and 14 ÷ 2 = 7, so 6:14 = 3:7.
+The scale factor from 3 to 9 is 9 ÷ 3 = 3.
+Multiply the other part by the same factor: 7 × 3 = 21.
+Check: 9:21 simplifies to 3:7, the same as 6:14. Adding 3 to both parts would give 9:17, which is not equivalent.",,none,"missing_value:{knownIndex=0;knownValue=9;method=simplify_then_scale;ratio=[6,14]}|126,14,17,21",eb7d49103e1ec3c5e5e1074758d9f6c163fb2b2f82239167a57c8176709a1ef2,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_15,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.simplify_then_scale,"Simplify first when there is no whole-number scale factor, then scale.",3,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,A cordial is mixed with water in the ratio 4:10. How many millilitres of water are needed for 30 ml of cordial?,"typed whole number; unit may be typed or left out: ml, millilitre, millilitres; field label: ""Water in millilitres""; hint: ""Type the number of millilitres as a whole number. You can add ml after it, or leave it out.""",,,75,75 ml,,"4 does not go into 30 exactly, so first simplify 4:10. The highest common factor of 4 and 10 is 2: 4 ÷ 2 = 2 and 10 ÷ 2 = 5, so 4:10 = 2:5.
+The scale factor from 2 to 30 is 30 ÷ 2 = 15.
+Multiply the water part by the same factor: 5 × 15 = 75.
+Check: 30:75 simplifies to 2:5, the same as 4:10.",added_same_number;multiplied_by_known_value,drinks,"missing_value:{knownIndex=0;knownValue=30;method=simplify_then_scale;ratio=[4,10]}",b6d16909cc978f8e10aff44c802cf3bbd688cf3b41fa9973a787832bd3758cdc,,,
+assessment_item,original,lc2_ks3_ratio_assessment.equivalent_16,ks3_ratio.equivalent,Equivalent ratios,ks3_ratio.equivalent.simplify_then_scale,"Simplify first when there is no whole-number scale factor, then scale.",3,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,Complete the equivalent ratio: 8:6 = ?:15,"typed whole number; field label: ""Missing number""",,,20,20,,"6 does not go into 15 exactly, so first simplify 8:6. The highest common factor of 8 and 6 is 2: 8 ÷ 2 = 4 and 6 ÷ 2 = 3, so 8:6 = 4:3.
+The scale factor from 3 to 15 is 15 ÷ 3 = 5.
+Multiply the first part by the same factor: 4 × 5 = 20.
+Check: 20:15 simplifies to 4:3, the same as 8:6.",added_same_number;other_part_unchanged,none,"missing_value:{knownIndex=1;knownValue=15;method=simplify_then_scale;ratio=[8,6]}",f14b4af55b5059de3bdd26e213f3824299c40e9d0a8b34e90b2023a1f7dcaf4b,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_01,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_part_share,"Share a total in a part:part ratio: add the parts, find one part, multiply.",2,integer,1,pending_educational_review,original,none,LC-2,,assessment,Amir and Bea share £45 in the ratio 2:7. How much does Bea get?,"typed whole number; £ may be typed before it or left out; field label: ""Bea's share in pounds""; hint: ""Type the number of pounds as a whole number. You can type £ before it, or leave it out.""",,,35,£35,,"Add the parts: 2 + 7 = 9 equal parts.
+Find one part: £45 ÷ 9 = £5.
+Bea has 7 parts: 7 × £5 = £35.
+Check: Amir gets 2 × £5 = £10, and £10 + £35 = £45.",answered_other_part;stopped_at_one_part,money,"share_part_part:{ask=1;currency=£;ratio=[2,7];total=45}",9b9cedf1b2f1461b022e2b2de1c3e98ec77d974307aeea80210425624242e119,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_02,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_part_share,"Share a total in a part:part ratio: add the parts, find one part, multiply.",2,mcq,2,pending_educational_review,original,none,LC-2,"LC-2R.B R-2: v1 distractor 120 was larger than the total; replaced by the equal-sharing misconception (36). Options changed, new exposure key.",assessment,72 stickers are shared between Cal and Dee in the ratio 5:3. How many stickers does Cal get?,multiple choice (4 options),"27 [answered_other_part]
+45 [correct]
+9 [stopped_at_one_part]
+36 [shared_equally]","A) 45
+B) 36
+C) 9
+D) 27",45,45,A,"Add the parts: 5 + 3 = 8 equal parts.
+Find one part: 72 ÷ 8 = 9 stickers.
+Cal has 5 parts: 5 × 9 = 45 stickers.
+Check: Dee gets 3 × 9 = 27, and 45 + 27 = 72. Sharing equally, 72 ÷ 2 = 36 each, ignores the ratio.",,stickers,"share_part_part:{ask=0;ratio=[5,3];total=72}|27,36,45,9",ab1f6dfe85fcb10a0246b8a91ab91351374e5cb30c41299013ddc824f4b69d6a,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_03,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_one_share,Find the total from one known share.,3,integer,1,pending_educational_review,original,none,LC-2,,assessment,Red and white paint are mixed in the ratio 2:3. Ella uses 14 litres of red paint. How many litres of paint does she make altogether?,"typed whole number; unit may be typed or left out: litres, litre, l; field label: ""Total paint in litres""; hint: ""Type the number of litres as a whole number. You can add litres after it, or leave it out.""",,,35,35 litres,,"Red is 2 parts, and Ella uses 14 litres of red.
+One part is 14 ÷ 2 = 7 litres.
+The whole mix has 2 + 3 = 5 parts.
+Altogether: 5 × 7 = 35 litres. Check: white is 3 × 7 = 21 litres, and 14 + 21 = 35.",known_share_used_as_one_part;stopped_at_other_share,paint,"share_from_one_share:{knownIndex=0;knownValue=14;ratio=[2,3]}",70f455d53c4d80c9bec1dcbc1b5c90384da196d7a3e3deaa13b86b2ab9057a1b,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_04,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_difference,Find the total from the difference between two shares.,3,mcq,1,pending_educational_review,original,none,LC-2,,assessment,Fay and Gus share some sweets in the ratio 4:7. Gus gets 18 more sweets than Fay. How many sweets are there altogether?,multiple choice (4 options),"198 [difference_used_as_one_part]
+66 [correct]
+42 [stopped_at_larger_share]
+24 [stopped_at_smaller_share]","A) 66
+B) 198
+C) 24
+D) 42",66,66,A,"Gus has 7 − 4 = 3 more parts than Fay.
+Those 3 parts are 18 sweets, so one part is 18 ÷ 3 = 6 sweets.
+Altogether there are 4 + 7 = 11 parts.
+11 × 6 = 66 sweets. Check: Fay gets 24 and Gus gets 42, and 42 − 24 = 18.",,sweets,"share_from_difference:{difference=18;ratio=[4,7]}|198,24,42,66",9a1a5e766a2cd891a54aff019cd7672bdd0a5caa6edf2a2f0ff7a4ecb58b3290,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_05,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_whole_share,Find a part of a whole from a part:whole ratio without adding the parts.,2,integer,1,pending_educational_review,original,none,LC-2,,assessment,"In a bag, the ratio of green counters to all the counters is 2:9. There are 54 counters. How many are green?","typed whole number; field label: ""Number of green counters""",,,12,12,,"2:9 compares green with all the counters: it is part:whole. The 9 already stands for the whole bag, so do not add the parts.
+One part is 54 ÷ 9 = 6 counters.
+Green is 2 parts: 2 × 6 = 12 counters.
+Check: the other 9 − 2 = 7 parts are 7 × 6 = 42 counters, and 12 + 42 = 54.",added_parts_for_part_whole;answered_other_part,counters,"share_part_whole:{partWhole=[2,9];total=54}",0d2fd92f7505cc1cc74ece60a7335ec4c3d902a95de06b763ccb1cda26f59bfd,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_06,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_whole_share,Find a part of a whole from a part:whole ratio without adding the parts.,2,mcq,1,pending_educational_review,original,none,LC-2,,assessment,The ratio of pupils who walk to school to all the pupils in a school is 3:10. There are 240 pupils. How many walk to school?,multiple choice (4 options),"168 [answered_other_part]
+80 [divided_by_part]
+72 [correct]
+24 [stopped_at_one_part]","A) 24
+B) 168
+C) 72
+D) 80",72,72,C,"3:10 is part:whole: the 10 stands for all the pupils.
+One part is 240 ÷ 10 = 24 pupils.
+Pupils who walk are 3 parts: 3 × 24 = 72.
+Check: the pupils who do not walk are the other 10 − 3 = 7 parts, so 7 × 24 = 168 pupils, and 72 + 168 = 240.",,school,"share_part_whole:{partWhole=[3,10];total=240}|168,24,72,80",82d5a87cd2f267300f532cd749753b33458cd4e83376654477352bd8462346fc,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_07,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_part_share,"Share a total in a part:part ratio: add the parts, find one part, multiply.",2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,A charity splits £84 between two projects in the ratio 3:4. How much does the second project get?,multiple choice (4 options),"36 [answered_other_part]
+42 [shared_equally]
+48 [correct]
+12 [stopped_at_one_part]","A) £36
+B) £42
+C) £12
+D) £48",48,£48,D,"Add the parts: 3 + 4 = 7 equal parts.
+Find one part: £84 ÷ 7 = £12.
+The second project has 4 parts: 4 × £12 = £48.
+Check: the first project gets 3 × £12 = £36, and £36 + £48 = £84.",,money,"share_part_part:{ask=1;currency=£;ratio=[3,4];total=84}|12,36,42,48",4bc3ea08142155fb68ec75e10d349735d0b31b8e71acb8453ee0278f020a1606,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_08,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_part_share,"Share a total in a part:part ratio: add the parts, find one part, multiply.",2,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,A ribbon 99 cm long is cut into two pieces in the ratio 5:6. How long is the longer piece?,"typed whole number; unit may be typed or left out: cm, centimetre, centimetres; field label: ""Longer piece in centimetres""; hint: ""Type the number of centimetres as a whole number. You can add cm after it, or leave it out.""",,,54,54 cm,,"Add the parts: 5 + 6 = 11 equal parts.
+Find one part: 99 ÷ 11 = 9 cm.
+The longer piece has 6 parts: 6 × 9 = 54 cm.
+Check: the shorter piece is 5 × 9 = 45 cm, and 45 + 54 = 99.",answered_other_part;stopped_at_one_part;shared_equally,crafts,"share_part_part:{ask=1;ratio=[5,6];total=99}",f77c14526d50b90725341ebb5a2f00ef7129b7253691353bbe5709ddb02ff426,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_09,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_whole_share,Find a part of a whole from a part:whole ratio without adding the parts.,2,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,"In a survey of 120 people, the ratio of people who chose cycling to all the people asked is 5:12. How many people chose cycling?",multiple choice (4 options),"70 [answered_other_part]
+50 [correct]
+10 [stopped_at_one_part]
+24 [divided_by_part]","A) 10
+B) 50
+C) 24
+D) 70",50,50,B,"5:12 is part:whole: the 12 already stands for all the people asked, so do not add the parts.
+One part is 120 ÷ 12 = 10 people.
+Cycling is 5 parts: 5 × 10 = 50 people.
+Check: the people who did not choose cycling are the other 12 − 5 = 7 parts, so 7 × 10 = 70 people, and 50 + 70 = 120.",,survey,"share_part_whole:{partWhole=[5,12];total=120}|10,24,50,70",a884b5ed9a681d3064fd729550d7c74d2e18e8aa0fba55885002c97c0da11480,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_10,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.part_whole_share,Find a part of a whole from a part:whole ratio without adding the parts.,2,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,The ratio of the painted length of a fence to the whole fence is 4:7. The fence is 63 m long. How many metres are painted?,"typed whole number; unit may be typed or left out: m, metre, metres; field label: ""Painted length in metres""; hint: ""Type the number of metres as a whole number. You can add m after it, or leave it out.""",,,36,36 m,,"4:7 is part:whole: the 7 stands for the whole fence, so do not add the parts.
+One part is 63 ÷ 7 = 9 m.
+The painted length is 4 parts: 4 × 9 = 36 m.
+Check: the unpainted length is 63 − 36 = 27 m, which is 3 parts.",added_parts_for_part_whole;answered_other_part,garden,"share_part_whole:{partWhole=[4,7];total=63}",8c5e24fad4f2be6ad3be63eec3262a1f5e1d10e8cd4ca04a2cdf4081acc82348,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_11,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_one_share,Find the total from one known share.,3,mcq,2,pending_educational_review,original,none,LC-2R.B,"LC-2R.D C-11: wording only (an unnamed cook was ""she""; now ""the cook""). Same numbers and options, so the exposure key is unchanged (D-11).",assessment,A crumble topping mixes flour and oats in the ratio 3:5. A cook uses 25 g of oats. How many grams of topping does the cook make altogether?,multiple choice (4 options),"15 [stopped_at_other_share]
+40 [correct]
+200 [known_share_used_as_one_part]
+5 [stopped_at_one_part]","A) 5
+B) 200
+C) 15
+D) 40",40,40 g,D,"Oats are 5 parts, and the cook uses 25 g of oats.
+One part is 25 ÷ 5 = 5 g.
+The whole topping has 3 + 5 = 8 parts.
+Altogether: 8 × 5 = 40 g. Check: flour is 3 × 5 = 15 g, and 15 + 25 = 40.",,cooking,"share_from_one_share:{knownIndex=1;knownValue=25;ratio=[3,5]}|15,200,40,5",0720a2985001b9980072c8df6514878e2e2776df05d845f1fb07aee84030dad2,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_12,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_one_share,Find the total from one known share.,3,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,"In a school orchestra, the ratio of string players to wind players is 7:4. There are 28 string players. How many string and wind players are there altogether?","typed whole number; field label: ""Number of string and wind players""",,,44,44,,"String players are 7 parts, and there are 28 of them.
+One part is 28 ÷ 7 = 4 players.
+Altogether there are 7 + 4 = 11 parts.
+11 × 4 = 44 players. Check: wind players are 4 × 4 = 16, and 28 + 16 = 44.",stopped_at_other_share;known_share_used_as_one_part,music,"share_from_one_share:{knownIndex=0;knownValue=28;ratio=[7,4]}",b5b830fecf53620fcafc4d613ead980f0573a75e74b80ea38e3e8ef768f61d95,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_13,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_one_share,Find the total from one known share.,3,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,Lena and Omar share the money in a savings jar in the ratio 5:2. Omar gets £18. How much money was in the jar?,multiple choice (4 options),"63 [correct]
+45 [stopped_at_other_share]
+9 [stopped_at_one_part]
+126 [known_share_used_as_one_part]","A) £126
+B) £45
+C) £9
+D) £63",63,£63,D,"Omar has 2 parts, and he gets £18.
+One part is £18 ÷ 2 = £9.
+The whole jar has 5 + 2 = 7 parts.
+Altogether: 7 × £9 = £63. Check: Lena gets 5 × £9 = £45, and £45 + £18 = £63.",,money,"share_from_one_share:{currency=£;knownIndex=1;knownValue=18;ratio=[5,2]}|126,45,63,9",9216e25d6162ec447798128e66cd901d3eccd893f8ce68c962b90fa4c6814097,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_14,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_difference,Find the total from the difference between two shares.,3,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,Pip and Rio collect shells in the ratio 2:5. Rio collects 21 more shells than Pip. How many shells do they collect altogether?,"typed whole number; field label: ""Number of shells altogether""",,,49,49,,"Rio has 5 − 2 = 3 more parts than Pip.
+Those 3 parts are 21 shells, so one part is 21 ÷ 3 = 7 shells.
+Altogether there are 2 + 5 = 7 parts.
+7 × 7 = 49 shells. Check: Pip collects 14 and Rio collects 35, and 35 − 14 = 21.",difference_used_as_one_part;stopped_at_larger_share,nature,"share_from_difference:{difference=21;ratio=[2,5]}",4a6ab21d9d54f433b8509fcf37d4bae6726838c00cb0a960b705c2c3cfa053a6,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_15,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_difference,Find the total from the difference between two shares.,3,mcq,1,pending_educational_review,original,none,LC-2R.B,,assessment,A bag holds red and green counters in the ratio 9:4. There are 30 more red counters than green counters. How many counters are in the bag?,multiple choice (4 options),"54 [stopped_at_larger_share]
+78 [correct]
+390 [difference_used_as_one_part]
+24 [stopped_at_smaller_share]","A) 54
+B) 78
+C) 24
+D) 390",78,78,B,"Red has 9 − 4 = 5 more parts than green.
+Those 5 parts are 30 counters, so one part is 30 ÷ 5 = 6 counters.
+The bag holds 9 + 4 = 13 parts.
+13 × 6 = 78 counters. Check: 54 red and 24 green, and 54 − 24 = 30.",,counters,"share_from_difference:{difference=30;ratio=[9,4]}|24,390,54,78",773356997cc5104db0cd601ecc30b27087128f24c50d1af2eaad26d90a8e1af4,,,
+assessment_item,original,lc2_ks3_ratio_assessment.share_16,ks3_ratio.share,Sharing in a ratio,ks3_ratio.share.total_from_difference,Find the total from the difference between two shares.,3,integer,1,pending_educational_review,original,none,LC-2R.B,,assessment,Tia and Uma share some money in the ratio 3:8. Uma gets £35 more than Tia. How much money do they share altogether?,"typed whole number; £ may be typed before it or left out; field label: ""Total amount in pounds""; hint: ""Type the number of pounds as a whole number. You can type £ before it, or leave it out.""",,,77,£77,,"Uma has 8 − 3 = 5 more parts than Tia.
+Those 5 parts are £35, so one part is £35 ÷ 5 = £7.
+Altogether there are 3 + 8 = 11 parts.
+11 × £7 = £77. Check: Tia gets £21 and Uma gets £56, and £56 − £21 = £35.",difference_used_as_one_part;stopped_at_larger_share,money,"share_from_difference:{currency=£;difference=35;ratio=[3,8]}",fbb8542645e0412b9e6fe5833321b515810a1c0b477357b0002e240ca10e3b83,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q01,ks3_ratio.share,Sharing in a ratio,,,1,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_003a412057,,,practice_only,"The ratio of red to blue is 4:6. If there are 50 beads in total, how many are red?",multiple choice (bank),"15
+20
+30
+25","15
+20
+30
+25",20,20,B,"Red has 4 parts and blue has 6 parts, so there are 4 + 6 = 10 equal parts altogether.
+Share the total equally between the parts: one part is 50 ÷ 10 = 5 beads.
+Red is 4 parts, so red has 4 × 5 = 20 beads.
+Check: blue is 6 × 5 = 30 beads, and 20 + 30 = 50, which matches the total.
+Tip: 4:6 simplifies to 2:3. Using 2 + 3 = 5 parts gives the same answer, because each of those parts is 50 ÷ 5 = 10 beads and 2 × 10 = 20.",,,,3d8fb5ac5d504c24bef6930dfad5e7ade40126b50f9c088d31726f3e07b3b31a,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q02,ks3_ratio.share,Sharing in a ratio,,,1,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_004d945677,,,practice_only,"The ratio of red to blue is 2:4. If there are 90 beads in total, how many are red?",multiple choice (bank),"15
+60
+45
+30","15
+60
+45
+30",30,30,D,"Red has 2 parts and blue has 4 parts, so there are 2 + 4 = 6 equal parts altogether.
+Share the total equally between the parts: one part is 90 ÷ 6 = 15 beads.
+Red is 2 parts, so red has 2 × 15 = 30 beads.
+Check: blue is 4 × 15 = 60 beads, and 30 + 60 = 90, which matches the total.
+Tip: 2:4 simplifies to 1:2. Using 1 + 2 = 3 parts gives the same answer, because each of those parts is 90 ÷ 3 = 30 beads and 1 × 30 = 30.",,,,9b3974ee48985db98e6648ee2f07f4655cde1d4bd0d613ce3b2821e02aa4932c,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q03,ks3_ratio.share,Sharing in a ratio,,,1,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_01310f1cd3,,,practice_only,"The ratio of red to blue is 5:4. If there are 72 beads in total, how many are red?",multiple choice (bank),"32
+41
+40
+48","32
+41
+40
+48",40,40,C,"Red has 5 parts and blue has 4 parts, so there are 5 + 4 = 9 equal parts altogether.
+Share the total equally between the parts: one part is 72 ÷ 9 = 8 beads.
+Red is 5 parts, so red has 5 × 8 = 40 beads.
+Check: blue is 4 × 8 = 32 beads, and 40 + 32 = 72, which matches the total.",,,,2f80ae84cd464f366d8ce7d138cb846c79bad864496d026a87bd8fdd117f723b,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q04,ks3_ratio.share,Sharing in a ratio,,,2,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_0075a7c05e,,,practice_only,"The ratio of red to blue is 3:5. If there are 32 beads in total, how many are red?",multiple choice (bank),"8
+12
+20
+16","8
+12
+20
+16",12,12,B,"Red has 3 parts and blue has 5 parts, so there are 3 + 5 = 8 equal parts altogether.
+Share the total equally between the parts: one part is 32 ÷ 8 = 4 beads.
+Red is 3 parts, so red has 3 × 4 = 12 beads.
+Check: blue is 5 × 4 = 20 beads, and 12 + 20 = 32, which matches the total.",,,,6211a8c545a4df5af1d3cc141df4cf0f9864eeebc9244b9b4705e22d12af21e7,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q05,ks3_ratio.share,Sharing in a ratio,,,2,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_00a60910bc,,,practice_only,"The ratio of red to blue is 7:6. If there are 52 beads in total, how many are red?",multiple choice (bank),"32
+30
+24
+28","32
+30
+24
+28",28,28,D,"Red has 7 parts and blue has 6 parts, so there are 7 + 6 = 13 equal parts altogether.
+Share the total equally between the parts: one part is 52 ÷ 13 = 4 beads.
+Red is 7 parts, so red has 7 × 4 = 28 beads.
+Check: blue is 6 × 4 = 24 beads, and 28 + 24 = 52, which matches the total.",,,,ea7dac9dc8401868aa22be8c39c09a28d181db1c641c924f69b6db3fd0b82146,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q06,ks3_ratio.share,Sharing in a ratio,,,2,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_00dff1a248,,,practice_only,"The ratio of red to blue is 4:5. If there are 36 beads in total, how many are red?",multiple choice (bank),"12
+16
+20
+17","12
+16
+20
+17",16,16,B,"Red has 4 parts and blue has 5 parts, so there are 4 + 5 = 9 equal parts altogether.
+Share the total equally between the parts: one part is 36 ÷ 9 = 4 beads.
+Red is 4 parts, so red has 4 × 4 = 16 beads.
+Check: blue is 5 × 4 = 20 beads, and 16 + 20 = 36, which matches the total.",,,,5dabe23853c54fa570cf31b78e96d2317f38b3dd43f0991c643e6a64597a7ed2,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q07,ks3_ratio.share,Sharing in a ratio,,,2,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_02b379bb44,,,practice_only,"The ratio of red to blue is 5:6. If there are 33 beads in total, how many are red?",multiple choice (bank),"12
+18
+15
+13","12
+18
+15
+13",15,15,C,"Red has 5 parts and blue has 6 parts, so there are 5 + 6 = 11 equal parts altogether.
+Share the total equally between the parts: one part is 33 ÷ 11 = 3 beads.
+Red is 5 parts, so red has 5 × 3 = 15 beads.
+Check: blue is 6 × 3 = 18 beads, and 15 + 18 = 33, which matches the total.",,,,68855f5b049b13a7301a706b2ddee19fba67964206ac5539dfc6842b80409c6c,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q08,ks3_ratio.share,Sharing in a ratio,,,3,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_009576adb9,,,practice_only,"The ratio of red to blue is 8:6. If there are 140 beads in total, how many are red?",multiple choice (bank),"80
+60
+70
+90","80
+60
+70
+90",80,80,A,"Red has 8 parts and blue has 6 parts, so there are 8 + 6 = 14 equal parts altogether.
+Share the total equally between the parts: one part is 140 ÷ 14 = 10 beads.
+Red is 8 parts, so red has 8 × 10 = 80 beads.
+Check: blue is 6 × 10 = 60 beads, and 80 + 60 = 140, which matches the total.
+Tip: 8:6 simplifies to 4:3. Using 4 + 3 = 7 parts gives the same answer, because each of those parts is 140 ÷ 7 = 20 beads and 4 × 20 = 80.",,,,b5ad97255cce14bdb1081a4503762a1249e0779f7af8334e81326c43b6da1f53,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q09,ks3_ratio.share,Sharing in a ratio,,,3,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_02850259e9,,,practice_only,"The ratio of red to blue is 4:9. If there are 156 beads in total, how many are red?",multiple choice (bank),"108
+60
+48
+36","108
+60
+48
+36",48,48,C,"Red has 4 parts and blue has 9 parts, so there are 4 + 9 = 13 equal parts altogether.
+Share the total equally between the parts: one part is 156 ÷ 13 = 12 beads.
+Red is 4 parts, so red has 4 × 12 = 48 beads.
+Check: blue is 9 × 12 = 108 beads, and 48 + 108 = 156, which matches the total.",,,,ef4c67638f917c93893c836689084845593d36ec400feb2312cfb2324ce6d46e,,,
+legacy_practice,legacy_bank_unresolved_c6,lc1_ks3_ratio_foundations.practice.q10,ks3_ratio.share,Sharing in a ratio,,,3,mcq,,unresolved_c6,unknown,KS3 question bank: ks3_ratio_proportion_03739df2f5,,,practice_only,"The ratio of red to blue is 5:8. If there are 130 beads in total, how many are red?",multiple choice (bank),"60
+50
+40
+80","60
+50
+40
+80",50,50,B,"Red has 5 parts and blue has 8 parts, so there are 5 + 8 = 13 equal parts altogether.
+Share the total equally between the parts: one part is 130 ÷ 13 = 10 beads.
+Red is 5 parts, so red has 5 × 10 = 50 beads.
+Check: blue is 8 × 10 = 80 beads, and 50 + 80 = 130, which matches the total.",,,,f01f95afbb51dde44b1d26d88071863dfb4b384cd39c9aa6b30d24150014bda8,,,

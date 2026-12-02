@@ -57,6 +57,7 @@ flutter:
     - assets/packs/fr-CH/
     - assets/packs/it-CH/
     - assets/config/
+    - assets/lessons/
     - assets/discovery_illustrations/
     - assets/ldtk/
     - assets/manim_static/

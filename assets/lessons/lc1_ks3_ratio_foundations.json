@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "lc1_ks3_ratio_foundations",
+  "contentVersion": 6,
+  "reviewStatus": "pending_educational_review",
+  "curriculumMapping": "england_national_curriculum",
+  "topicId": "ratio_proportion",
+  "stage": "KS3",
+  "curriculumObjectiveIds": [
+    "eng_nc.ks3.ratio.notation_and_simplest_form",
+    "eng_nc.ks3.ratio.divide_in_a_ratio"
+  ],
+  "curriculumObjectiveIdAuthority": "app_internal",
+  "curriculumCoverage": {
+    "eng_nc.ks3.ratio.notation_and_simplest_form": "partial",
+    "eng_nc.ks3.ratio.divide_in_a_ratio": "partial"
+  },
+  "provenance": {
+    "authorship": "original",
+    "sources": [],
+    "note": "Explanations, worked examples and practice explanations were written for this app. No book, extract or third-party resource was used. The practice questions themselves are referenced, unchanged, from the existing KS3 practice pack."
+  },
+  "textLocales": [
+    "en-GB"
+  ],
+  "objectives": [
+    {
+      "id": "ks3_ratio.notation",
+      "curriculumObjectiveId": "eng_nc.ks3.ratio.notation_and_simplest_form"
+    },
+    {
+      "id": "ks3_ratio.simplify",
+      "curriculumObjectiveId": "eng_nc.ks3.ratio.notation_and_simplest_form"
+    },
+    {
+      "id": "ks3_ratio.equivalent",
+      "curriculumObjectiveId": "eng_nc.ks3.ratio.notation_and_simplest_form"
+    },
+    {
+      "id": "ks3_ratio.share",
+      "curriculumObjectiveId": "eng_nc.ks3.ratio.divide_in_a_ratio"
+    }
+  ],
+  "prerequisites": [
+    {
+      "id": "number.times_tables_and_division",
+      "topicId": "number_place_value"
+    },
+    {
+      "id": "number.common_factors",
+      "topicId": "number_place_value"
+    },
+    {
+      "id": "measures.metric_and_time_units",
+      "topicId": "geometry_measures"
+    }
+  ],
+  "sections": [
+    {
+      "id": "notation",
+      "objectiveIds": [
+        "ks3_ratio.notation"
+      ]
+    },
+    {
+      "id": "simplify",
+      "objectiveIds": [
+        "ks3_ratio.simplify"
+      ]
+    },
+    {
+      "id": "equivalent",
+      "objectiveIds": [
+        "ks3_ratio.equivalent"
+      ],
+      "studioLinkIds": [
+        "ratio_foundations"
+      ]
+    },
+    {
+      "id": "share",
+      "objectiveIds": [
+        "ks3_ratio.share"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "id": "we1_simplify",
+      "objectiveIds": [
+        "ks3_ratio.notation",
+        "ks3_ratio.simplify"
+      ],
+      "check": {
+        "kind": "simplify",
+        "ratio": [
+          18,
+          24
+        ],
+        "commonFactor": 6,
+        "result": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "we2_equivalent",
+      "objectiveIds": [
+        "ks3_ratio.equivalent"
+      ],
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          2,
+          7
+        ],
+        "knownPartIndex": 0,
+        "knownValue": 10,
+        "scaleFactor": 5,
+        "result": [
+          10,
+          35
+        ]
+      }
+    },
+    {
+      "id": "we3_share",
+      "objectiveIds": [
+        "ks3_ratio.share"
+      ],
+      "check": {
+        "kind": "share",
+        "ratio": [
+          5,
+          3
+        ],
+        "total": 96,
+        "onePart": 12,
+        "result": [
+          60,
+          36
+        ]
+      }
+    },
+    {
+      "id": "we4_part_whole_to_part_part",
+      "objectiveIds": [
+        "ks3_ratio.notation"
+      ],
+      "check": {
+        "kind": "part_whole_to_part_part",
+        "partWhole": [
+          7,
+          12
+        ],
+        "result": [
+          7,
+          5
+        ]
+      }
+    },
+    {
+      "id": "we5_units",
+      "objectiveIds": [
+        "ks3_ratio.simplify"
+      ],
+      "check": {
+        "kind": "simplify_units",
+        "quantities": [
+          {
+            "value": 250,
+            "unit": "g"
+          },
+          {
+            "value": 4,
+            "unit": "kg"
+          }
+        ],
+        "toUnit": "g",
+        "factor": 1000,
+        "ratio": [
+          250,
+          4000
+        ],
+        "commonFactor": 250,
+        "result": [
+          1,
+          16
+        ]
+      }
+    },
+    {
+      "id": "we6_total_from_one_share",
+      "objectiveIds": [
+        "ks3_ratio.share"
+      ],
+      "check": {
+        "kind": "share_from_one_share",
+        "ratio": [
+          7,
+          8
+        ],
+        "knownIndex": 1,
+        "knownValue": 184,
+        "unit": "g",
+        "onePart": 23,
+        "total": 345,
+        "result": [
+          161,
+          184
+        ]
+      }
+    },
+    {
+      "id": "we7_total_from_difference",
+      "objectiveIds": [
+        "ks3_ratio.share"
+      ],
+      "check": {
+        "kind": "share_from_difference",
+        "ratio": [
+          9,
+          5
+        ],
+        "difference": 76,
+        "unit": "cm",
+        "onePart": 19,
+        "total": 266,
+        "result": [
+          171,
+          95
+        ]
+      }
+    }
+  ],
+  "practice": {
+    "setId": "lc1_ks3_ratio_foundations.practice_v1",
+    "objectiveId": "ks3_ratio.share",
+    "sourcePackId": "ks3",
+    "sourceStage": "KS3",
+    "sourceTopicId": "ratio_proportion",
+    "sourceLocale": "en-GB",
+    "selectionRule": "lc1_v1: valid arithmetic; one record per stem; one record per simplified ratio; difficulty quota 3/4/3 walked by id; no repeated total",
+    "evidenceRole": "practice_only",
+    "evidenceRoleReason": "provenance_unresolved_c6",
+    "items": [
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q01",
+        "sourceQuestionId": "ks3_ratio_proportion_003a412057"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q02",
+        "sourceQuestionId": "ks3_ratio_proportion_004d945677"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q03",
+        "sourceQuestionId": "ks3_ratio_proportion_01310f1cd3"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q04",
+        "sourceQuestionId": "ks3_ratio_proportion_0075a7c05e"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q05",
+        "sourceQuestionId": "ks3_ratio_proportion_00a60910bc"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q06",
+        "sourceQuestionId": "ks3_ratio_proportion_00dff1a248"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q07",
+        "sourceQuestionId": "ks3_ratio_proportion_02b379bb44"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q08",
+        "sourceQuestionId": "ks3_ratio_proportion_009576adb9"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q09",
+        "sourceQuestionId": "ks3_ratio_proportion_02850259e9"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q10",
+        "sourceQuestionId": "ks3_ratio_proportion_03739df2f5"
+      }
+    ],
+    "sessions": [
+      [
+        "lc1_ks3_ratio_foundations.practice.q01",
+        "lc1_ks3_ratio_foundations.practice.q02",
+        "lc1_ks3_ratio_foundations.practice.q04",
+        "lc1_ks3_ratio_foundations.practice.q05",
+        "lc1_ks3_ratio_foundations.practice.q08"
+      ],
+      [
+        "lc1_ks3_ratio_foundations.practice.q03",
+        "lc1_ks3_ratio_foundations.practice.q06",
+        "lc1_ks3_ratio_foundations.practice.q07",
+        "lc1_ks3_ratio_foundations.practice.q09",
+        "lc1_ks3_ratio_foundations.practice.q10"
+      ]
+    ]
+  },
+  "studioLinks": [
+    {
+      "id": "ratio_foundations",
+      "route": "/topics/hub/ratio-foundations",
+      "objectiveIds": [
+        "ks3_ratio.equivalent"
+      ]
+    }
+  ]
+}

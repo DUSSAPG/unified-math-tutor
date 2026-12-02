@@ -5,13 +5,17 @@ import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
 import '../../app/safe_navigation.dart';
 import '../../models/interactive_lab_id.dart';
+import '../../models/lesson/lesson.dart';
 import '../../services/curriculum_service.dart';
+import '../../services/lesson_availability_service.dart';
+import '../../services/lesson_catalog_service.dart';
 import '../../services/pack_registry_service.dart';
 import '../../services/topic_capability_resolver.dart';
 import '../../services/topic_catalog_service.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../widgets/shared/section_label.dart';
+import '../lessons/lesson_widgets.dart' show lessonPath;
 
 /// Gate for the Year 8 Ratio & Proportion "Ratio scaling foundations"
 /// vertical slice's Hub card — true only for the exact topic/stage this
@@ -62,6 +66,15 @@ class _TopicLearningHubScreenState extends State<TopicLearningHubScreen> {
   late String _stage = CurriculumService.instance.stage;
   late Future<List<TopicActivityCapability>> _capabilitiesFuture =
       TopicCapabilityResolver.resolve(topicId: widget.topicId, stage: _stage);
+  late Future<List<LessonIndexEntry>> _lessonsFuture = _loadLessons();
+
+  // LC-1: lessons come from the lesson index by (topicId, stage), so no
+  // topic is hard-coded here. Only lessons the availability policy allows in
+  // this build get a card (LC-2 safety gate). A failed load shows no lesson.
+  Future<List<LessonIndexEntry>> _loadLessons() =>
+      LessonAvailabilityService.instance
+          .availableLessonsFor(topicId: widget.topicId, stage: _stage)
+          .catchError((Object _) => const <LessonIndexEntry>[]);
 
   void _selectStage(String stage) {
     if (stage == _stage) return;
@@ -71,6 +84,7 @@ class _TopicLearningHubScreenState extends State<TopicLearningHubScreen> {
         topicId: widget.topicId,
         stage: _stage,
       );
+      _lessonsFuture = _loadLessons();
     });
   }
 
@@ -144,6 +158,27 @@ class _TopicLearningHubScreenState extends State<TopicLearningHubScreen> {
                     onSelected: _selectStage,
                   ),
                   const SizedBox(height: AppSpacing.lg),
+                  FutureBuilder<List<LessonIndexEntry>>(
+                    key: ValueKey('lessons-${widget.topicId}-$_stage'),
+                    future: _lessonsFuture,
+                    builder: (context, snapshot) {
+                      final lessons = snapshot.data ?? const [];
+                      if (lessons.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SectionLabel(text: l10n.lessonHubSectionTitle),
+                          const SizedBox(height: 10),
+                          for (final entry in lessons)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _LessonCard(entry: entry),
+                            ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                      );
+                    },
+                  ),
                   FutureBuilder<List<TopicActivityCapability>>(
                     key: ValueKey('${widget.topicId}-$_stage'),
                     future: _capabilitiesFuture,
@@ -539,6 +574,116 @@ class _RatioFoundationsCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// LC-1 lesson card. Its title is the lesson's own (localised where text
+/// exists); it opens the lesson with push() on the Topics branch, the same
+/// pattern as [_RatioFoundationsCard], so Back returns to this Hub.
+class _LessonCard extends StatefulWidget {
+  const _LessonCard({required this.entry});
+
+  final LessonIndexEntry entry;
+
+  @override
+  State<_LessonCard> createState() => _LessonCardState();
+}
+
+class _LessonCardState extends State<_LessonCard> {
+  Future<Lesson>? _lesson;
+  Locale? _locale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_lesson == null || locale != _locale) {
+      _locale = locale;
+      _lesson = LessonCatalogService.instance.load(
+        widget.entry.lessonId,
+        locale,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    return FutureBuilder<Lesson>(
+      future: _lesson,
+      builder: (context, snapshot) {
+        final lesson = snapshot.data;
+        if (lesson == null) return const SizedBox.shrink();
+        return Semantics(
+          button: true,
+          label: lesson.title,
+          hint: l10n.lessonHubCardReason,
+          excludeSemantics: true,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: ValueKey('topicHubLessonCard-${lesson.lessonId}'),
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => context.push(lessonPath(lesson.lessonId)),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.cardSurface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.divider),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: colors.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.school_outlined,
+                        color: colors.accent,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            lesson.title,
+                            style: TextStyle(
+                              color: colors.primaryText,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.lessonHubCardReason,
+                            style: TextStyle(
+                              color: colors.secondaryText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: colors.tertiaryText),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

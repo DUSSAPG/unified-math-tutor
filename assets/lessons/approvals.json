@@ -1,0 +1,5 @@
+{
+  "schema": "lesson-educational-approvals/v1",
+  "description": "Recorded educational approvals for structured lessons. Empty: no lesson is educationally approved. A record may be added only from a real review by an authorised educator, completed on the LC-2R.E review form (or its successor) against the exact content hash; never fabricated, never from the content's own reviewStatus field. See docs/content/LC2_INTEGRATION_SAFETY_GATE.md for the record format.",
+  "records": []
+}

@@ -10497,6 +10497,404 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'~{seconds} seconds'**
   String onboardingTimeEstimateSeconds(int seconds);
+
+  /// Topic Learning Hub section heading above the lesson card (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get lessonHubSectionTitle;
+
+  /// Topic Learning Hub lesson card subtitle (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Explanations, worked examples and practice'**
+  String get lessonHubCardReason;
+
+  /// Shown on a lesson whose content has not yet been independently reviewed (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Draft lesson: awaiting educational review'**
+  String get lessonReviewPendingLabel;
+
+  /// Shown when the lesson text is not written in the learner's language (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson is currently only available in English.'**
+  String get lessonEnglishContentNotice;
+
+  /// Lesson screen heading above the learning objectives (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'You will learn to'**
+  String get lessonObjectivesHeading;
+
+  /// Lesson screen heading above the prerequisites (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get lessonPrerequisitesHeading;
+
+  /// Label for the key point box in a lesson section (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Key point'**
+  String get lessonKeyPointLabel;
+
+  /// Lesson screen button that opens the worked examples (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Worked examples'**
+  String get lessonWorkedExamplesButton;
+
+  /// Button that opens the lesson practice (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Practise'**
+  String get lessonPracticeButton;
+
+  /// Button on a lesson section that opens a linked Studio activity (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Open activity'**
+  String get lessonStudioLinkButton;
+
+  /// Shown on a lesson the learner has finished (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson completed'**
+  String get lessonCompletedLabel;
+
+  /// Label for one step of a worked example (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String lessonStepLabel(int number);
+
+  /// Label before the final answer of a worked example (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get lessonAnswerLabel;
+
+  /// Button at the end of the worked examples that records the lesson as finished and opens practice (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Finish lesson and practise'**
+  String get lessonFinishAndPractise;
+
+  /// Button that returns from lesson practice or results to the lesson (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Back to lesson'**
+  String get lessonBackToLesson;
+
+  /// App bar title of the lesson practice screen (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson practice'**
+  String get lessonPracticeTitle;
+
+  /// Progress through a lesson practice session (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String lessonPracticeProgress(int current, int total);
+
+  /// Lesson practice button that marks the chosen answer (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Check answer'**
+  String get lessonPracticeCheck;
+
+  /// Lesson practice button that moves to the next question (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Next question'**
+  String get lessonPracticeNext;
+
+  /// Lesson practice button after the last question (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get lessonPracticeSeeResults;
+
+  /// Feedback after a correct lesson practice answer (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get lessonAnswerCorrect;
+
+  /// Feedback after an incorrect lesson practice answer (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. The correct answer is {answer}.'**
+  String lessonAnswerIncorrect(String answer);
+
+  /// Accessibility value on the correct option after Check (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get lessonOptionCorrect;
+
+  /// Accessibility value on the learner's incorrect option after Check (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get lessonOptionYourAnswer;
+
+  /// Heading above the step-by-step explanation in lesson practice (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'How to work it out'**
+  String get lessonExplanationHeading;
+
+  /// Shown when none of a lesson's practice questions can be loaded (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Practice for this lesson is not available right now.'**
+  String get lessonPracticeUnavailable;
+
+  /// Heading of the lesson practice results (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get lessonResultsTitle;
+
+  /// Score on the lesson practice results (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} correct'**
+  String lessonResultsScore(int correct, int total);
+
+  /// Heading of the per-objective evidence list on lesson practice results (LC-1R)
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence by objective'**
+  String get lessonEvidenceHeading;
+
+  /// Objective evidence state: no counted evidence for this objective yet (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Not assessed yet'**
+  String get lessonEvidenceNotAssessed;
+
+  /// Objective evidence state: some counted answers, too few to judge (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Started: not enough evidence yet'**
+  String get lessonEvidenceAttempted;
+
+  /// Objective evidence state: enough evidence to judge, threshold not met (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Developing'**
+  String get lessonEvidenceDeveloping;
+
+  /// Objective evidence state: the policy threshold is met by the lesson's own practice; provisional, not a mastery claim (LC-2R.C wording; was "Threshold met for now")
+  ///
+  /// In en, this message translates to:
+  /// **'Shown so far'**
+  String get lessonEvidenceThresholdMet;
+
+  /// Objective evidence state: threshold met before but not by the current evidence (LC-2R.C wording; was "Check again", which read like an instruction)
+  ///
+  /// In en, this message translates to:
+  /// **'Needs another try'**
+  String get lessonEvidenceReassessment;
+
+  /// Counted evidence for one objective on lesson results (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Question types answered first time: {correct} right out of {counted}'**
+  String lessonEvidenceCounts(int correct, int counted);
+
+  /// Explains the evidence threshold used on lesson practice results (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'The threshold is at least {groups} different question types right first time, including at least one typed answer, and at least {recentCorrect} of the last {window} counted answers right. Repeats and near-identical questions only count once.'**
+  String lessonEvidenceThreshold(int groups, int recentCorrect, int window);
+
+  /// Names the objective the current lesson practice question assesses (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Objective: {objective}'**
+  String lessonPracticeObjective(String objective);
+
+  /// Helper text under a typed whole-number answer field (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Type a whole number'**
+  String get lessonTypedIntegerHint;
+
+  /// Helper text under a typed ratio answer field (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'Type a ratio, for example 3:4'**
+  String get lessonTypedRatioHint;
+
+  /// Shown when a typed answer to a whole-number question cannot be read as a number at all; the answer is not marked. A readable decimal or fraction is marked instead (input contract 2, LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t read that as a number. Type a number, for example 12.'**
+  String get lessonTypedInvalidInteger;
+
+  /// Shown when a typed ratio cannot be read; the answer is not marked. A readable ratio with a zero, negative or decimal part is marked instead (input contract 2, LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t read that as a ratio. Type two numbers with a colon between them, for example 3:4.'**
+  String get lessonTypedInvalidRatio;
+
+  /// Shown when a typed number has a unit or currency the question does not accept; the answer is not marked (input contract 2, LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'Type the number without a unit, for example 12.'**
+  String get lessonTypedUnitNotAccepted;
+
+  /// Feedback when a typed ratio is equivalent but not simplest where simplest form was asked (LC-2)
+  ///
+  /// In en, this message translates to:
+  /// **'That ratio is equivalent, but it is not in its simplest form. The answer is {answer}.'**
+  String lessonAnswerNotSimplest(String answer);
+
+  /// Explains what the objective evidence is based on (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on your practice answers, not on reading the lesson.'**
+  String get lessonEvidenceNote;
+
+  /// Explains the policy-3 evidence threshold on lesson practice results, as a short list (LC-2R.A, split into a list LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'To reach \"Shown so far\", you need:\n• at least {structures} different kinds of question right\n• at least {typed} answer typed in, not chosen from a list\n• answers from at least {sessions} practice sessions\n• at least {recentCorrect} of your last {window} counted answers right\nA question counts only the first time you see it, and only if you answer it without help.'**
+  String lessonEvidenceThresholdRuleV3(
+      int structures, int typed, int sessions, int recentCorrect, int window);
+
+  /// Policy-3 counted structures for one objective on lesson results (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Kinds of question answered correctly: {demonstrated} of {attempted} tried'**
+  String lessonEvidenceStructureCounts(int demonstrated, int attempted);
+
+  /// Detail line for the Not assessed state (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'None of your answers count towards this yet.'**
+  String get lessonEvidenceDetailNotAssessed;
+
+  /// Detail line for the Started state (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Your counted answers cover {attempted} of the {required} kinds of question needed.'**
+  String lessonEvidenceDetailAttempted(int attempted, int required);
+
+  /// Detail line for the Developing state (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Some kinds of question still need a correct first try.'**
+  String get lessonEvidenceDetailDeveloping;
+
+  /// Detail line for the Threshold met for now state; not a mastery claim (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'You answered {structures} different kinds of question correctly on your first try, across {sessions} sessions. This is a check on your answers so far, not a final grade.'**
+  String lessonEvidenceDetailThresholdMet(int structures, int sessions);
+
+  /// Detail line for the "Needs another try" state (LC-2R.A, reworded LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'A newer answer, or a changed question, means you need to show this again with new questions.'**
+  String get lessonEvidenceDetailReassessment;
+
+  /// Availability line: a fresh eligible question can be offered (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'New questions for this are ready.'**
+  String get lessonEvidenceAvailableNow;
+
+  /// Availability line: fresh questions wait for a later session (spacing rule) (LC-2R.A, reworded LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'New questions for this will be ready next time you practise.'**
+  String get lessonEvidenceAvailableNextSession;
+
+  /// Availability line: no remaining question could change this state; must not suggest practice will change it (LC-2R.A, reworded LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'There are no new questions for this yet. You can still practise, but this status won\'t change until new questions are added.'**
+  String get lessonEvidenceNoneRemaining;
+
+  /// Neutral history line for legacy-bank answers, which are practice only under policy 3 (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 earlier answer on practice questions is kept in your history. It doesn\'t count towards this objective.} other{{count} earlier answers on practice questions are kept in your history. They don\'t count towards this objective.}}'**
+  String lessonEvidenceBankHistory(int count);
+
+  /// Neutral line: Ratio Foundations is excluded from lesson evidence under policy 3 (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio Foundations activity is shown in Ratio Foundations and does not count here yet.'**
+  String get lessonEvidenceRatioFoundationsExcluded;
+
+  /// Title of the one-time recalculation notice on lesson results (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve updated how this lesson checks your progress.'**
+  String get lessonEvidenceNoticeTitle;
+
+  /// Body of the recalculation notice; never says the learner did something wrong (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'All your answers are kept. Some statuses have been worked out again under the new rules:'**
+  String get lessonEvidenceNoticeBody;
+
+  /// One objective whose state changed under the new policy (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'{objective}: was {before}, now {after}.'**
+  String lessonEvidenceNoticeChange(
+      String objective, String before, String after);
+
+  /// Why the statuses were recalculated (LC-2R.A, reworded LC-2R.C)
+  ///
+  /// In en, this message translates to:
+  /// **'Why: each kind of question now needs its own correct answer, and answers from other activities no longer count here.'**
+  String get lessonEvidenceNoticeWhy;
+
+  /// Button that expands the list of policy changes in the recalculation notice (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'What changed?'**
+  String get lessonEvidenceNoticeWhatChanged;
+
+  /// Fixed change log for evidence policy 3, one change per line (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Each objective now needs different kinds of question, not just different questions.\nA question counts only the first time you see it, and only without help.\nAfter a wrong answer, a new question in a later session can count.\nRatio Foundations activity and the earlier bead questions no longer count here.'**
+  String get lessonEvidenceNoticeChangeLogV3;
+
+  /// Dismisses the recalculation notice (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get lessonEvidenceNoticeDismiss;
+
+  /// Label on a policy-3 session made only of practice-only questions (LC-2R.A)
+  ///
+  /// In en, this message translates to:
+  /// **'Practice session: these questions don\'t count towards any objective.'**
+  String get lessonPracticeOnlySession;
+
+  /// Lesson practice results button that starts another session (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Practise again'**
+  String get lessonPractiseAgain;
+
+  /// Shown when a lesson cannot be loaded (LC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson is not available right now.'**
+  String get lessonUnavailable;
 }
 
 class _AppLocalizationsDelegate

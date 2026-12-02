@@ -3,8 +3,9 @@
 
 Every test runs the gate inside a throwaway git repository with mocked `flutter`
 and `dart` commands placed first on PATH. No real Flutter build runs and no APK
-or AAB is created. The approval records written here are synthetic test
-fixtures in a temporary folder, never real linguistic approvals.
+or AAB is created. The approval records written here (linguistic and
+educational) are synthetic test fixtures in a temporary folder, never real
+approvals.
 """
 
 from __future__ import annotations
@@ -18,10 +19,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import check_enabled_l10n
 import l10n_approval_gate as gate
+import lesson_release_gate as lessons
 
 REPO = Path(__file__).resolve().parent.parent
-SCRIPTS = ("release_build_gate.py", "build_release.ps1", "check_enabled_l10n.py", "l10n_approval_gate.py")
+SCRIPTS = ("release_build_gate.py", "build_release.ps1", "check_enabled_l10n.py", "l10n_approval_gate.py",
+           "lesson_release_gate.py")
+LESSON = "lc1_ks3_ratio_foundations"
+INVENTORY = REPO / "docs/l10n_approvals/untranslated_inventory.json"
 AAB = Path("build/app/outputs/bundle/release/app-release.aab")
 POWERSHELL = shutil.which("powershell") or shutil.which("pwsh")
 
@@ -97,6 +103,7 @@ class Fixture:
             self.arb(lang, {"hello": word, "bye": word})
         for loc, word in SWISS.items():
             self.arb(loc, {"hello": word})
+        self.lesson_config(production=[])
         self.write_json("docs/l10n_approvals/required_keys.json", {
             "schema": gate.REQUIRED_SCHEMA, "locales": {loc: ["hello"] for loc in SWISS}})
         for loc, word in SWISS.items():
@@ -121,6 +128,49 @@ class Fixture:
 
     def arb(self, locale: str, data: dict) -> None:
         self.write_json(f"lib/l10n/app_{locale}.arb", {"@@locale": locale, **data})
+
+    def lesson_config(self, production: list[str], allow_pending: bool = False) -> None:
+        self.write_json("assets/config/lesson_availability.json", {
+            "schema": lessons.CONFIG_SCHEMA,
+            "environments": {
+                "development": {"enabledLessons": [LESSON], "allowPendingReview": True},
+                "uat": {"enabledLessons": [LESSON], "allowPendingReview": True},
+                "production": {"enabledLessons": production, "allowPendingReview": allow_pending}}})
+
+    def enable_real_lesson(self, records: list | None = None) -> dict:
+        """Copies the real lesson assets, enables the lesson for production,
+        writes `records` (synthetic) as its approvals if given, and returns
+        the lesson's content identity."""
+        shutil.copytree(REPO / "assets/lessons", self.root / "assets/lessons", dirs_exist_ok=True)
+        (self.root / "assets/lessons/approvals.json").unlink(missing_ok=True)
+        self.lesson_config(production=[LESSON])
+        self.write("docs/content/review/SYNTHETIC_REVIEW_RECORD.md", "Synthetic test fixture.\n")
+        if records is not None:
+            self.write_json("assets/lessons/approvals.json",
+                            {"schema": lessons.APPROVALS_SCHEMA, "records": records})
+        self.commit("enable lesson")
+        return lessons.identity(self.root, LESSON)
+
+    @staticmethod
+    def synthetic_approval(ident: dict, **changes) -> dict:
+        record = {
+            "recordId": "SYNTHETIC-TEST-FIXTURE", "lessonId": ident["lessonId"],
+            "assessmentPackId": ident["assessmentPackId"],
+            "lessonContentVersion": ident["lessonContentVersion"],
+            "packContentVersion": ident["packContentVersion"],
+            "registryVersion": ident["registryVersion"], "contentHash": ident["contentHash"],
+            "textLocale": "en-GB", "outcome": "approved", "status": "active",
+            "scope": sorted(ident["scopes"]),
+            "reviewer": {"name": "SYNTHETIC TEST FIXTURE", "role": "SYNTHETIC TEST FIXTURE"},
+            "reviewDate": "2026-01-01", "acknowledgement": "SYNTHETIC TEST FIXTURE: not an approval",
+            "reviewRecord": "docs/content/review/SYNTHETIC_REVIEW_RECORD.md"}
+        record.update(changes)
+        return record
+
+    def approve_lesson(self, ident: dict, *records: dict) -> None:
+        self.write_json("assets/lessons/approvals.json", {
+            "schema": lessons.APPROVALS_SCHEMA,
+            "records": list(records) or [Fixture.synthetic_approval(ident)]})
 
     def approve(self, locale: str, text: str) -> None:
         self.write_json(f"docs/l10n_approvals/records/{locale}_synthetic.json", {
@@ -207,7 +257,7 @@ class ReleaseBuildGateTest(unittest.TestCase):
         self.assertEqual(steps, [
             "repository", "locale-configuration", "toolchain", "pub-get", "gen-l10n",
             "generated-localisations-current", "completeness-and-approval", "approval-gate",
-            "packs", "tree-unchanged-before-build", "build"])
+            "lesson-approval", "packs", "tree-unchanged-before-build", "build"])
 
     def test_provenance_record(self) -> None:
         proc = self.fx.run("--env", "prod", "--target", "appbundle")
@@ -229,6 +279,8 @@ class ReleaseBuildGateTest(unittest.TestCase):
         self.assertFalse(r["approval_gate"]["blocking"])
         completeness = next(c for c in r["checks"] if c["step"] == "completeness-and-approval")
         self.assertEqual(completeness["summary"], {"de_CH": 0, "fr_CH": 0, "it_CH": 0})
+        lesson_step = next(c for c in r["checks"] if c["step"] == "lesson-approval")
+        self.assertEqual(lesson_step["summary"], {"enabled": 0, "approved": 0})
         data = (self.fx.root / AAB).read_bytes()
         import hashlib
         self.assertEqual(r["artefact"], {"path": AAB.as_posix(),
@@ -401,6 +453,135 @@ class ReleaseBuildGateTest(unittest.TestCase):
             for word in ("--force", "--skip", "--no-verify", "-force", "-skip", "bypass ="):
                 self.assertNotIn(word, source.replace("no force, skip or bypass", ""), path)
 
+    # -- educational approval of structured lessons --------------------------
+    def assertLessonBlocked(self, needle: str) -> dict:
+        proc = self.fx.run("--env", "prod", "--target", "appbundle")
+        r = self.assertBlockedBeforeBuild(proc, "lesson-approval")
+        self.assertIn(needle, proc.stdout)
+        return r
+
+    def test_enabled_lesson_without_approval_blocks(self) -> None:
+        self.fx.enable_real_lesson()
+        r = self.assertLessonBlocked("no educational approval record")
+        step = next(c for c in r["checks"] if c["step"] == "lesson-approval")
+        self.assertEqual(step["summary"], {"enabled": 1, "approved": 0})
+
+    def test_enabled_lesson_with_empty_approvals_file_blocks(self) -> None:
+        self.fx.enable_real_lesson(records=[])
+        self.assertLessonBlocked("no educational approval record")
+
+    def test_enabled_lesson_with_valid_synthetic_approval_builds(self) -> None:
+        ident = self.fx.enable_real_lesson()
+        self.fx.approve_lesson(ident)
+        self.fx.commit()
+        proc = self.fx.run("--env", "prod", "--target", "appbundle")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        step = next(c for c in self.fx.provenance()[-1]["checks"] if c["step"] == "lesson-approval")
+        self.assertEqual(step["summary"], {"enabled": 1, "approved": 1})
+
+    def test_invalid_lesson_approvals_block(self) -> None:
+        cases = {
+            "withdrawn": ({"status": "withdrawn"}, "withdrawn"),
+            "pending outcome": ({"outcome": "pending_educational_review"}, "outcome must be 'approved'"),
+            "revise outcome": ({"outcome": "revise"}, "outcome must be 'approved'"),
+            "old lesson version": ({"lessonContentVersion": 5}, "content versions do not match"),
+            "old pack version": ({"packContentVersion": 4}, "content versions do not match"),
+            "fingerprint": ({"contentHash": "f" * 64}, "content fingerprint does not match"),
+            "scope": ({"scope": ["lesson", "worked_examples"]}, "approval scope lacks"),
+            "text locale": ({"textLocale": "de-CH"}, "are not exactly the approved"),
+            "no reviewer": ({"reviewer": {"name": "", "role": "Teacher"}}, "reviewer name and role"),
+            "no acknowledgement": ({"acknowledgement": " "}, "acknowledgement"),
+            "future date": ({"reviewDate": "2999-01-01"}, "reviewDate is in the future"),
+            "missing review record": ({"reviewRecord": "docs/content/review/NOPE.md"}, "does not exist"),
+            "review record outside": ({"reviewRecord": "../outside.md"}, "outside the repository"),
+        }
+        ident = self.fx.enable_real_lesson()
+        for name, (changes, needle) in cases.items():
+            with self.subTest(case=name):
+                self.fx.approve_lesson(ident, Fixture.synthetic_approval(ident, **changes))
+                self.fx.commit(name)
+                self.assertLessonBlocked(needle)
+
+    def test_withdrawal_overrides_an_active_approval(self) -> None:
+        ident = self.fx.enable_real_lesson()
+        self.fx.approve_lesson(ident, Fixture.synthetic_approval(ident),
+                               Fixture.synthetic_approval(ident, recordId="W", status="withdrawn"))
+        self.fx.commit()
+        self.assertLessonBlocked("withdrawn")
+
+    def test_content_edited_after_approval_blocks(self) -> None:
+        ident = self.fx.enable_real_lesson()
+        self.fx.approve_lesson(ident)
+        rel = "assets/lessons/lc1_ks3_ratio_foundations.json"
+        data = json.loads((self.fx.root / rel).read_text(encoding="utf-8-sig"))
+        data["provenance"]["note"] = "edited after review"
+        self.fx.write_json(rel, data)
+        self.fx.commit()
+        self.assertLessonBlocked("content fingerprint does not match")
+
+    def test_content_review_status_is_not_an_approval(self) -> None:
+        self.fx.enable_real_lesson()
+        for rel in ("assets/lessons/lc1_ks3_ratio_foundations.json",
+                    "assets/lessons/lc2_ks3_ratio_assessment.json"):
+            data = json.loads((self.fx.root / rel).read_text(encoding="utf-8-sig"))
+            data["reviewStatus"] = "approved"
+            self.fx.write_json(rel, data)
+        self.fx.commit()
+        self.assertLessonBlocked("no educational approval record")
+
+    def test_malformed_lesson_approvals_file_blocks(self) -> None:
+        self.fx.enable_real_lesson()
+        for bad in ("{oops", json.dumps({"schema": "wrong", "records": []}),
+                    json.dumps({"schema": lessons.APPROVALS_SCHEMA, "records": ["junk"]})):
+            with self.subTest(approvals=bad[:30]):
+                self.fx.write("assets/lessons/approvals.json", bad)
+                self.fx.commit()
+                self.assertBlockedBeforeBuild(self.fx.run("--env", "prod", "--target", "appbundle"),
+                                              "lesson-approval")
+
+    def test_enabled_lesson_missing_from_index_blocks(self) -> None:
+        self.fx.lesson_config(production=["no_such_lesson"])
+        self.fx.commit()
+        self.assertLessonBlocked("content unreadable")
+
+    def test_production_may_not_allow_pending_review(self) -> None:
+        self.fx.lesson_config(production=[], allow_pending=True)
+        self.fx.commit()
+        self.assertLessonBlocked("may not allow content pending educational review")
+
+    def test_missing_or_malformed_lesson_configuration_blocks(self) -> None:
+        schema = lessons.CONFIG_SCHEMA
+        cases = {
+            "missing": None,
+            "not JSON": "{oops",
+            "wrong schema": json.dumps({"schema": "lesson-availability/v0", "environments": {}}),
+            "no production entry": json.dumps({"schema": schema, "environments": {}}),
+            "unknown field": json.dumps({"schema": schema, "environments": {"production": {
+                "enabledLessons": [], "allowPendingReview": False, "skipReview": True}}}),
+            "lessons not a list": json.dumps({"schema": schema, "environments": {"production": {
+                "enabledLessons": LESSON, "allowPendingReview": False}}}),
+            "pending flag missing": json.dumps({"schema": schema, "environments": {"production": {
+                "enabledLessons": []}}}),
+        }
+        for name, text in cases.items():
+            with self.subTest(case=name):
+                path = self.fx.root / "assets/config/lesson_availability.json"
+                if text is None:
+                    path.unlink()
+                else:
+                    self.fx.write("assets/config/lesson_availability.json", text)
+                self.fx.commit(name)
+                self.assertBlockedBeforeBuild(self.fx.run("--env", "prod", "--target", "appbundle"),
+                                              "lesson-approval")
+
+    def test_translation_checks_still_block_with_an_approved_lesson(self) -> None:
+        ident = self.fx.enable_real_lesson()
+        self.fx.approve_lesson(ident)
+        self.fx.arb("de_CH", {"hello": SWISS["de_CH"], "@hello": DRAFT})
+        self.fx.commit()
+        self.assertBlockedBeforeBuild(self.fx.run("--env", "prod", "--target", "appbundle"),
+                                      "completeness-and-approval")
+
     # -- PowerShell entry point ----------------------------------------------
     @unittest.skipUnless(POWERSHELL, "PowerShell not available")
     def test_ps1_wrapper_builds_after_validation(self) -> None:
@@ -430,10 +611,54 @@ class ReleaseBuildGateTest(unittest.TestCase):
 class CurrentRepositoryStateTest(unittest.TestCase):
     """The repository's current translations must block a production build.
 
-    Pinned to the Swiss Phase 3 state (1,470 pending, 26/27/27 untranslated),
-    like EXPECTED_PENDING in test_l10n_approval_gate.py. Update it when
-    approvals or translations land.
+    Untranslated keys are pinned to the versioned inventory in
+    docs/l10n_approvals/untranslated_inventory.json (66/67/67 at LC-2: the
+    26/27/27 already missing on the target plus 40 lesson interface keys);
+    pending drafts to the Swiss Phase 3 + LC-2R.A + LC-2R.C state
+    (556/534/458 = 1,548, matching required_keys.json), like
+    EXPECTED_PENDING in test_l10n_approval_gate.py. Update both when
+    approvals or translations land. The inventory is a test baseline, not an
+    allowance: no gate reads it.
     """
+
+    @staticmethod
+    def inventory() -> dict:
+        return json.loads(INVENTORY.read_text(encoding="utf-8"))
+
+    def test_untranslated_inventory_matches_the_repository_exactly(self) -> None:
+        inv = self.inventory()
+        self.assertEqual(inv["schema"], "l10n-untranslated-inventory/v1")
+        self.assertEqual(inv["inventoryVersion"], 1)
+        self.assertEqual(inv["counts"], {"de_CH": 66, "fr_CH": 67, "it_CH": 67})
+        template = check_enabled_l10n.keys(REPO / "lib/l10n/app_en.arb")
+        for locale in check_enabled_l10n.ENABLED:
+            language = locale.split("_", 1)[0]
+            effective = (check_enabled_l10n.keys(REPO / f"lib/l10n/app_{language}.arb")
+                         | check_enabled_l10n.keys(REPO / f"lib/l10n/app_{locale}.arb"))
+            with self.subTest(locale=locale):
+                self.assertEqual(sorted(template - effective), inv["locales"][locale])
+                self.assertEqual(len(inv["locales"][locale]), inv["counts"][locale])
+
+    def test_untranslated_inventory_is_not_an_allowance(self) -> None:
+        for name in ("release_build_gate.py", "check_enabled_l10n.py", "l10n_approval_gate.py",
+                     "lesson_release_gate.py", "build_release.ps1"):
+            source = (REPO / "scripts" / name).read_text(encoding="utf-8")
+            self.assertNotIn("untranslated_inventory", source, name)
+
+    def test_current_lessons_are_off_for_production(self) -> None:
+        r = lessons.evaluate(REPO, "prod")
+        self.assertEqual(r.enabled, [])
+        self.assertEqual(r.problems, [])
+        approvals = json.loads((REPO / "assets/lessons/approvals.json").read_text(encoding="utf-8"))
+        self.assertEqual(approvals["records"], [], "no educational approval may be fabricated")
+
+    def test_lesson_content_hash_matches_the_review_manifest(self) -> None:
+        manifest = json.loads((REPO / "docs/content/review/LC2RE_MANIFEST.json")
+                              .read_text(encoding="utf-8-sig"))
+        ident = lessons.identity(REPO, LESSON)
+        self.assertEqual(ident["contentHash"], manifest["contentHash"])
+        self.assertEqual(ident["lessonContentVersion"], manifest["versions"]["lessonContentVersion"])
+        self.assertEqual(ident["packContentVersion"], manifest["versions"]["packContentVersion"])
 
     def test_current_translations_block_before_any_build(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -443,6 +668,8 @@ class CurrentRepositoryStateTest(unittest.TestCase):
             shutil.copy2(REPO / "lib/services/locale_service.dart", fx.root / "lib/services/locale_service.dart")
             shutil.rmtree(fx.root / "docs/l10n_approvals")
             shutil.copytree(REPO / "docs/l10n_approvals", fx.root / "docs/l10n_approvals")
+            shutil.copy2(REPO / "assets/config/lesson_availability.json",
+                         fx.root / "assets/config/lesson_availability.json")
             fx.commit("current repository translations")
             proc = fx.run("--env", "prod", "--target", "appbundle")
             self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
@@ -451,10 +678,10 @@ class CurrentRepositoryStateTest(unittest.TestCase):
             r = fx.provenance()[-1]
             self.assertEqual(r["failed_step"], "completeness-and-approval")
             summary = next(c for c in r["checks"] if c["step"] == "completeness-and-approval")["summary"]
-            self.assertEqual(summary, {"de_CH": 26, "fr_CH": 27, "it_CH": 27})
+            self.assertEqual(summary, self.inventory()["counts"])
             self.assertEqual(r["approval_gate"]["pending_by_locale"],
-                             {"de_CH": 530, "fr_CH": 508, "it_CH": 432})
-            self.assertEqual(r["approval_gate"]["pending"], 1470)
+                             {"de_CH": 556, "fr_CH": 534, "it_CH": 458})
+            self.assertEqual(r["approval_gate"]["pending"], 1548)
             self.assertEqual(r["approval_gate"]["approved"], 0)
 
 

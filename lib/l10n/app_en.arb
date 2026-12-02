@@ -5168,5 +5168,381 @@
         "type": "int"
       }
     }
+  },
+  "lessonHubSectionTitle": "Lesson",
+  "@lessonHubSectionTitle": {
+    "description": "Topic Learning Hub section heading above the lesson card (LC-1)"
+  },
+  "lessonHubCardReason": "Explanations, worked examples and practice",
+  "@lessonHubCardReason": {
+    "description": "Topic Learning Hub lesson card subtitle (LC-1)"
+  },
+  "lessonReviewPendingLabel": "Draft lesson: awaiting educational review",
+  "@lessonReviewPendingLabel": {
+    "description": "Shown on a lesson whose content has not yet been independently reviewed (LC-1)"
+  },
+  "lessonEnglishContentNotice": "This lesson is currently only available in English.",
+  "@lessonEnglishContentNotice": {
+    "description": "Shown when the lesson text is not written in the learner's language (LC-1)"
+  },
+  "lessonObjectivesHeading": "You will learn to",
+  "@lessonObjectivesHeading": {
+    "description": "Lesson screen heading above the learning objectives (LC-1)"
+  },
+  "lessonPrerequisitesHeading": "Before you start",
+  "@lessonPrerequisitesHeading": {
+    "description": "Lesson screen heading above the prerequisites (LC-1)"
+  },
+  "lessonKeyPointLabel": "Key point",
+  "@lessonKeyPointLabel": {
+    "description": "Label for the key point box in a lesson section (LC-1)"
+  },
+  "lessonWorkedExamplesButton": "Worked examples",
+  "@lessonWorkedExamplesButton": {
+    "description": "Lesson screen button that opens the worked examples (LC-1)"
+  },
+  "lessonPracticeButton": "Practise",
+  "@lessonPracticeButton": {
+    "description": "Button that opens the lesson practice (LC-1)"
+  },
+  "lessonStudioLinkButton": "Open activity",
+  "@lessonStudioLinkButton": {
+    "description": "Button on a lesson section that opens a linked Studio activity (LC-1)"
+  },
+  "lessonCompletedLabel": "Lesson completed",
+  "@lessonCompletedLabel": {
+    "description": "Shown on a lesson the learner has finished (LC-1)"
+  },
+  "lessonStepLabel": "Step {number}",
+  "@lessonStepLabel": {
+    "description": "Label for one step of a worked example (LC-1)",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonAnswerLabel": "Answer",
+  "@lessonAnswerLabel": {
+    "description": "Label before the final answer of a worked example (LC-1)"
+  },
+  "lessonFinishAndPractise": "Finish lesson and practise",
+  "@lessonFinishAndPractise": {
+    "description": "Button at the end of the worked examples that records the lesson as finished and opens practice (LC-1)"
+  },
+  "lessonBackToLesson": "Back to lesson",
+  "@lessonBackToLesson": {
+    "description": "Button that returns from lesson practice or results to the lesson (LC-1)"
+  },
+  "lessonPracticeTitle": "Lesson practice",
+  "@lessonPracticeTitle": {
+    "description": "App bar title of the lesson practice screen (LC-1)"
+  },
+  "lessonPracticeProgress": "Question {current} of {total}",
+  "@lessonPracticeProgress": {
+    "description": "Progress through a lesson practice session (LC-1)",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonPracticeCheck": "Check answer",
+  "@lessonPracticeCheck": {
+    "description": "Lesson practice button that marks the chosen answer (LC-1)"
+  },
+  "lessonPracticeNext": "Next question",
+  "@lessonPracticeNext": {
+    "description": "Lesson practice button that moves to the next question (LC-1)"
+  },
+  "lessonPracticeSeeResults": "See results",
+  "@lessonPracticeSeeResults": {
+    "description": "Lesson practice button after the last question (LC-1)"
+  },
+  "lessonAnswerCorrect": "Correct",
+  "@lessonAnswerCorrect": {
+    "description": "Feedback after a correct lesson practice answer (LC-1)"
+  },
+  "lessonAnswerIncorrect": "Not quite. The correct answer is {answer}.",
+  "@lessonAnswerIncorrect": {
+    "description": "Feedback after an incorrect lesson practice answer (LC-1)",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonOptionCorrect": "Correct answer",
+  "@lessonOptionCorrect": {
+    "description": "Accessibility value on the correct option after Check (LC-1)"
+  },
+  "lessonOptionYourAnswer": "Your answer",
+  "@lessonOptionYourAnswer": {
+    "description": "Accessibility value on the learner's incorrect option after Check (LC-1)"
+  },
+  "lessonExplanationHeading": "How to work it out",
+  "@lessonExplanationHeading": {
+    "description": "Heading above the step-by-step explanation in lesson practice (LC-1)"
+  },
+  "lessonPracticeUnavailable": "Practice for this lesson is not available right now.",
+  "@lessonPracticeUnavailable": {
+    "description": "Shown when none of a lesson's practice questions can be loaded (LC-1)"
+  },
+  "lessonResultsTitle": "Results",
+  "@lessonResultsTitle": {
+    "description": "Heading of the lesson practice results (LC-1)"
+  },
+  "lessonResultsScore": "{correct} of {total} correct",
+  "@lessonResultsScore": {
+    "description": "Score on the lesson practice results (LC-1)",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceHeading": "Evidence by objective",
+  "@lessonEvidenceHeading": {
+    "description": "Heading of the per-objective evidence list on lesson practice results (LC-1R)"
+  },
+  "lessonEvidenceNotAssessed": "Not assessed yet",
+  "@lessonEvidenceNotAssessed": {
+    "description": "Objective evidence state: no counted evidence for this objective yet (LC-2)"
+  },
+  "lessonEvidenceAttempted": "Started: not enough evidence yet",
+  "@lessonEvidenceAttempted": {
+    "description": "Objective evidence state: some counted answers, too few to judge (LC-2)"
+  },
+  "lessonEvidenceDeveloping": "Developing",
+  "@lessonEvidenceDeveloping": {
+    "description": "Objective evidence state: enough evidence to judge, threshold not met (LC-2)"
+  },
+  "lessonEvidenceThresholdMet": "Shown so far",
+  "@lessonEvidenceThresholdMet": {
+    "description": "Objective evidence state: the policy threshold is met by the lesson's own practice; provisional, not a mastery claim (LC-2R.C wording; was \"Threshold met for now\")"
+  },
+  "lessonEvidenceReassessment": "Needs another try",
+  "@lessonEvidenceReassessment": {
+    "description": "Objective evidence state: threshold met before but not by the current evidence (LC-2R.C wording; was \"Check again\", which read like an instruction)"
+  },
+  "lessonEvidenceCounts": "Question types answered first time: {correct} right out of {counted}",
+  "@lessonEvidenceCounts": {
+    "description": "Counted evidence for one objective on lesson results (LC-2)",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "counted": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceThreshold": "The threshold is at least {groups} different question types right first time, including at least one typed answer, and at least {recentCorrect} of the last {window} counted answers right. Repeats and near-identical questions only count once.",
+  "@lessonEvidenceThreshold": {
+    "description": "Explains the evidence threshold used on lesson practice results (LC-2)",
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "recentCorrect": {
+        "type": "int"
+      },
+      "window": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonPracticeObjective": "Objective: {objective}",
+  "@lessonPracticeObjective": {
+    "description": "Names the objective the current lesson practice question assesses (LC-2)",
+    "placeholders": {
+      "objective": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonTypedIntegerHint": "Type a whole number",
+  "@lessonTypedIntegerHint": {
+    "description": "Helper text under a typed whole-number answer field (LC-2)"
+  },
+  "lessonTypedRatioHint": "Type a ratio, for example 3:4",
+  "@lessonTypedRatioHint": {
+    "description": "Helper text under a typed ratio answer field (LC-2)"
+  },
+  "lessonTypedInvalidInteger": "We can't read that as a number. Type a number, for example 12.",
+  "@lessonTypedInvalidInteger": {
+    "description": "Shown when a typed answer to a whole-number question cannot be read as a number at all; the answer is not marked. A readable decimal or fraction is marked instead (input contract 2, LC-2R.C)"
+  },
+  "lessonTypedInvalidRatio": "We can't read that as a ratio. Type two numbers with a colon between them, for example 3:4.",
+  "@lessonTypedInvalidRatio": {
+    "description": "Shown when a typed ratio cannot be read; the answer is not marked. A readable ratio with a zero, negative or decimal part is marked instead (input contract 2, LC-2R.C)"
+  },
+  "lessonTypedUnitNotAccepted": "Type the number without a unit, for example 12.",
+  "@lessonTypedUnitNotAccepted": {
+    "description": "Shown when a typed number has a unit or currency the question does not accept; the answer is not marked (input contract 2, LC-2R.C)"
+  },
+  "lessonAnswerNotSimplest": "That ratio is equivalent, but it is not in its simplest form. The answer is {answer}.",
+  "@lessonAnswerNotSimplest": {
+    "description": "Feedback when a typed ratio is equivalent but not simplest where simplest form was asked (LC-2)",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonEvidenceNote": "Based only on your practice answers, not on reading the lesson.",
+  "@lessonEvidenceNote": {
+    "description": "Explains what the objective evidence is based on (LC-1)"
+  },
+  "lessonEvidenceThresholdRuleV3": "To reach \"Shown so far\", you need:\n• at least {structures} different kinds of question right\n• at least {typed} answer typed in, not chosen from a list\n• answers from at least {sessions} practice sessions\n• at least {recentCorrect} of your last {window} counted answers right\nA question counts only the first time you see it, and only if you answer it without help.",
+  "@lessonEvidenceThresholdRuleV3": {
+    "description": "Explains the policy-3 evidence threshold on lesson practice results, as a short list (LC-2R.A, split into a list LC-2R.C)",
+    "placeholders": {
+      "structures": {
+        "type": "int"
+      },
+      "typed": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      },
+      "recentCorrect": {
+        "type": "int"
+      },
+      "window": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceStructureCounts": "Kinds of question answered correctly: {demonstrated} of {attempted} tried",
+  "@lessonEvidenceStructureCounts": {
+    "description": "Policy-3 counted structures for one objective on lesson results (LC-2R.A)",
+    "placeholders": {
+      "demonstrated": {
+        "type": "int"
+      },
+      "attempted": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceDetailNotAssessed": "None of your answers count towards this yet.",
+  "@lessonEvidenceDetailNotAssessed": {
+    "description": "Detail line for the Not assessed state (LC-2R.A)"
+  },
+  "lessonEvidenceDetailAttempted": "Your counted answers cover {attempted} of the {required} kinds of question needed.",
+  "@lessonEvidenceDetailAttempted": {
+    "description": "Detail line for the Started state (LC-2R.A)",
+    "placeholders": {
+      "attempted": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceDetailDeveloping": "Some kinds of question still need a correct first try.",
+  "@lessonEvidenceDetailDeveloping": {
+    "description": "Detail line for the Developing state (LC-2R.A)"
+  },
+  "lessonEvidenceDetailThresholdMet": "You answered {structures} different kinds of question correctly on your first try, across {sessions} sessions. This is a check on your answers so far, not a final grade.",
+  "@lessonEvidenceDetailThresholdMet": {
+    "description": "Detail line for the Threshold met for now state; not a mastery claim (LC-2R.A)",
+    "placeholders": {
+      "structures": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceDetailReassessment": "A newer answer, or a changed question, means you need to show this again with new questions.",
+  "@lessonEvidenceDetailReassessment": {
+    "description": "Detail line for the \"Needs another try\" state (LC-2R.A, reworded LC-2R.C)"
+  },
+  "lessonEvidenceAvailableNow": "New questions for this are ready.",
+  "@lessonEvidenceAvailableNow": {
+    "description": "Availability line: a fresh eligible question can be offered (LC-2R.A)"
+  },
+  "lessonEvidenceAvailableNextSession": "New questions for this will be ready next time you practise.",
+  "@lessonEvidenceAvailableNextSession": {
+    "description": "Availability line: fresh questions wait for a later session (spacing rule) (LC-2R.A, reworded LC-2R.C)"
+  },
+  "lessonEvidenceNoneRemaining": "There are no new questions for this yet. You can still practise, but this status won't change until new questions are added.",
+  "@lessonEvidenceNoneRemaining": {
+    "description": "Availability line: no remaining question could change this state; must not suggest practice will change it (LC-2R.A, reworded LC-2R.C)"
+  },
+  "lessonEvidenceBankHistory": "{count, plural, =1{1 earlier answer on practice questions is kept in your history. It doesn't count towards this objective.} other{{count} earlier answers on practice questions are kept in your history. They don't count towards this objective.}}",
+  "@lessonEvidenceBankHistory": {
+    "description": "Neutral history line for legacy-bank answers, which are practice only under policy 3 (LC-2R.A)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonEvidenceRatioFoundationsExcluded": "Ratio Foundations activity is shown in Ratio Foundations and does not count here yet.",
+  "@lessonEvidenceRatioFoundationsExcluded": {
+    "description": "Neutral line: Ratio Foundations is excluded from lesson evidence under policy 3 (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeTitle": "We've updated how this lesson checks your progress.",
+  "@lessonEvidenceNoticeTitle": {
+    "description": "Title of the one-time recalculation notice on lesson results (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeBody": "All your answers are kept. Some statuses have been worked out again under the new rules:",
+  "@lessonEvidenceNoticeBody": {
+    "description": "Body of the recalculation notice; never says the learner did something wrong (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeChange": "{objective}: was {before}, now {after}.",
+  "@lessonEvidenceNoticeChange": {
+    "description": "One objective whose state changed under the new policy (LC-2R.A)",
+    "placeholders": {
+      "objective": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonEvidenceNoticeWhy": "Why: each kind of question now needs its own correct answer, and answers from other activities no longer count here.",
+  "@lessonEvidenceNoticeWhy": {
+    "description": "Why the statuses were recalculated (LC-2R.A, reworded LC-2R.C)"
+  },
+  "lessonEvidenceNoticeWhatChanged": "What changed?",
+  "@lessonEvidenceNoticeWhatChanged": {
+    "description": "Button that expands the list of policy changes in the recalculation notice (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeChangeLogV3": "Each objective now needs different kinds of question, not just different questions.\nA question counts only the first time you see it, and only without help.\nAfter a wrong answer, a new question in a later session can count.\nRatio Foundations activity and the earlier bead questions no longer count here.",
+  "@lessonEvidenceNoticeChangeLogV3": {
+    "description": "Fixed change log for evidence policy 3, one change per line (LC-2R.A)"
+  },
+  "lessonEvidenceNoticeDismiss": "Got it",
+  "@lessonEvidenceNoticeDismiss": {
+    "description": "Dismisses the recalculation notice (LC-2R.A)"
+  },
+  "lessonPracticeOnlySession": "Practice session: these questions don't count towards any objective.",
+  "@lessonPracticeOnlySession": {
+    "description": "Label on a policy-3 session made only of practice-only questions (LC-2R.A)"
+  },
+  "lessonPractiseAgain": "Practise again",
+  "@lessonPractiseAgain": {
+    "description": "Lesson practice results button that starts another session (LC-1)"
+  },
+  "lessonUnavailable": "This lesson is not available right now.",
+  "@lessonUnavailable": {
+    "description": "Shown when a lesson cannot be loaded (LC-1)"
   }
 }

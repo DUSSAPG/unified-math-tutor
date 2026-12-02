@@ -1,0 +1,3110 @@
+{
+  "schemaVersion": 1,
+  "packId": "lc2_ks3_ratio_assessment",
+  "lessonId": "lc1_ks3_ratio_foundations",
+  "contentVersion": 5,
+  "reviewStatus": "pending_educational_review",
+  "provenance": {
+    "authorship": "original",
+    "sources": [],
+    "note": "Every question, context, option and explanation in this pack was written for this app in sprints LC-2 and LC-2R.B. No book, extract, question bank or third-party resource was used, copied or paraphrased. The existing KS3 question bank is not used by this pack."
+  },
+  "textLocales": [
+    "en-GB"
+  ],
+  "difficultyRule": "reasoning_step_count_v1: 1-2 steps -> 1, 3 -> 2, 4 or more -> 3",
+  "evidencePolicy": {
+    "id": "lesson_objective_evidence",
+    "version": 3
+  },
+  "structureRegistry": "assets/lessons/ks3_ratio_structures.json",
+  "optionOrder": {
+    "method": "seeded_shuffle_v1",
+    "salt": "lc2rc.option_order.v1.334",
+    "note": "LC-2R.C C-2: options are shown in a fixed per-item order derived from this salt, the item id and its exposure key. The authored order (and correctIndex) stays the data of record. The salt is the first of lc2rc.option_order.v1.1, .2, ... that meets the pool and early-session balance criteria in test/lesson_lc2rc_corrections_test.dart."
+  },
+  "items": [
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_01",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "notation.write_from_counts",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "representation": "text_context",
+      "contextTag": "stationery",
+      "exposureKey": "ratio_from_counts:{first=9;second=4;whole=false}|4:13,4:9,9:13,9:4",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_quantities",
+        "order_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "ratio_from_counts",
+        "first": 9,
+        "second": 4,
+        "whole": false
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "4:9",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "9:4"
+          },
+          {
+            "value": "9:13",
+            "misconception": "part_whole_instead_of_part_part"
+          },
+          {
+            "value": "4:13",
+            "misconception": "other_part_to_whole_for_part_part"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_02",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "notation.write_from_counts",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "representation": "text_context",
+      "contextTag": "sport",
+      "exposureKey": "ratio_from_counts:{first=7;second=3;whole=false}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "identify_quantities",
+        "order_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "ratio_from_counts",
+        "first": 7,
+        "second": 3,
+        "whole": false
+      },
+      "answer": {
+        "parts": [
+          7,
+          3
+        ],
+        "accept": "equivalent"
+      },
+      "targetMisconceptions": [
+        "reversed_order"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_03",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2",
+        "revision": "LC-2R.B R-7: v1 reused the lesson's worked numbers (3:5 and 3/8); new numbers, new exposure key."
+      },
+      "evidenceGroup": "notation.part_part_to_fraction",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "representation": "text_context",
+      "contextTag": "drinks",
+      "exposureKey": "part_part_to_fraction:{part=0;ratio=[2,9]}|2/11,2/9,9/11,9/2",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_part",
+        "add_parts",
+        "form_fraction"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_part_to_fraction",
+        "ratio": [
+          2,
+          9
+        ],
+        "part": 0
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "2/11"
+          },
+          {
+            "value": "2/9",
+            "misconception": "part_over_other_part"
+          },
+          {
+            "value": "9/11",
+            "misconception": "other_part_fraction"
+          },
+          {
+            "value": "9/2",
+            "misconception": "other_part_over_part"
+          }
+        ],
+        "correctIndex": 0
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_04",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "notation.part_whole_from_counts",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "representation": "text_context",
+      "contextTag": "class",
+      "exposureKey": "ratio_from_counts:{first=12;second=15;whole=true}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "identify_quantities",
+        "find_whole",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "ratio_from_counts",
+        "first": 12,
+        "second": 15,
+        "whole": true
+      },
+      "answer": {
+        "parts": [
+          12,
+          27
+        ],
+        "accept": "equivalent"
+      },
+      "targetMisconceptions": [
+        "part_part_instead_of_part_whole",
+        "reversed_order"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_05",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "notation.part_part_to_part_whole",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "representation": "text_context",
+      "contextTag": "club",
+      "exposureKey": "part_part_to_part_whole:{part=0;ratio=[2,3]}|2:3,2:5,3:5,5:2",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_part",
+        "find_whole",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_part_to_part_whole",
+        "ratio": [
+          2,
+          3
+        ],
+        "part": 0
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "2:3",
+            "misconception": "part_part_kept_for_part_whole"
+          },
+          {
+            "value": "3:5",
+            "misconception": "other_part_to_whole"
+          },
+          {
+            "value": "2:5"
+          },
+          {
+            "value": "5:2",
+            "misconception": "reversed_order"
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_06",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2",
+        "revision": "LC-2R.B R-7: v1 reused the lesson's worked numbers (3:8 and 3:5); new numbers, new exposure key."
+      },
+      "evidenceGroup": "notation.part_whole_to_part_part",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "representation": "text_context",
+      "contextTag": "counters",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[5,12]}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_other_part",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_whole_to_part_part",
+        "partWhole": [
+          5,
+          12
+        ]
+      },
+      "answer": {
+        "parts": [
+          5,
+          7
+        ],
+        "accept": "equivalent"
+      },
+      "targetMisconceptions": [
+        "part_whole_kept_for_part_part",
+        "reversed_order"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_07",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.write_from_counts",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "representation": "text_context",
+      "contextTag": "transport",
+      "exposureKey": "ratio_from_counts:{first=6;second=11;whole=false}|11:17,11:6,6:11,6:17",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_quantities",
+        "order_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "ratio_from_counts",
+        "first": 6,
+        "second": 11,
+        "whole": false
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "11:6",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "6:17",
+            "misconception": "part_whole_instead_of_part_part"
+          },
+          {
+            "value": "6:11"
+          },
+          {
+            "value": "11:17",
+            "misconception": "other_part_to_whole_for_part_part"
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_08",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.write_from_counts",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "representation": "text_context",
+      "contextTag": "tiles_visual_description",
+      "exposureKey": "ratio_from_counts:{first=8;second=5;whole=false}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "identify_quantities",
+        "order_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "ratio_from_counts",
+        "first": 8,
+        "second": 5,
+        "whole": false
+      },
+      "answer": {
+        "parts": [
+          8,
+          5
+        ],
+        "accept": "equivalent"
+      },
+      "targetMisconceptions": [
+        "reversed_order",
+        "part_whole_instead_of_part_part"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_09",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.part_whole_from_counts",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "representation": "text_context",
+      "contextTag": "fruit",
+      "exposureKey": "ratio_from_counts:{first=4;second=7;whole=true}|11:4,4:11,4:7,7:11",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_quantities",
+        "find_whole",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "ratio_from_counts",
+        "first": 4,
+        "second": 7,
+        "whole": true
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "4:7",
+            "misconception": "part_part_instead_of_part_whole"
+          },
+          {
+            "value": "4:11"
+          },
+          {
+            "value": "7:11",
+            "misconception": "other_part_to_whole"
+          },
+          {
+            "value": "11:4",
+            "misconception": "reversed_order"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_10",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.part_part_to_part_whole",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "representation": "text_context",
+      "contextTag": "drinks",
+      "exposureKey": "part_part_to_part_whole:{part=0;ratio=[1,6]}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "interpret_part_part",
+        "find_whole",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_part_to_part_whole",
+        "ratio": [
+          1,
+          6
+        ],
+        "part": 0
+      },
+      "answer": {
+        "parts": [
+          1,
+          7
+        ],
+        "accept": "equivalent"
+      },
+      "targetMisconceptions": [
+        "part_part_kept_for_part_whole",
+        "other_part_to_whole"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_11",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.part_part_to_fraction",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "representation": "text_context",
+      "contextTag": "garden",
+      "exposureKey": "part_part_to_fraction:{part=1;ratio=[5,6]}|5/11,5/6,6/11,6/5",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_part",
+        "add_parts",
+        "form_fraction"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_part_to_fraction",
+        "ratio": [
+          5,
+          6
+        ],
+        "part": 1
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "6/5",
+            "misconception": "part_over_other_part"
+          },
+          {
+            "value": "5/11",
+            "misconception": "other_part_fraction"
+          },
+          {
+            "value": "5/6",
+            "misconception": "other_part_over_part"
+          },
+          {
+            "value": "6/11"
+          }
+        ],
+        "correctIndex": 3
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_12",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.part_part_to_fraction",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "part_part_to_fraction:{part=0;ratio=[7,3]}|3/10,3/7,7/10,7/3",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_part",
+        "add_parts",
+        "form_fraction"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_part_to_fraction",
+        "ratio": [
+          7,
+          3
+        ],
+        "part": 0
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "7/10"
+          },
+          {
+            "value": "7/3",
+            "misconception": "part_over_other_part"
+          },
+          {
+            "value": "3/7",
+            "misconception": "other_part_over_part"
+          },
+          {
+            "value": "3/10",
+            "misconception": "other_part_fraction"
+          }
+        ],
+        "correctIndex": 0
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_13",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.part_part_to_fraction",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "representation": "text_context",
+      "contextTag": "music",
+      "exposureKey": "part_part_to_fraction:{part=1;ratio=[8,5]}|5/13,5/8,8/13,8/5",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_part",
+        "add_parts",
+        "form_fraction"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_part_to_fraction",
+        "ratio": [
+          8,
+          5
+        ],
+        "part": 1
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "5/8",
+            "misconception": "part_over_other_part"
+          },
+          {
+            "value": "5/13"
+          },
+          {
+            "value": "8/5",
+            "misconception": "other_part_over_part"
+          },
+          {
+            "value": "8/13",
+            "misconception": "other_part_fraction"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_14",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B",
+        "revision": "LC-2R.C C-1: wording only (\"Every other member does not swim\" could mean alternate members); same numbers and options, so the exposure key is unchanged (D-11)."
+      },
+      "evidenceGroup": "notation.part_whole_to_part_part",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "representation": "text_context",
+      "contextTag": "sport",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[3,10]}|3:10,3:7,7:10,7:3",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_other_part",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_whole_to_part_part",
+        "partWhole": [
+          3,
+          10
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "3:10",
+            "misconception": "part_whole_kept_for_part_part"
+          },
+          {
+            "value": "3:7"
+          },
+          {
+            "value": "7:10",
+            "misconception": "other_part_to_whole_for_part_part"
+          },
+          {
+            "value": "7:3",
+            "misconception": "reversed_order"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_15",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.part_whole_to_part_part",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "representation": "text_context",
+      "contextTag": "books",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[7,11]}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_other_part",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_whole_to_part_part",
+        "partWhole": [
+          7,
+          11
+        ]
+      },
+      "answer": {
+        "parts": [
+          7,
+          4
+        ],
+        "accept": "equivalent"
+      },
+      "targetMisconceptions": [
+        "part_whole_kept_for_part_part",
+        "reversed_order"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_16",
+      "objectiveId": "ks3_ratio.notation",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "notation.part_whole_to_part_part",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "representation": "text_context",
+      "contextTag": "transport",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[1,4]}|1:3,1:4,3:1,3:4",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_other_part",
+        "order_parts"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "part_whole_to_part_part",
+        "partWhole": [
+          1,
+          4
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "1:3"
+          },
+          {
+            "value": "3:1",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "1:4",
+            "misconception": "part_whole_kept_for_part_part"
+          },
+          {
+            "value": "3:4",
+            "misconception": "other_part_to_whole_for_part_part"
+          }
+        ],
+        "correctIndex": 0
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_01",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "simplify.plain",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "simplify:{ratio=[12,18]}|2:3,3:2,4:6,6:9",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "simplify",
+        "ratio": [
+          12,
+          18
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "4:6",
+            "misconception": "common_factor_not_highest",
+            "params": {
+              "factor": 3
+            }
+          },
+          {
+            "value": "2:3"
+          },
+          {
+            "value": "3:2",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "6:9",
+            "misconception": "common_factor_not_highest",
+            "params": {
+              "factor": 2
+            }
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_02",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "simplify.plain",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "simplify:{ratio=[15,25]}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "simplify",
+        "ratio": [
+          15,
+          25
+        ]
+      },
+      "answer": {
+        "parts": [
+          3,
+          5
+        ],
+        "accept": "simplest"
+      },
+      "targetMisconceptions": [
+        "common_factor_not_highest"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_03",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2",
+        "revision": "LC-2R.B R-7/A5: v1 had the same answer (2:3) as simplify_01; new numbers and answer."
+      },
+      "evidenceGroup": "simplify.in_context",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "representation": "text_context",
+      "contextTag": "school_staff",
+      "exposureKey": "simplify:{ratio=[32,40]}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "identify_quantities",
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "simplify",
+        "ratio": [
+          32,
+          40
+        ]
+      },
+      "answer": {
+        "parts": [
+          4,
+          5
+        ],
+        "accept": "simplest"
+      },
+      "targetMisconceptions": [
+        "common_factor_not_highest",
+        "reversed_order"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_04",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "simplify.with_units",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "representation": "bare_symbolic",
+      "contextTag": "length",
+      "exposureKey": "simplify_units:{factor=100;quantities=[{unit=cm;value=40},{unit=m;value=2}];toUnit=cm}|1:5,20:1,2:10,5:1",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "convert_units",
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "simplify_units",
+        "quantities": [
+          {
+            "value": 40,
+            "unit": "cm"
+          },
+          {
+            "value": 2,
+            "unit": "m"
+          }
+        ],
+        "toUnit": "cm",
+        "factor": 100
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "20:1",
+            "misconception": "no_unit_conversion"
+          },
+          {
+            "value": "2:10",
+            "misconception": "common_factor_not_highest",
+            "params": {
+              "factor": 20
+            }
+          },
+          {
+            "value": "5:1",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "1:5"
+          }
+        ],
+        "correctIndex": 3
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_05",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "revision": "LC-2R.D C-11: wording only (45 minutes of adverts before a film was unrealistic); new context with the same quantities (45 min : 2 h) and answer, so the exposure key is unchanged (D-11)."
+      },
+      "evidenceGroup": "simplify.with_units",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "representation": "text_context",
+      "contextTag": "time",
+      "exposureKey": "simplify_units:{factor=60;quantities=[{unit=min;value=45},{unit=h;value=2}];toUnit=min}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "convert_units",
+        "order_parts",
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "simplify_units",
+        "quantities": [
+          {
+            "value": 45,
+            "unit": "min"
+          },
+          {
+            "value": 2,
+            "unit": "h"
+          }
+        ],
+        "toUnit": "min",
+        "factor": 60
+      },
+      "answer": {
+        "parts": [
+          3,
+          8
+        ],
+        "accept": "simplest"
+      },
+      "targetMisconceptions": [
+        "no_unit_conversion",
+        "common_factor_not_highest"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_06",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "simplify.identify_simplest",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "identify_simplest:{}|14:7,4:10,5:8,6:9",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "check_common_factors",
+        "compare_options"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "identify_simplest"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "6:9",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 3
+            }
+          },
+          {
+            "value": "4:10",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 2
+            }
+          },
+          {
+            "value": "5:8"
+          },
+          {
+            "value": "14:7",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 7
+            }
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_07",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "simplify.plain",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "simplify:{ratio=[30,72]}|10:24,12:5,15:36,5:12",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "simplify",
+        "ratio": [
+          30,
+          72
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "15:36",
+            "misconception": "common_factor_not_highest",
+            "params": {
+              "factor": 2
+            }
+          },
+          {
+            "value": "10:24",
+            "misconception": "common_factor_not_highest",
+            "params": {
+              "factor": 3
+            }
+          },
+          {
+            "value": "12:5",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "5:12"
+          }
+        ],
+        "correctIndex": 3
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_08",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "simplify.in_context",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "representation": "text_context",
+      "contextTag": "cooking",
+      "exposureKey": "simplify:{ratio=[63,81]}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "identify_quantities",
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "simplify",
+        "ratio": [
+          63,
+          81
+        ]
+      },
+      "answer": {
+        "parts": [
+          7,
+          9
+        ],
+        "accept": "simplest"
+      },
+      "targetMisconceptions": [
+        "common_factor_not_highest",
+        "reversed_order"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_09",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "simplify.with_units",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "representation": "bare_symbolic",
+      "contextTag": "mass",
+      "exposureKey": "simplify_units:{factor=1000;quantities=[{unit=g;value=400},{unit=kg;value=3}];toUnit=g}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "convert_units",
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "simplify_units",
+        "quantities": [
+          {
+            "value": 400,
+            "unit": "g"
+          },
+          {
+            "value": 3,
+            "unit": "kg"
+          }
+        ],
+        "toUnit": "g",
+        "factor": 1000
+      },
+      "answer": {
+        "parts": [
+          2,
+          15
+        ],
+        "accept": "simplest"
+      },
+      "targetMisconceptions": [
+        "no_unit_conversion",
+        "common_factor_not_highest"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_10",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B",
+        "revision": "LC-2R.D C-11: wording only (\"holds 300 ml of juice\" mixed contents with capacity); now compares capacities. Same quantities and options, so the exposure key is unchanged (D-11)."
+      },
+      "evidenceGroup": "simplify.with_units",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "representation": "text_context",
+      "contextTag": "drinks",
+      "exposureKey": "simplify_units:{factor=1000;quantities=[{unit=ml;value=300},{unit=l;value=2}];toUnit=ml}|150:1,20:3,3:20,6:40",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "convert_units",
+        "order_parts",
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "simplify_units",
+        "quantities": [
+          {
+            "value": 300,
+            "unit": "ml"
+          },
+          {
+            "value": 2,
+            "unit": "l"
+          }
+        ],
+        "toUnit": "ml",
+        "factor": 1000
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "150:1",
+            "misconception": "no_unit_conversion"
+          },
+          {
+            "value": "3:20"
+          },
+          {
+            "value": "6:40",
+            "misconception": "common_factor_not_highest",
+            "params": {
+              "factor": 50
+            }
+          },
+          {
+            "value": "20:3",
+            "misconception": "reversed_order"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_11",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "simplify.with_units",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "representation": "text_context",
+      "contextTag": "time",
+      "exposureKey": "simplify_units:{factor=60;quantities=[{unit=min;value=20},{unit=h;value=2}];toUnit=min}",
+      "status": "active",
+      "format": "ratio",
+      "reasoning": [
+        "convert_units",
+        "order_parts",
+        "find_hcf",
+        "divide_both"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "simplify_units",
+        "quantities": [
+          {
+            "value": 20,
+            "unit": "min"
+          },
+          {
+            "value": 2,
+            "unit": "h"
+          }
+        ],
+        "toUnit": "min",
+        "factor": 60
+      },
+      "answer": {
+        "parts": [
+          1,
+          6
+        ],
+        "accept": "simplest"
+      },
+      "targetMisconceptions": [
+        "no_unit_conversion",
+        "common_factor_not_highest"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_12",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "simplify.identify_simplest",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "identify_simplest:{}|15:5,7:10,8:20,9:12",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "check_common_factors",
+        "compare_options"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "identify_simplest"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "9:12",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 3
+            }
+          },
+          {
+            "value": "7:10"
+          },
+          {
+            "value": "8:20",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 4
+            }
+          },
+          {
+            "value": "15:5",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 5
+            }
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_13",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "simplify.identify_simplest",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "identify_simplest:{}|11:6,18:27,21:35,4:14",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "check_common_factors",
+        "compare_options"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "identify_simplest"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "4:14",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 2
+            }
+          },
+          {
+            "value": "18:27",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 9
+            }
+          },
+          {
+            "value": "21:35",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 7
+            }
+          },
+          {
+            "value": "11:6"
+          }
+        ],
+        "correctIndex": 3
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_14",
+      "objectiveId": "ks3_ratio.simplify",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "simplify.identify_simplest",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "representation": "text_context",
+      "contextTag": "school",
+      "exposureKey": "identify_simplest:{}|10:4,12:30,22:33,9:16",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "check_common_factors",
+        "compare_options"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "identify_simplest"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "10:4",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 2
+            }
+          },
+          {
+            "value": "12:30",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 6
+            }
+          },
+          {
+            "value": "9:16"
+          },
+          {
+            "value": "22:33",
+            "misconception": "missed_common_factor",
+            "params": {
+              "factor": 11
+            }
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_01",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "equivalent.identify",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "equivalent_choice:{ratio=[3,4]}|4:3,5:6,6:7,9:12",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_scale_factor",
+        "check_both_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "equivalent_choice",
+        "ratio": [
+          3,
+          4
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "5:6",
+            "misconception": "added_same_number",
+            "params": {
+              "add": 2
+            }
+          },
+          {
+            "value": "9:12"
+          },
+          {
+            "value": "4:3",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "6:7",
+            "misconception": "added_same_number",
+            "params": {
+              "add": 3
+            }
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_02",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "equivalent.missing_known_first",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "representation": "text_context",
+      "contextTag": "recipe",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=8;method=scale_up;ratio=[2,5]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          2,
+          5
+        ],
+        "knownIndex": 0,
+        "knownValue": 8,
+        "method": "scale_up"
+      },
+      "answer": {
+        "value": 20
+      },
+      "targetMisconceptions": [
+        "added_same_number",
+        "multiplied_by_known_value"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_03",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "equivalent.missing_known_second",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "representation": "text_context",
+      "contextTag": "paint",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=28;method=scale_up;ratio=[3,7]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          3,
+          7
+        ],
+        "knownIndex": 1,
+        "knownValue": 28,
+        "method": "scale_up"
+      },
+      "answer": {
+        "value": 12
+      },
+      "targetMisconceptions": [
+        "added_same_number",
+        "swapped_ratio_parts"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_04",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2",
+        "revision": "LC-2R.B R-1/A6: v1's answer (4) equalled its own scale factor (4); new numbers: factor 5, answer 4."
+      },
+      "evidenceGroup": "equivalent.missing_scale_down",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=3;method=scale_down;ratio=[15,20]}|100,20,4,8",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "divide_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          15,
+          20
+        ],
+        "knownIndex": 0,
+        "knownValue": 3,
+        "method": "scale_down"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "8",
+            "misconception": "subtracted_same_number",
+            "params": {
+              "subtract": 12
+            }
+          },
+          {
+            "value": "4"
+          },
+          {
+            "value": "100",
+            "misconception": "multiplied_instead_of_divided"
+          },
+          {
+            "value": "20",
+            "misconception": "other_part_unchanged"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_05",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "equivalent.missing_non_integer_scale",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=10;method=simplify_then_scale;ratio=[4,6]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "find_hcf",
+        "divide_both",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          4,
+          6
+        ],
+        "knownIndex": 0,
+        "knownValue": 10,
+        "method": "simplify_then_scale"
+      },
+      "answer": {
+        "value": 15
+      },
+      "targetMisconceptions": [
+        "added_same_number",
+        "other_part_unchanged"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_06",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "equivalent.missing_known_first",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "representation": "text_context",
+      "contextTag": "recipe",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=12;method=scale_up;ratio=[4,3]}|11,16,36,9",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          4,
+          3
+        ],
+        "knownIndex": 0,
+        "knownValue": 12,
+        "method": "scale_up"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "11",
+            "misconception": "added_same_number",
+            "params": {
+              "add": 8
+            }
+          },
+          {
+            "value": "16",
+            "misconception": "swapped_ratio_parts"
+          },
+          {
+            "value": "9"
+          },
+          {
+            "value": "36",
+            "misconception": "multiplied_by_known_value"
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_07",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.identify",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "equivalent_choice:{ratio=[5,2]}|10:2,15:6,2:5,8:5",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_scale_factor",
+        "check_both_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "equivalent_choice",
+        "ratio": [
+          5,
+          2
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "8:5",
+            "misconception": "added_same_number",
+            "params": {
+              "add": 3
+            }
+          },
+          {
+            "value": "15:6"
+          },
+          {
+            "value": "2:5",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "10:2",
+            "misconception": "multiplied_one_part_only",
+            "params": {
+              "factor": 2
+            }
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_08",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.identify",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "representation": "text_context",
+      "contextTag": "recipe",
+      "exposureKey": "equivalent_choice:{ratio=[4,1]}|12:3,1:4,6:3,8:1",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_scale_factor",
+        "check_both_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "equivalent_choice",
+        "ratio": [
+          4,
+          1
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "12:3"
+          },
+          {
+            "value": "6:3",
+            "misconception": "added_same_number",
+            "params": {
+              "add": 2
+            }
+          },
+          {
+            "value": "8:1",
+            "misconception": "multiplied_one_part_only",
+            "params": {
+              "factor": 2
+            }
+          },
+          {
+            "value": "1:4",
+            "misconception": "reversed_order"
+          }
+        ],
+        "correctIndex": 0
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_09",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.identify",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "equivalent_choice:{ratio=[20,35]}|15:30,35:20,4:35,4:7",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_scale_factor",
+        "check_both_parts"
+      ],
+      "difficulty": 1,
+      "check": {
+        "kind": "equivalent_choice",
+        "ratio": [
+          20,
+          35
+        ]
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "15:30",
+            "misconception": "subtracted_same_number",
+            "params": {
+              "subtract": 5
+            }
+          },
+          {
+            "value": "35:20",
+            "misconception": "reversed_order"
+          },
+          {
+            "value": "4:7"
+          },
+          {
+            "value": "4:35",
+            "misconception": "divided_one_part_only",
+            "params": {
+              "divisor": 5
+            }
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_10",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.missing_known_first",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "representation": "text_context",
+      "contextTag": "drinks",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=15;method=scale_up;ratio=[3,8]}|120,20,40,8",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          3,
+          8
+        ],
+        "knownIndex": 0,
+        "knownValue": 15,
+        "method": "scale_up"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "20",
+            "misconception": "added_same_number",
+            "params": {
+              "add": 12
+            }
+          },
+          {
+            "value": "8",
+            "misconception": "other_part_unchanged"
+          },
+          {
+            "value": "40"
+          },
+          {
+            "value": "120",
+            "misconception": "multiplied_by_known_value"
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_11",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.missing_scale_down",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "representation": "text_context",
+      "contextTag": "photos",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=9;method=scale_down;ratio=[36,48]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "divide_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          36,
+          48
+        ],
+        "knownIndex": 0,
+        "knownValue": 9,
+        "method": "scale_down"
+      },
+      "answer": {
+        "value": 12
+      },
+      "targetMisconceptions": [
+        "subtracted_same_number",
+        "multiplied_instead_of_divided"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_12",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.missing_scale_down",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=3;method=scale_down;ratio=[42,18]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "divide_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          42,
+          18
+        ],
+        "knownIndex": 1,
+        "knownValue": 3,
+        "method": "scale_down"
+      },
+      "answer": {
+        "value": 7
+      },
+      "targetMisconceptions": [
+        "subtracted_same_number",
+        "multiplied_instead_of_divided"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_13",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.missing_scale_down",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "representation": "text_context",
+      "contextTag": "building",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=2;method=scale_down;ratio=[30,6]}|10,26,30,90",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_known_part",
+        "find_scale_factor",
+        "divide_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          30,
+          6
+        ],
+        "knownIndex": 1,
+        "knownValue": 2,
+        "method": "scale_down"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "30",
+            "misconception": "other_part_unchanged"
+          },
+          {
+            "value": "10"
+          },
+          {
+            "value": "26",
+            "misconception": "subtracted_same_number",
+            "params": {
+              "subtract": 4
+            }
+          },
+          {
+            "value": "90",
+            "misconception": "multiplied_instead_of_divided"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_14",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.missing_non_integer_scale",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=9;method=simplify_then_scale;ratio=[6,14]}|126,14,17,21",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_hcf",
+        "divide_both",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          6,
+          14
+        ],
+        "knownIndex": 0,
+        "knownValue": 9,
+        "method": "simplify_then_scale"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "17",
+            "misconception": "added_same_number",
+            "params": {
+              "add": 3
+            }
+          },
+          {
+            "value": "21"
+          },
+          {
+            "value": "14",
+            "misconception": "other_part_unchanged"
+          },
+          {
+            "value": "126",
+            "misconception": "multiplied_by_known_value"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_15",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.missing_non_integer_scale",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "representation": "text_context",
+      "contextTag": "drinks",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=30;method=simplify_then_scale;ratio=[4,10]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "find_hcf",
+        "divide_both",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          4,
+          10
+        ],
+        "knownIndex": 0,
+        "knownValue": 30,
+        "method": "simplify_then_scale"
+      },
+      "answer": {
+        "value": 75
+      },
+      "targetMisconceptions": [
+        "added_same_number",
+        "multiplied_by_known_value"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_16",
+      "objectiveId": "ks3_ratio.equivalent",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "equivalent.missing_non_integer_scale",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "representation": "bare_symbolic",
+      "contextTag": "none",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=15;method=simplify_then_scale;ratio=[8,6]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "find_hcf",
+        "divide_both",
+        "find_scale_factor",
+        "multiply_part"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "missing_value",
+        "ratio": [
+          8,
+          6
+        ],
+        "knownIndex": 1,
+        "knownValue": 15,
+        "method": "simplify_then_scale"
+      },
+      "answer": {
+        "value": 20
+      },
+      "targetMisconceptions": [
+        "added_same_number",
+        "other_part_unchanged"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_01",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "share.part_part_one_share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "representation": "text_context",
+      "contextTag": "money",
+      "exposureKey": "share_part_part:{ask=1;currency=£;ratio=[2,7];total=45}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "add_parts",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_part",
+        "ratio": [
+          2,
+          7
+        ],
+        "total": 45,
+        "ask": 1,
+        "currency": "£"
+      },
+      "answer": {
+        "value": 35
+      },
+      "targetMisconceptions": [
+        "answered_other_part",
+        "stopped_at_one_part"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_02",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2",
+        "revision": "LC-2R.B R-2: v1 distractor 120 was larger than the total; replaced by the equal-sharing misconception (36). Options changed, new exposure key."
+      },
+      "evidenceGroup": "share.part_part_one_share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "representation": "text_context",
+      "contextTag": "stickers",
+      "exposureKey": "share_part_part:{ask=0;ratio=[5,3];total=72}|27,36,45,9",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "add_parts",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_part",
+        "ratio": [
+          5,
+          3
+        ],
+        "total": 72,
+        "ask": 0
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "27",
+            "misconception": "answered_other_part"
+          },
+          {
+            "value": "45"
+          },
+          {
+            "value": "9",
+            "misconception": "stopped_at_one_part"
+          },
+          {
+            "value": "36",
+            "misconception": "shared_equally"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_03",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "share.from_one_share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "representation": "text_context",
+      "contextTag": "paint",
+      "exposureKey": "share_from_one_share:{knownIndex=0;knownValue=14;ratio=[2,3]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "identify_known_part",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_one_share",
+        "ratio": [
+          2,
+          3
+        ],
+        "knownIndex": 0,
+        "knownValue": 14
+      },
+      "answer": {
+        "value": 35
+      },
+      "targetMisconceptions": [
+        "known_share_used_as_one_part",
+        "stopped_at_other_share"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_04",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "share.from_difference",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "representation": "text_context",
+      "contextTag": "sweets",
+      "exposureKey": "share_from_difference:{difference=18;ratio=[4,7]}|198,24,42,66",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_part_difference",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_difference",
+        "ratio": [
+          4,
+          7
+        ],
+        "difference": 18
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "198",
+            "misconception": "difference_used_as_one_part"
+          },
+          {
+            "value": "66"
+          },
+          {
+            "value": "42",
+            "misconception": "stopped_at_larger_share"
+          },
+          {
+            "value": "24",
+            "misconception": "stopped_at_smaller_share"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_05",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "share.part_whole",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "representation": "text_context",
+      "contextTag": "counters",
+      "exposureKey": "share_part_whole:{partWhole=[2,9];total=54}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_whole",
+        "partWhole": [
+          2,
+          9
+        ],
+        "total": 54
+      },
+      "answer": {
+        "value": 12
+      },
+      "targetMisconceptions": [
+        "added_parts_for_part_whole",
+        "answered_other_part"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_06",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": []
+      },
+      "evidenceGroup": "share.part_whole",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "representation": "text_context",
+      "contextTag": "school",
+      "exposureKey": "share_part_whole:{partWhole=[3,10];total=240}|168,24,72,80",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_whole",
+        "partWhole": [
+          3,
+          10
+        ],
+        "total": 240
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "168",
+            "misconception": "answered_other_part"
+          },
+          {
+            "value": "80",
+            "misconception": "divided_by_part"
+          },
+          {
+            "value": "72"
+          },
+          {
+            "value": "24",
+            "misconception": "stopped_at_one_part"
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_07",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.part_part_one_share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "representation": "text_context",
+      "contextTag": "money",
+      "exposureKey": "share_part_part:{ask=1;currency=£;ratio=[3,4];total=84}|12,36,42,48",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "add_parts",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_part",
+        "ratio": [
+          3,
+          4
+        ],
+        "total": 84,
+        "ask": 1,
+        "currency": "£"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "36",
+            "misconception": "answered_other_part"
+          },
+          {
+            "value": "42",
+            "misconception": "shared_equally"
+          },
+          {
+            "value": "48"
+          },
+          {
+            "value": "12",
+            "misconception": "stopped_at_one_part"
+          }
+        ],
+        "correctIndex": 2
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_08",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.part_part_one_share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "representation": "text_context",
+      "contextTag": "crafts",
+      "exposureKey": "share_part_part:{ask=1;ratio=[5,6];total=99}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "add_parts",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_part",
+        "ratio": [
+          5,
+          6
+        ],
+        "total": 99,
+        "ask": 1
+      },
+      "answer": {
+        "value": 54
+      },
+      "targetMisconceptions": [
+        "answered_other_part",
+        "stopped_at_one_part",
+        "shared_equally"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_09",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.part_whole",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "representation": "text_context",
+      "contextTag": "survey",
+      "exposureKey": "share_part_whole:{partWhole=[5,12];total=120}|10,24,50,70",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_whole",
+        "partWhole": [
+          5,
+          12
+        ],
+        "total": 120
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "70",
+            "misconception": "answered_other_part"
+          },
+          {
+            "value": "50"
+          },
+          {
+            "value": "10",
+            "misconception": "stopped_at_one_part"
+          },
+          {
+            "value": "24",
+            "misconception": "divided_by_part"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_10",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.part_whole",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "representation": "text_context",
+      "contextTag": "garden",
+      "exposureKey": "share_part_whole:{partWhole=[4,7];total=63}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "interpret_part_whole",
+        "find_one_part",
+        "multiply_part"
+      ],
+      "difficulty": 2,
+      "check": {
+        "kind": "share_part_whole",
+        "partWhole": [
+          4,
+          7
+        ],
+        "total": 63
+      },
+      "answer": {
+        "value": 36
+      },
+      "targetMisconceptions": [
+        "added_parts_for_part_whole",
+        "answered_other_part"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_11",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 2,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B",
+        "revision": "LC-2R.D C-11: wording only (an unnamed cook was \"she\"; now \"the cook\"). Same numbers and options, so the exposure key is unchanged (D-11)."
+      },
+      "evidenceGroup": "share.from_one_share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "representation": "text_context",
+      "contextTag": "cooking",
+      "exposureKey": "share_from_one_share:{knownIndex=1;knownValue=25;ratio=[3,5]}|15,200,40,5",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_known_part",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_one_share",
+        "ratio": [
+          3,
+          5
+        ],
+        "knownIndex": 1,
+        "knownValue": 25
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "15",
+            "misconception": "stopped_at_other_share"
+          },
+          {
+            "value": "40"
+          },
+          {
+            "value": "200",
+            "misconception": "known_share_used_as_one_part"
+          },
+          {
+            "value": "5",
+            "misconception": "stopped_at_one_part"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_12",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.from_one_share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "representation": "text_context",
+      "contextTag": "music",
+      "exposureKey": "share_from_one_share:{knownIndex=0;knownValue=28;ratio=[7,4]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "identify_known_part",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_one_share",
+        "ratio": [
+          7,
+          4
+        ],
+        "knownIndex": 0,
+        "knownValue": 28
+      },
+      "answer": {
+        "value": 44
+      },
+      "targetMisconceptions": [
+        "stopped_at_other_share",
+        "known_share_used_as_one_part"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_13",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.from_one_share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "representation": "text_context",
+      "contextTag": "money",
+      "exposureKey": "share_from_one_share:{currency=£;knownIndex=1;knownValue=18;ratio=[5,2]}|126,45,63,9",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "identify_known_part",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_one_share",
+        "ratio": [
+          5,
+          2
+        ],
+        "knownIndex": 1,
+        "knownValue": 18,
+        "currency": "£"
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "63"
+          },
+          {
+            "value": "45",
+            "misconception": "stopped_at_other_share"
+          },
+          {
+            "value": "9",
+            "misconception": "stopped_at_one_part"
+          },
+          {
+            "value": "126",
+            "misconception": "known_share_used_as_one_part"
+          }
+        ],
+        "correctIndex": 0
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_14",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.from_difference",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "representation": "text_context",
+      "contextTag": "nature",
+      "exposureKey": "share_from_difference:{difference=21;ratio=[2,5]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "find_part_difference",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_difference",
+        "ratio": [
+          2,
+          5
+        ],
+        "difference": 21
+      },
+      "answer": {
+        "value": 49
+      },
+      "targetMisconceptions": [
+        "difference_used_as_one_part",
+        "stopped_at_larger_share"
+      ]
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_15",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.from_difference",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "representation": "text_context",
+      "contextTag": "counters",
+      "exposureKey": "share_from_difference:{difference=30;ratio=[9,4]}|24,390,54,78",
+      "status": "active",
+      "format": "mcq",
+      "reasoning": [
+        "find_part_difference",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_difference",
+        "ratio": [
+          9,
+          4
+        ],
+        "difference": 30
+      },
+      "answer": {
+        "options": [
+          {
+            "value": "54",
+            "misconception": "stopped_at_larger_share"
+          },
+          {
+            "value": "78"
+          },
+          {
+            "value": "390",
+            "misconception": "difference_used_as_one_part"
+          },
+          {
+            "value": "24",
+            "misconception": "stopped_at_smaller_share"
+          }
+        ],
+        "correctIndex": 1
+      }
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_16",
+      "objectiveId": "ks3_ratio.share",
+      "contentVersion": 1,
+      "reviewStatus": "pending_educational_review",
+      "provenance": {
+        "authorship": "original",
+        "sources": [],
+        "sprint": "LC-2R.B"
+      },
+      "evidenceGroup": "share.from_difference",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "representation": "text_context",
+      "contextTag": "money",
+      "exposureKey": "share_from_difference:{currency=£;difference=35;ratio=[3,8]}",
+      "status": "active",
+      "format": "integer",
+      "reasoning": [
+        "find_part_difference",
+        "find_one_part",
+        "add_parts",
+        "multiply_total"
+      ],
+      "difficulty": 3,
+      "check": {
+        "kind": "share_from_difference",
+        "ratio": [
+          3,
+          8
+        ],
+        "difference": 35,
+        "currency": "£"
+      },
+      "answer": {
+        "value": 77
+      },
+      "targetMisconceptions": [
+        "difference_used_as_one_part",
+        "stopped_at_larger_share"
+      ]
+    }
+  ],
+  "sessions": [
+    [
+      "lc2_ks3_ratio_assessment.notation_01",
+      "lc2_ks3_ratio_assessment.notation_04",
+      "lc2_ks3_ratio_assessment.simplify_01",
+      "lc2_ks3_ratio_assessment.simplify_03",
+      "lc2_ks3_ratio_assessment.equivalent_01",
+      "lc2_ks3_ratio_assessment.equivalent_02",
+      "lc2_ks3_ratio_assessment.share_02",
+      "lc2_ks3_ratio_assessment.share_05"
+    ],
+    [
+      "lc2_ks3_ratio_assessment.notation_03",
+      "lc2_ks3_ratio_assessment.notation_06",
+      "lc2_ks3_ratio_assessment.simplify_06",
+      "lc2_ks3_ratio_assessment.simplify_05",
+      "lc2_ks3_ratio_assessment.equivalent_04",
+      "lc2_ks3_ratio_assessment.equivalent_05",
+      "lc2_ks3_ratio_assessment.share_04",
+      "lc2_ks3_ratio_assessment.share_01"
+    ],
+    [
+      "lc2_ks3_ratio_assessment.notation_05",
+      "lc2_ks3_ratio_assessment.notation_02",
+      "lc2_ks3_ratio_assessment.simplify_04",
+      "lc2_ks3_ratio_assessment.simplify_02",
+      "lc2_ks3_ratio_assessment.equivalent_06",
+      "lc2_ks3_ratio_assessment.equivalent_03",
+      "lc2_ks3_ratio_assessment.share_06",
+      "lc2_ks3_ratio_assessment.share_03"
+    ]
+  ],
+  "externalEvidence": [
+    {
+      "source": "ratio_foundations",
+      "taskFamilyId": "ratio_scaling_foundations",
+      "taskFamilyVersion": 1,
+      "sourceObjectiveId": "ratio_scaling_and_equivalence",
+      "rungs": [
+        2,
+        3
+      ],
+      "objectiveId": "ks3_ratio.equivalent",
+      "format": "mcq",
+      "status": "excluded",
+      "reentryConditions": [
+        "hint_exposure_recorded",
+        "answer_reveal_exposure_recorded",
+        "stable_question_identity",
+        "independent_reasoning_demonstrated"
+      ]
+    }
+  ]
+}
