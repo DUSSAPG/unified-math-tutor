@@ -216,7 +216,7 @@ LessonPracticeEntry entryOnScreen(
   }
   for (final q in bank) {
     if (q.question.question == stem) {
-      return LessonPracticeEntry.bank(q, lesson.practice.objectiveId);
+      return LessonPracticeEntry.bank(q, lesson.practice!.objectiveId);
     }
   }
   throw StateError('No item has the prompt on screen: $stem');

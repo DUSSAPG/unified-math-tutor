@@ -126,6 +126,7 @@ class LessonPracticeResolver {
     int sessionIndex,
   ) async {
     final practice = lesson.practice;
+    if (practice == null || practice.sessions.isEmpty) return const [];
     final refs = practice.sessions[sessionIndex % practice.sessions.length];
     final outcome = await PracticeAvailabilityResolver.resolveTopicDrill(
       practice.sourceStage,
@@ -173,7 +174,7 @@ class LessonPracticeResolver {
     final questions = await resolveSession(lesson, session.setSessionIndex);
     return [
       for (final q in questions)
-        LessonPracticeEntry.bank(q, lesson.practice.objectiveId),
+        LessonPracticeEntry.bank(q, lesson.practice!.objectiveId),
     ];
   }
 }

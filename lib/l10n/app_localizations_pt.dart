@@ -6579,4 +6579,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lessonUnavailable => 'This lesson is not available right now.';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Supporting idea: taught here, not assessed on its own.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explanations and worked examples (no questions yet)';
+
+  @override
+  String get lessonFinishLesson => 'Finish lesson';
 }

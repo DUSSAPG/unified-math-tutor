@@ -577,7 +577,7 @@ void main() {
           expect(c['scaleFactor'] as int, greaterThan(0), reason: e.id);
         }
       }
-      for (final item in lesson.practice.items) {
+      for (final item in lesson.practice!.items) {
         final (a, b, t) =
             _parse(byId[item.sourceQuestionId]!['stem'] as String);
         expect([a, b, t].every((v) => v > 0), isTrue, reason: item.contentRef);
@@ -594,8 +594,8 @@ void main() {
     });
 
     test('every item points at a valid KS3 ratio record', () {
-      expect(lesson.practice.items, hasLength(10));
-      for (final item in lesson.practice.items) {
+      expect(lesson.practice!.items, hasLength(10));
+      for (final item in lesson.practice!.items) {
         final r = byId[item.sourceQuestionId];
         expect(r, isNotNull, reason: item.sourceQuestionId);
         expect(r!['stage'], 'KS3');
@@ -607,7 +607,7 @@ void main() {
 
     test('deduplicated: distinct stems, simplified ratios and totals', () {
       final records = [
-        for (final i in lesson.practice.items) byId[i.sourceQuestionId]!,
+        for (final i in lesson.practice!.items) byId[i.sourceQuestionId]!,
       ];
       expect({for (final r in records) r['stem']}.length, records.length);
       final simplified = {
@@ -661,13 +661,13 @@ void main() {
           if (++n == quota[d]) break;
         }
       }
-      expect(lesson.practice.items.map((i) => i.sourceQuestionId), picked);
+      expect(lesson.practice!.items.map((i) => i.sourceQuestionId), picked);
       expect(byStem.length, 637);
       expect(byRatio.length, 43);
     });
 
     test('sessions: no repeats, no near-duplicates, every item used once', () {
-      final sessions = lesson.practice.sessions;
+      final sessions = lesson.practice!.sessions;
       expect(sessions, hasLength(2));
       final seen = <String>[];
       for (final s in sessions) {
@@ -676,7 +676,7 @@ void main() {
         final ratios = {
           for (final ref in s)
             () {
-              final r = byId[lesson.practice.itemFor(ref).sourceQuestionId]!;
+              final r = byId[lesson.practice!.itemFor(ref).sourceQuestionId]!;
               final (a, b, _) = _parse(r['stem'] as String);
               final g = _gcd(a, b);
               return '${a ~/ g}:${b ~/ g}';
@@ -686,12 +686,12 @@ void main() {
         seen.addAll(s);
       }
       expect(
-          seen.toSet(), lesson.practice.items.map((i) => i.contentRef).toSet());
-      expect(seen.length, lesson.practice.items.length);
+          seen.toSet(), lesson.practice!.items.map((i) => i.contentRef).toSet());
+      expect(seen.length, lesson.practice!.items.length);
     });
 
     test('marking is unchanged: same mapper, same correct index', () {
-      for (final item in lesson.practice.items) {
+      for (final item in lesson.practice!.items) {
         final r = byId[item.sourceQuestionId]!;
         final q = questionFromPackJson(r);
         expect(q.correctIndex, r['answer_index']);
@@ -707,13 +707,13 @@ void main() {
 
   group('step-by-step explanations', () {
     test('every selected question has an explanation (10/10)', () {
-      for (final item in lesson.practice.items) {
+      for (final item in lesson.practice!.items) {
         expect(item.explanationSteps.length, greaterThanOrEqualTo(4));
       }
     });
 
     test('every arithmetic step is correct for its own question', () {
-      for (final item in lesson.practice.items) {
+      for (final item in lesson.practice!.items) {
         final r = byId[item.sourceQuestionId]!;
         final (a, b, t) = _parse(r['stem'] as String);
         final n = a + b;

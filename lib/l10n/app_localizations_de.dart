@@ -6579,6 +6579,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonUnavailable => 'This lesson is not available right now.';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Supporting idea: taught here, not assessed on its own.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explanations and worked examples (no questions yet)';
+
+  @override
+  String get lessonFinishLesson => 'Finish lesson';
 }
 
 /// The translations for German, as used in Switzerland (`de_CH`).
@@ -12973,4 +12988,19 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
   @override
   String get lessonPracticeOnlySession =>
       'Übungssitzung: Diese Aufgaben zählen für kein Lernziel.';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Unterstützende Idee: wird hier erklärt, aber nicht einzeln beurteilt.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'Diese Lektion hat noch keine Aufgaben, deshalb wird keines ihrer Lernziele beurteilt. Das Lesen der Lektion oder eine Aktivität zählt nicht als Nachweis.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Erklärungen und Beispiele mit Lösungsweg (noch keine Aufgaben)';
+
+  @override
+  String get lessonFinishLesson => 'Lektion abschliessen';
 }

@@ -13,7 +13,9 @@ import 'lesson_widgets.dart';
 ///
 /// "Finish lesson and practise" is the only place "lesson completed" is
 /// recorded. It replaces this screen with practice, so Back from practice
-/// returns to the lesson.
+/// returns to the lesson. A teaching-only lesson (no questions) offers
+/// "Finish lesson" instead, which records completion and returns to the
+/// lesson; completion is never objective evidence.
 class LessonWorkedExamplesScreen extends StatelessWidget {
   const LessonWorkedExamplesScreen({super.key, required this.lessonId});
 
@@ -37,7 +39,13 @@ class _ExamplesView extends StatelessWidget {
     await progress.recordLessonCompleted(
         lesson.lessonId, lesson.contentVersion);
     if (!context.mounted) return;
-    context.pushReplacement(lessonPracticePath(lesson.lessonId));
+    if (lesson.hasQuestions) {
+      context.pushReplacement(lessonPracticePath(lesson.lessonId));
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(lessonPath(lesson.lessonId));
+    }
   }
 
   @override
@@ -58,12 +66,20 @@ class _ExamplesView extends StatelessWidget {
               _ExampleCard(example: example),
               const SizedBox(height: AppSpacing.lg),
             ],
-            LessonPrimaryButton(
-              key: const Key('lessonFinishAndPractiseButton'),
-              label: l10n.lessonFinishAndPractise,
-              icon: Icons.check,
-              onPressed: () => _finish(context),
-            ),
+            if (lesson.hasQuestions)
+              LessonPrimaryButton(
+                key: const Key('lessonFinishAndPractiseButton'),
+                label: l10n.lessonFinishAndPractise,
+                icon: Icons.check,
+                onPressed: () => _finish(context),
+              )
+            else
+              LessonPrimaryButton(
+                key: const Key('lessonFinishButton'),
+                label: l10n.lessonFinishLesson,
+                icon: Icons.check,
+                onPressed: () => _finish(context),
+              ),
           ],
         ),
       ),
@@ -87,8 +103,10 @@ class _ExampleCard extends StatelessWidget {
         children: [
           LessonHeading(example.title, size: 16),
           const SizedBox(height: 8),
-          Text(
-            example.problem,
+          _Spoken(
+            key: ValueKey('lessonWorkedExampleProblem-${example.id}'),
+            spoken: example.problemSpoken,
+            text: example.problem,
             style: TextStyle(
               color: colors.primaryText,
               fontSize: 15,
@@ -122,8 +140,9 @@ class _ExampleCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      example.steps[i].working,
+                    _Spoken(
+                      spoken: example.steps[i].workingSpoken,
+                      text: example.steps[i].working,
                       style: TextStyle(
                         color: colors.primaryText,
                         fontSize: 16,
@@ -154,8 +173,9 @@ class _ExampleCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    example.answer,
+                  _Spoken(
+                    spoken: example.answerSpoken,
+                    text: example.answer,
                     style: TextStyle(
                       color: colors.primaryText,
                       fontSize: 15,
@@ -169,5 +189,28 @@ class _ExampleCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Shows [text] but, when [spoken] is given, gives screen readers [spoken]
+/// instead, so maths such as "(−4, 3)" is read as "negative 4, 3".
+class _Spoken extends StatelessWidget {
+  const _Spoken({
+    super.key,
+    required this.text,
+    required this.spoken,
+    required this.style,
+  });
+
+  final String text;
+  final String? spoken;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = Text(text, style: style);
+    final spoken = this.spoken;
+    if (spoken == null) return visible;
+    return Semantics(label: spoken, excludeSemantics: true, child: visible);
   }
 }

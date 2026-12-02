@@ -157,11 +157,14 @@ void main() {
       expect(c.allowPendingReview, isFalse);
     });
 
-    test('development and UAT enable the pending lesson explicitly', () {
+    test('development and UAT enable the pending lessons explicitly', () {
       for (final env in [dev, uat]) {
         final c = LessonAvailabilityConfig.parse(raw, env);
         expect(c.isValid, isTrue, reason: env.name);
-        expect(c.enabledLessons, {_lessonId}, reason: env.name);
+        // LC-4.1 adds the teaching-only Coordinates lesson (dev/UAT only).
+        expect(c.enabledLessons,
+            {_lessonId, 'lc4_ks3_coordinates_translation'},
+            reason: env.name);
         expect(c.allowPendingReview, isTrue, reason: env.name);
       }
     });

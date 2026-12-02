@@ -10895,6 +10895,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This lesson is not available right now.'**
   String get lessonUnavailable;
+
+  /// Lesson Learn screen note under a supporting objective, which is taught but never assessed on its own (LC-4.1)
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting idea: taught here, not assessed on its own.'**
+  String get lessonObjectiveSupporting;
+
+  /// Shown for a teaching-only lesson with no questions, on the Learn screen and if its practice route is opened (LC-4.1)
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.'**
+  String get lessonNoQuestionsYet;
+
+  /// Topic Learning Hub lesson card subtitle for a teaching-only lesson with no questions (LC-4.1)
+  ///
+  /// In en, this message translates to:
+  /// **'Explanations and worked examples (no questions yet)'**
+  String get lessonHubCardReasonNoQuestions;
+
+  /// Worked Examples button for a teaching-only lesson: records the lesson as completed and returns to it; not objective evidence (LC-4.1)
+  ///
+  /// In en, this message translates to:
+  /// **'Finish lesson'**
+  String get lessonFinishLesson;
 }
 
 class _AppLocalizationsDelegate

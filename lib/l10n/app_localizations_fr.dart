@@ -6582,6 +6582,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lessonUnavailable => 'This lesson is not available right now.';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Supporting idea: taught here, not assessed on its own.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explanations and worked examples (no questions yet)';
+
+  @override
+  String get lessonFinishLesson => 'Finish lesson';
 }
 
 /// The translations for French, as used in Switzerland (`fr_CH`).
@@ -12989,4 +13004,19 @@ class AppLocalizationsFrCh extends AppLocalizationsFr {
   @override
   String get lessonPracticeOnlySession =>
       'Séance d\'exercice : ces questions ne comptent pour aucun objectif.';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Notion d\'appui : expliquée ici, mais pas évaluée seule.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'Cette leçon n\'a pas encore de questions, donc aucun de ses objectifs n\'est évalué. Lire la leçon ou utiliser une activité ne compte pas comme élément de preuve.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explications et exemples résolus (pas encore de questions)';
+
+  @override
+  String get lessonFinishLesson => 'Terminer la leçon';
 }

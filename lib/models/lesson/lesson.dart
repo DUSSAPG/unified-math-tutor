@@ -49,16 +49,39 @@ enum LessonCurriculumCoverage {
       );
 }
 
+/// Whether an objective is assessed on its own.
+enum LessonObjectiveRole {
+  /// Assessed (or to be assessed) with its own evidence. The default.
+  assessed('assessed'),
+
+  /// Taught as a supporting idea for other objectives and never assessed on
+  /// its own: no assessment item may target it, and its evidence is always
+  /// shown as not assessed.
+  supporting('supporting');
+
+  const LessonObjectiveRole(this.wireValue);
+  final String wireValue;
+
+  static LessonObjectiveRole parse(String value) => values.firstWhere(
+        (r) => r.wireValue == value,
+        orElse: () => throw FormatException('Unknown objective role "$value".'),
+      );
+}
+
 class LessonObjective {
   const LessonObjective({
     required this.id,
     required this.curriculumObjectiveId,
     required this.text,
+    this.role = LessonObjectiveRole.assessed,
   });
 
   final String id;
   final String curriculumObjectiveId;
   final String text;
+
+  /// Absent in the asset means [LessonObjectiveRole.assessed].
+  final LessonObjectiveRole role;
 }
 
 class LessonPrerequisite {
@@ -95,10 +118,19 @@ class LessonSection {
 }
 
 class WorkedExampleStep {
-  const WorkedExampleStep({required this.explanation, required this.working});
+  const WorkedExampleStep({
+    required this.explanation,
+    required this.working,
+    this.workingSpoken,
+  });
 
   final String explanation;
   final String working;
+
+  /// How a screen reader should say [working], for maths whose symbols are
+  /// not read reliably ("(−4, 3)" as "negative 4, 3"). Null means [working]
+  /// is read as written.
+  final String? workingSpoken;
 }
 
 class WorkedExample {
@@ -110,6 +142,8 @@ class WorkedExample {
     required this.problem,
     required this.steps,
     required this.answer,
+    this.problemSpoken,
+    this.answerSpoken,
   });
 
   final String id;
@@ -122,6 +156,11 @@ class WorkedExample {
   final String problem;
   final List<WorkedExampleStep> steps;
   final String answer;
+
+  /// Screen-reader forms of [problem] and [answer] (see
+  /// [WorkedExampleStep.workingSpoken]). Null means read as written.
+  final String? problemSpoken;
+  final String? answerSpoken;
 }
 
 /// One curated practice item: a stable lesson-owned reference to an
@@ -301,7 +340,15 @@ class Lesson {
   final List<LessonPrerequisite> prerequisites;
   final List<LessonSection> sections;
   final List<WorkedExample> workedExamples;
-  final LessonPracticeSet practice;
+
+  /// Curated practice referenced from an existing question pack. Null for a
+  /// lesson without bank practice (optional, additive).
+  final LessonPracticeSet? practice;
+
+  /// Whether the lesson offers any questions at all: referenced bank
+  /// practice or an original assessment pack. A lesson without either is
+  /// teaching only, and every objective is not assessed.
+  bool get hasQuestions => practice != null || assessment != null;
   final List<LessonStudioLink> studioLinks;
 
   /// The lesson's original objective-assessment pack (LC-2), when it has
@@ -324,13 +371,14 @@ class Lesson {
               isAssessment: true,
               refs: pack.sessions[i],
             ),
-        for (var i = 0; i < practice.sessions.length; i++)
-          LessonPracticeSessionRef(
-            setId: practice.setId,
-            setSessionIndex: i,
-            isAssessment: false,
-            refs: practice.sessions[i],
-          ),
+        if (practice case final practice?)
+          for (var i = 0; i < practice.sessions.length; i++)
+            LessonPracticeSessionRef(
+              setId: practice.setId,
+              setSessionIndex: i,
+              isAssessment: false,
+              refs: practice.sessions[i],
+            ),
       ];
 
   Lesson withAssessment(LessonAssessmentPack pack) {
@@ -369,7 +417,7 @@ class Lesson {
   /// [objectiveId]. Objectives without practice are reported as not
   /// assessed, never as unpractised or mastered.
   bool objectiveHasPractice(String objectiveId) =>
-      practice.objectiveId == objectiveId ||
+      practice?.objectiveId == objectiveId ||
       (assessment?.items.any((i) => i.objectiveId == objectiveId) ?? false);
 
   LessonStudioLink? studioLink(String id) {
@@ -405,7 +453,6 @@ class Lesson {
     final prerequisiteText = _map(text, 'prerequisites');
     final sectionText = _map(text, 'sections');
     final exampleText = _map(text, 'workedExamples');
-    final explanationText = _map(text, 'practiceExplanations');
     final linkText = _map(text, 'studioLinks');
 
     String need(Map<String, dynamic> m, String id, String what) {
@@ -433,6 +480,8 @@ class Lesson {
           id: _str(o, 'id'),
           curriculumObjectiveId: _str(o, 'curriculumObjectiveId'),
           text: need(objectiveText, _str(o, 'id'), 'objective'),
+          role: LessonObjectiveRole.parse(
+              o['role'] as String? ?? LessonObjectiveRole.assessed.wireValue),
         ),
     ];
     final objectiveIds = {for (final o in objectives) o.id};
@@ -486,6 +535,15 @@ class Lesson {
       ));
     }
 
+    String? optionalText(Map<String, dynamic> m, String key, String what) {
+      final value = m[key];
+      if (value == null) return null;
+      if (value is! String || value.trim().isEmpty) {
+        throw FormatException('Lesson $lessonId: empty $what.');
+      }
+      return value;
+    }
+
     final workedExamples = <WorkedExample>[];
     for (final e in _list(structure, 'workedExamples')) {
       final id = _str(e, 'id');
@@ -495,6 +553,8 @@ class Lesson {
           WorkedExampleStep(
             explanation: need(step, 'explanation', 'example $id step'),
             working: need(step, 'working', 'example $id working'),
+            workingSpoken:
+                optionalText(step, 'workingSpoken', 'example $id spoken'),
           ),
       ];
       if (steps.isEmpty) {
@@ -508,62 +568,106 @@ class Lesson {
         problem: need(t, 'problem', 'example $id problem'),
         steps: steps,
         answer: need(t, 'answer', 'example $id answer'),
+        problemSpoken:
+            optionalText(t, 'problemSpoken', 'example $id spoken problem'),
+        answerSpoken:
+            optionalText(t, 'answerSpoken', 'example $id spoken answer'),
       ));
     }
 
-    final p = structure['practice'] as Map<String, dynamic>;
-    final practiceObjective = _str(p, 'objectiveId');
-    if (!objectiveIds.contains(practiceObjective)) {
-      throw FormatException('Lesson $lessonId: practice objective '
-          '"$practiceObjective" is not a lesson objective.');
-    }
-    final items = <LessonPracticeItem>[];
-    for (final i in _list(p, 'items')) {
-      final ref = _str(i, 'contentRef');
-      final steps = explanationText[ref];
-      if (steps is! List || steps.isEmpty) {
-        throw FormatException(
-            'Lesson $lessonId: missing practice explanation for "$ref".');
+    // Practice referenced from a question pack is optional. Its text
+    // (explanations, evidence scope) is required only when it exists.
+    LessonPracticeSet? bindPractice() {
+      final rawPractice = structure['practice'];
+      if (rawPractice == null) return null;
+      if (rawPractice is! Map<String, dynamic>) {
+        throw FormatException('Lesson $lessonId: practice malformed.');
       }
-      items.add(LessonPracticeItem(
-        contentRef: ref,
-        sourceQuestionId: _str(i, 'sourceQuestionId'),
-        explanationSteps: List.unmodifiable(steps.cast<String>()),
-      ));
-    }
-    final refs = {for (final i in items) i.contentRef};
-    if (refs.length != items.length) {
-      throw FormatException('Lesson $lessonId: duplicate practice contentRef.');
-    }
-    final rawSessions = p['sessions'];
-    if (rawSessions is! List) {
-      throw FormatException('Lesson $lessonId: practice sessions missing.');
-    }
-    final sessions = [
-      for (final s in rawSessions)
-        if (s is List)
-          List<String>.unmodifiable(s.cast<String>())
-        else
-          throw FormatException('Lesson $lessonId: malformed session.'),
-    ];
-    for (final s in sessions) {
-      if (s.isEmpty || s.toSet().length != s.length) {
-        throw FormatException(
-            'Lesson $lessonId: a practice session is empty or repeats an item.');
+      final p = rawPractice;
+      final explanationText = _map(text, 'practiceExplanations');
+      final practiceObjective = _str(p, 'objectiveId');
+      if (!objectiveIds.contains(practiceObjective)) {
+        throw FormatException('Lesson $lessonId: practice objective '
+            '"$practiceObjective" is not a lesson objective.');
       }
-      for (final ref in s) {
-        if (!refs.contains(ref)) {
+      if (objectives.any((o) =>
+          o.id == practiceObjective &&
+          o.role == LessonObjectiveRole.supporting)) {
+        throw FormatException('Lesson $lessonId: practice targets supporting '
+            'objective "$practiceObjective".');
+      }
+      final items = <LessonPracticeItem>[];
+      for (final i in _list(p, 'items')) {
+        final ref = _str(i, 'contentRef');
+        final steps = explanationText[ref];
+        if (steps is! List || steps.isEmpty) {
           throw FormatException(
-              'Lesson $lessonId: session references unknown item "$ref".');
+              'Lesson $lessonId: missing practice explanation for "$ref".');
+        }
+        items.add(LessonPracticeItem(
+          contentRef: ref,
+          sourceQuestionId: _str(i, 'sourceQuestionId'),
+          explanationSteps: List.unmodifiable(steps.cast<String>()),
+        ));
+      }
+      final refs = {for (final i in items) i.contentRef};
+      if (refs.length != items.length) {
+        throw FormatException(
+            'Lesson $lessonId: duplicate practice contentRef.');
+      }
+      final rawSessions = p['sessions'];
+      if (rawSessions is! List) {
+        throw FormatException('Lesson $lessonId: practice sessions missing.');
+      }
+      final sessions = [
+        for (final s in rawSessions)
+          if (s is List)
+            List<String>.unmodifiable(s.cast<String>())
+          else
+            throw FormatException('Lesson $lessonId: malformed session.'),
+      ];
+      for (final s in sessions) {
+        if (s.isEmpty || s.toSet().length != s.length) {
+          throw FormatException(
+              'Lesson $lessonId: a practice session is empty or repeats an item.');
+        }
+        for (final ref in s) {
+          if (!refs.contains(ref)) {
+            throw FormatException(
+                'Lesson $lessonId: session references unknown item "$ref".');
+          }
         }
       }
-    }
-    if (sessions.isEmpty) {
-      throw FormatException('Lesson $lessonId: no practice sessions.');
+      if (sessions.isEmpty) {
+        throw FormatException('Lesson $lessonId: no practice sessions.');
+      }
+
+      final evidenceScopeText =
+          need(text, 'practiceEvidenceScope', 'practice evidence scope');
+      return LessonPracticeSet(
+        setId: _str(p, 'setId'),
+        objectiveId: practiceObjective,
+        sourcePackId: _str(p, 'sourcePackId'),
+        sourceStage: _str(p, 'sourceStage'),
+        sourceTopicId: _str(p, 'sourceTopicId'),
+        sourceLocale: _str(p, 'sourceLocale'),
+        selectionRule: _str(p, 'selectionRule'),
+        items: List.unmodifiable(items),
+        sessions: List.unmodifiable(sessions),
+        evidenceScopeText: evidenceScopeText,
+        evidenceRole: LessonEvidenceRole.parse(p['evidenceRole'] as String? ??
+            LessonEvidenceRole.assessment.wireValue),
+        evidenceRoleReason: p['evidenceRoleReason'] as String?,
+      );
     }
 
-    final evidenceScopeText =
-        need(text, 'practiceEvidenceScope', 'practice evidence scope');
+    final practice = bindPractice();
+    if (practice == null &&
+        (text.containsKey('practiceExplanations') ||
+            text.containsKey('practiceEvidenceScope'))) {
+      throw FormatException(
+          'Lesson $lessonId: practice text without practice.');
+    }
 
     final curriculumObjectiveIds =
         _strings(structure, 'curriculumObjectiveIds');
@@ -623,21 +727,7 @@ class Lesson {
       ]),
       sections: List.unmodifiable(sections),
       workedExamples: List.unmodifiable(workedExamples),
-      practice: LessonPracticeSet(
-        setId: _str(p, 'setId'),
-        objectiveId: practiceObjective,
-        sourcePackId: _str(p, 'sourcePackId'),
-        sourceStage: _str(p, 'sourceStage'),
-        sourceTopicId: _str(p, 'sourceTopicId'),
-        sourceLocale: _str(p, 'sourceLocale'),
-        selectionRule: _str(p, 'selectionRule'),
-        items: List.unmodifiable(items),
-        sessions: List.unmodifiable(sessions),
-        evidenceScopeText: evidenceScopeText,
-        evidenceRole: LessonEvidenceRole.parse(p['evidenceRole'] as String? ??
-            LessonEvidenceRole.assessment.wireValue),
-        evidenceRoleReason: p['evidenceRoleReason'] as String?,
-      ),
+      practice: practice,
       studioLinks: List.unmodifiable(studioLinks),
     );
   }

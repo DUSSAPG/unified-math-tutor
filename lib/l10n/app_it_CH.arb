@@ -3296,5 +3296,21 @@
   "lessonPracticeOnlySession": "Sessione di esercizio: queste domande non contano per nessun obiettivo.",
   "@lessonPracticeOnlySession": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonObjectiveSupporting": "Idea di supporto: spiegata qui, ma non valutata da sola.",
+  "@lessonObjectiveSupporting": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonNoQuestionsYet": "Questa lezione non ha ancora domande, quindi nessuno dei suoi obiettivi viene valutato. Leggere la lezione o usare un'attività non conta come elemento di prova.",
+  "@lessonNoQuestionsYet": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonHubCardReasonNoQuestions": "Spiegazioni ed esempi svolti (ancora nessuna domanda)",
+  "@lessonHubCardReasonNoQuestions": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonFinishLesson": "Termina la lezione",
+  "@lessonFinishLesson": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }

@@ -3579,5 +3579,21 @@
   "lessonPracticeOnlySession": "Übungssitzung: Diese Aufgaben zählen für kein Lernziel.",
   "@lessonPracticeOnlySession": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonObjectiveSupporting": "Unterstützende Idee: wird hier erklärt, aber nicht einzeln beurteilt.",
+  "@lessonObjectiveSupporting": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonNoQuestionsYet": "Diese Lektion hat noch keine Aufgaben, deshalb wird keines ihrer Lernziele beurteilt. Das Lesen der Lektion oder eine Aktivität zählt nicht als Nachweis.",
+  "@lessonNoQuestionsYet": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonHubCardReasonNoQuestions": "Erklärungen und Beispiele mit Lösungsweg (noch keine Aufgaben)",
+  "@lessonHubCardReasonNoQuestions": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonFinishLesson": "Lektion abschliessen",
+  "@lessonFinishLesson": {
+    "description": "LC-4.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }

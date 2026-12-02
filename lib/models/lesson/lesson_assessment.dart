@@ -764,6 +764,11 @@ class LessonAssessmentPack {
           'structure $contentVersion.');
     }
     final objectiveIds = {for (final o in lesson.objectives) o.id};
+    // A supporting objective is taught, never assessed on its own.
+    final supportingIds = {
+      for (final o in lesson.objectives)
+        if (o.role == LessonObjectiveRole.supporting) o.id,
+    };
     final itemText = _map(text, 'items', fail);
 
     var policyVersion = 2;
@@ -815,6 +820,9 @@ class LessonAssessmentPack {
       final objectiveId = _str(raw, 'objectiveId');
       if (!objectiveIds.contains(objectiveId)) {
         fail('item $id references unknown objective "$objectiveId".');
+      }
+      if (supportingIds.contains(objectiveId)) {
+        fail('item $id targets supporting objective "$objectiveId".');
       }
       final itemVersion = raw['contentVersion'];
       if (itemVersion is! int || itemVersion < 1) {
@@ -1049,6 +1057,9 @@ class LessonAssessmentPack {
       final objectiveId = _str(e, 'objectiveId');
       if (!objectiveIds.contains(objectiveId)) {
         fail('external evidence maps to unknown objective "$objectiveId".');
+      }
+      if (supportingIds.contains(objectiveId)) {
+        fail('external evidence maps to supporting objective "$objectiveId".');
       }
       final version = e['taskFamilyVersion'];
       if (version is! int) fail('external evidence needs a version.');

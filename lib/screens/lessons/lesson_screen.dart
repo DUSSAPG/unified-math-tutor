@@ -90,8 +90,22 @@ class _LessonViewState extends State<_LessonView> {
                 children: [
                   LessonHeading(l10n.lessonObjectivesHeading, size: 16),
                   const SizedBox(height: 8),
-                  for (final o in lesson.objectives)
+                  for (final o in lesson.objectives) ...[
                     _Bullet(key: ValueKey('lessonObjective-${o.id}'), o.text),
+                    if (o.role == LessonObjectiveRole.supporting)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 18, bottom: 6),
+                        child: Text(
+                          l10n.lessonObjectiveSupporting,
+                          key: ValueKey('lessonObjectiveSupporting-${o.id}'),
+                          style: TextStyle(
+                            color: context.appColors.secondaryText,
+                            fontSize: 13,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),
@@ -119,13 +133,27 @@ class _LessonViewState extends State<_LessonView> {
                   context.push(lessonExamplesPath(lesson.lessonId)),
             ),
             const SizedBox(height: AppSpacing.md),
-            LessonSecondaryButton(
-              key: const Key('lessonPracticeButton'),
-              label: l10n.lessonPracticeButton,
-              icon: Icons.edit_note,
-              onPressed: () =>
-                  context.push(lessonPracticePath(lesson.lessonId)),
-            ),
+            if (lesson.hasQuestions)
+              LessonSecondaryButton(
+                key: const Key('lessonPracticeButton'),
+                label: l10n.lessonPracticeButton,
+                icon: Icons.edit_note,
+                onPressed: () =>
+                    context.push(lessonPracticePath(lesson.lessonId)),
+              )
+            else
+              // Teaching only: no questions, so no enabled assessment or
+              // practice call to action, and nothing is assessed.
+              LessonCard(
+                child: Text(
+                  l10n.lessonNoQuestionsYet,
+                  key: const Key('lessonNoQuestionsNote'),
+                  style: TextStyle(
+                    color: context.appColors.primaryText,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

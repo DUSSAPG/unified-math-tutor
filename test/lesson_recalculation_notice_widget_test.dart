@@ -27,11 +27,11 @@ void main() {
   Future<void> seedLc1History() async {
     final progress = LessonProgressService.instance;
     await progress.init();
-    for (final item in lesson.practice.items) {
+    for (final item in lesson.practice!.items) {
       await progress.recordQuestionAnswered(
         lessonId: lessonId,
         contentVersion: 1,
-        objectiveId: lesson.practice.objectiveId,
+        objectiveId: lesson.practice!.objectiveId,
         contentRef: item.contentRef,
         sourceQuestionId: item.sourceQuestionId,
         correct: true,

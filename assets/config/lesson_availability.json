@@ -3,11 +3,17 @@
   "description": "Which structured lessons each build environment may show (LC-2 integration safety gate; see docs/content/LC2_INTEGRATION_SAFETY_GATE.md). A missing or malformed file disables every lesson. Development and UAT may show a listed lesson that is still pending educational review only when allowPendingReview is true. Production may never allow pending review: a lesson listed for production is shown only with a valid recorded educational approval in assets/lessons/approvals.json, and scripts/lesson_release_gate.py blocks a production release build otherwise. Enabling a lesson for production is not an approval.",
   "environments": {
     "development": {
-      "enabledLessons": ["lc1_ks3_ratio_foundations"],
+      "enabledLessons": [
+        "lc1_ks3_ratio_foundations",
+        "lc4_ks3_coordinates_translation"
+      ],
       "allowPendingReview": true
     },
     "uat": {
-      "enabledLessons": ["lc1_ks3_ratio_foundations"],
+      "enabledLessons": [
+        "lc1_ks3_ratio_foundations",
+        "lc4_ks3_coordinates_translation"
+      ],
       "allowPendingReview": true
     },
     "production": {

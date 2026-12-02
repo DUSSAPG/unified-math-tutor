@@ -83,6 +83,12 @@ class _PracticeViewState extends State<_PracticeView> {
   void initState() {
     super.initState();
     _typed.addListener(_onTypedChanged);
+    // A teaching-only lesson has no questions: practice fails closed, and
+    // nothing (no session, no attempt) is recorded.
+    if (!_lesson.hasQuestions) {
+      _entries = const [];
+      return;
+    }
     _startSession();
   }
 
@@ -182,7 +188,7 @@ class _PracticeViewState extends State<_PracticeView> {
       entries = [
         for (final q in questions)
           if (refs.contains(q.item.contentRef))
-            LessonPracticeEntry.bank(q, _lesson.practice.objectiveId),
+            LessonPracticeEntry.bank(q, _lesson.practice!.objectiveId),
       ];
     }
     // Resume at the first unanswered question, with the answers so far.
@@ -362,7 +368,9 @@ class _PracticeViewState extends State<_PracticeView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.lessonPracticeUnavailable,
+              _lesson.hasQuestions
+                  ? l10n.lessonPracticeUnavailable
+                  : l10n.lessonNoQuestionsYet,
               key: const Key('lessonPracticeUnavailable'),
               style: TextStyle(color: colors.secondaryText),
             ),
@@ -1081,7 +1089,7 @@ class _ObjectiveEvidenceRowV3 extends StatelessWidget {
       null => null,
     };
     final bankHistory =
-        id == lesson.practice.objectiveId && ledger.bankAnswers > 0;
+        id == lesson.practice?.objectiveId && ledger.bankAnswers > 0;
     final excludedMappings = [
       for (final m in lesson.assessment?.externalEvidence ??
           const <LessonExternalEvidenceMapping>[])
@@ -1093,8 +1101,8 @@ class _ObjectiveEvidenceRowV3 extends StatelessWidget {
         ratioFoundationsRecords
             .any((r) => r['taskFamilyId'] == m.taskFamilyId));
     final scope = lesson.assessment?.objectiveEvidenceScopes[id] ??
-        (id == lesson.practice.objectiveId
-            ? lesson.practice.evidenceScopeText
+        (id == lesson.practice?.objectiveId
+            ? lesson.practice?.evidenceScopeText
             : null);
     final secondary = TextStyle(color: colors.secondaryText, fontSize: 13);
     return Padding(
@@ -1194,8 +1202,8 @@ class _ObjectiveEvidenceRow extends StatelessWidget {
     );
     final state = summary.state;
     final scope = lesson.assessment?.objectiveEvidenceScopes[objective.id] ??
-        (objective.id == lesson.practice.objectiveId
-            ? lesson.practice.evidenceScopeText
+        (objective.id == lesson.practice?.objectiveId
+            ? lesson.practice?.evidenceScopeText
             : null);
     return Padding(
       key: ValueKey('lessonObjectiveEvidence-${objective.id}'),

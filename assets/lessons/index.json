@@ -16,6 +16,15 @@
           "en-GB": "assets/lessons/lc2_ks3_ratio_assessment.en-GB.json"
         }
       }
+    },
+    {
+      "lessonId": "lc4_ks3_coordinates_translation",
+      "topicId": "geometry_measures",
+      "stage": "KS3",
+      "structureAsset": "assets/lessons/lc4_ks3_coordinates_translation.json",
+      "textAssets": {
+        "en-GB": "assets/lessons/lc4_ks3_coordinates_translation.en-GB.json"
+      }
     }
   ]
 }

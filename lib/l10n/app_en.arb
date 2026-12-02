@@ -5544,5 +5544,21 @@
   "lessonUnavailable": "This lesson is not available right now.",
   "@lessonUnavailable": {
     "description": "Shown when a lesson cannot be loaded (LC-1)"
+  },
+  "lessonObjectiveSupporting": "Supporting idea: taught here, not assessed on its own.",
+  "@lessonObjectiveSupporting": {
+    "description": "Lesson Learn screen note under a supporting objective, which is taught but never assessed on its own (LC-4.1)"
+  },
+  "lessonNoQuestionsYet": "This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.",
+  "@lessonNoQuestionsYet": {
+    "description": "Shown for a teaching-only lesson with no questions, on the Learn screen and if its practice route is opened (LC-4.1)"
+  },
+  "lessonHubCardReasonNoQuestions": "Explanations and worked examples (no questions yet)",
+  "@lessonHubCardReasonNoQuestions": {
+    "description": "Topic Learning Hub lesson card subtitle for a teaching-only lesson with no questions (LC-4.1)"
+  },
+  "lessonFinishLesson": "Finish lesson",
+  "@lessonFinishLesson": {
+    "description": "Worked Examples button for a teaching-only lesson: records the lesson as completed and returns to it; not objective evidence (LC-4.1)"
   }
 }
