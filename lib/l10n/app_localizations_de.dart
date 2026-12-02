@@ -6579,6 +6579,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonUnavailable => 'This lesson is not available right now.';
+
+  @override
+  String get lessonTypedSignedIntegerHint =>
+      'Type a whole number. It can be negative, for example −3, or 0.';
+
+  @override
+  String get lessonTypedInvalidSignedInteger =>
+      'We can\'t read that as a number. Type digits, with a minus sign in front if the number is negative, for example −3.';
+
+  @override
+  String get lessonTypedMakeNegative => 'Make negative';
+
+  @override
+  String get lessonTypedMakePositive => 'Make positive';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Supporting idea: taught here, not assessed on its own.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explanations and worked examples (no questions yet)';
+
+  @override
+  String get lessonFinishLesson => 'Finish lesson';
 }
 
 /// The translations for German, as used in Switzerland (`de_CH`).
@@ -12973,4 +13002,33 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
   @override
   String get lessonPracticeOnlySession =>
       'Übungssitzung: Diese Aufgaben zählen für kein Lernziel.';
+
+  @override
+  String get lessonTypedSignedIntegerHint =>
+      'Gib eine ganze Zahl ein. Sie kann negativ sein, zum Beispiel −3, oder 0.';
+
+  @override
+  String get lessonTypedInvalidSignedInteger =>
+      'Das können wir nicht als Zahl lesen. Gib Ziffern ein, bei einer negativen Zahl mit einem Minuszeichen davor, zum Beispiel −3.';
+
+  @override
+  String get lessonTypedMakeNegative => 'Negativ machen';
+
+  @override
+  String get lessonTypedMakePositive => 'Positiv machen';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Unterstützende Idee: wird hier erklärt, aber nicht einzeln beurteilt.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'Diese Lektion hat noch keine Aufgaben, deshalb wird noch kein Lernziel beurteilt. Die Lektion zu lesen oder eine Aktivität zu nutzen, zählt nicht als Nachweis.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Erklärungen und Musterbeispiele (noch keine Aufgaben)';
+
+  @override
+  String get lessonFinishLesson => 'Lektion abschliessen';
 }

@@ -61,8 +61,8 @@ void main() {
     while (true) {
       final s = compose(r);
       if (s.kind == ComposedSessionKind.practiceOnly) {
-        expect(s.setId, lesson.practice.setId);
-        expect(s.refs, lesson.practice.sessions[0]);
+        expect(s.setId, lesson.practice!.setId);
+        expect(s.refs, lesson.practice!.sessions[0]);
         break;
       }
       expect(++sessions, lessThan(20));
@@ -77,7 +77,7 @@ void main() {
     expect(offered.toSet(), {for (final i in lesson.assessment!.items) i.id},
         reason: 'every item is eventually offered once');
     r.bankSessionCompleted();
-    expect(compose(r).refs, lesson.practice.sessions[1]);
+    expect(compose(r).refs, lesson.practice!.sessions[1]);
   });
 
   test('a retired bank is never offered', () {
@@ -107,16 +107,16 @@ void main() {
       sections: base.sections,
       workedExamples: base.workedExamples,
       practice: LessonPracticeSet(
-        setId: base.practice.setId,
-        objectiveId: base.practice.objectiveId,
-        sourcePackId: base.practice.sourcePackId,
-        sourceStage: base.practice.sourceStage,
-        sourceTopicId: base.practice.sourceTopicId,
-        sourceLocale: base.practice.sourceLocale,
-        selectionRule: base.practice.selectionRule,
-        items: base.practice.items,
-        sessions: base.practice.sessions,
-        evidenceScopeText: base.practice.evidenceScopeText,
+        setId: base.practice!.setId,
+        objectiveId: base.practice!.objectiveId,
+        sourcePackId: base.practice!.sourcePackId,
+        sourceStage: base.practice!.sourceStage,
+        sourceTopicId: base.practice!.sourceTopicId,
+        sourceLocale: base.practice!.sourceLocale,
+        selectionRule: base.practice!.selectionRule,
+        items: base.practice!.items,
+        sessions: base.practice!.sessions,
+        evidenceScopeText: base.practice!.evidenceScopeText,
         evidenceRole: LessonEvidenceRole.retired,
       ),
       studioLinks: base.studioLinks,

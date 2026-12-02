@@ -614,8 +614,8 @@ class CurrentRepositoryStateTest(unittest.TestCase):
     Untranslated keys are pinned to the versioned inventory in
     docs/l10n_approvals/untranslated_inventory.json (66/67/67 at LC-2: the
     26/27/27 already missing on the target plus 40 lesson interface keys);
-    pending drafts to the Swiss Phase 3 + LC-2R.A + LC-2R.C state
-    (556/534/458 = 1,548, matching required_keys.json), like
+    pending drafts to the Swiss Phase 3 + LC-2R.A + LC-2R.C + LC-3.1 state
+    (564/542/466 = 1,572, matching required_keys.json), like
     EXPECTED_PENDING in test_l10n_approval_gate.py. Update both when
     approvals or translations land. The inventory is a test baseline, not an
     allowance: no gate reads it.
@@ -680,8 +680,8 @@ class CurrentRepositoryStateTest(unittest.TestCase):
             summary = next(c for c in r["checks"] if c["step"] == "completeness-and-approval")["summary"]
             self.assertEqual(summary, self.inventory()["counts"])
             self.assertEqual(r["approval_gate"]["pending_by_locale"],
-                             {"de_CH": 556, "fr_CH": 534, "it_CH": 458})
-            self.assertEqual(r["approval_gate"]["pending"], 1548)
+                             {"de_CH": 564, "fr_CH": 542, "it_CH": 466})
+            self.assertEqual(r["approval_gate"]["pending"], 1572)
             self.assertEqual(r["approval_gate"]["approved"], 0)
 
 

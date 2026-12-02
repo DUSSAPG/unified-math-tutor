@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "lc3_ks3_linear_equations",
+  "contentVersion": 1,
+  "reviewStatus": "pending_educational_review",
+  "curriculumMapping": "england_national_curriculum",
+  "topicId": "algebra",
+  "stage": "KS3",
+  "curriculumObjectiveIds": [
+    "eng_nc.ks3.algebra.equation_vocabulary_and_equality",
+    "eng_nc.ks3.algebra.solve_linear_equations_one_variable",
+    "eng_nc.ks3.algebra.substitute_into_expressions"
+  ],
+  "curriculumObjectiveIdAuthority": "app_internal",
+  "curriculumCoverage": {
+    "eng_nc.ks3.algebra.equation_vocabulary_and_equality": "partial",
+    "eng_nc.ks3.algebra.solve_linear_equations_one_variable": "partial",
+    "eng_nc.ks3.algebra.substitute_into_expressions": "partial"
+  },
+  "provenance": {
+    "authorship": "original",
+    "sources": [],
+    "note": "Explanations and worked examples were written for this app (LC-3.1). No book, extract, worksheet, exam question or other third-party resource was used, and nothing was generated from the existing KS3 question bank. The lesson has no practice or assessment questions yet."
+  },
+  "textLocales": [
+    "en-GB"
+  ],
+  "objectives": [
+    {
+      "id": "ks3_algebra.equality",
+      "curriculumObjectiveId": "eng_nc.ks3.algebra.equation_vocabulary_and_equality"
+    },
+    {
+      "id": "ks3_algebra.inverse_operations",
+      "curriculumObjectiveId": "eng_nc.ks3.algebra.solve_linear_equations_one_variable",
+      "role": "supporting"
+    },
+    {
+      "id": "ks3_algebra.one_step",
+      "curriculumObjectiveId": "eng_nc.ks3.algebra.solve_linear_equations_one_variable"
+    },
+    {
+      "id": "ks3_algebra.two_step",
+      "curriculumObjectiveId": "eng_nc.ks3.algebra.solve_linear_equations_one_variable"
+    },
+    {
+      "id": "ks3_algebra.substitute_verify",
+      "curriculumObjectiveId": "eng_nc.ks3.algebra.substitute_into_expressions"
+    }
+  ],
+  "prerequisites": [
+    {
+      "id": "number.four_operations_integers",
+      "topicId": "number_place_value"
+    },
+    {
+      "id": "number.negative_numbers",
+      "topicId": "number_place_value"
+    },
+    {
+      "id": "number.order_of_operations",
+      "topicId": "number_place_value"
+    },
+    {
+      "id": "algebra.notation_basics",
+      "topicId": "algebra"
+    }
+  ],
+  "sections": [
+    {
+      "id": "notation",
+      "objectiveIds": []
+    },
+    {
+      "id": "equality",
+      "objectiveIds": [
+        "ks3_algebra.equality"
+      ],
+      "studioLinkIds": [
+        "algebra_balance_equality"
+      ]
+    },
+    {
+      "id": "inverse",
+      "objectiveIds": [
+        "ks3_algebra.inverse_operations"
+      ]
+    },
+    {
+      "id": "one_step",
+      "objectiveIds": [
+        "ks3_algebra.one_step"
+      ]
+    },
+    {
+      "id": "two_step",
+      "objectiveIds": [
+        "ks3_algebra.two_step",
+        "ks3_algebra.inverse_operations"
+      ],
+      "studioLinkIds": [
+        "algebra_balance_two_step"
+      ]
+    },
+    {
+      "id": "substitute_verify",
+      "objectiveIds": [
+        "ks3_algebra.substitute_verify"
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "id": "we1_relational_equality",
+      "objectiveIds": [
+        "ks3_algebra.equality"
+      ],
+      "representation": "balance_model",
+      "check": {
+        "kind": "relational_equality",
+        "leftKnown": 17,
+        "right": [
+          12,
+          9
+        ],
+        "rightTotal": 21,
+        "result": 4,
+        "traps": [
+          29,
+          21
+        ]
+      }
+    },
+    {
+      "id": "we2_undo_two_operations",
+      "objectiveIds": [
+        "ks3_algebra.inverse_operations"
+      ],
+      "representation": "function_machine",
+      "check": {
+        "kind": "undo_two_operations",
+        "operations": [
+          [
+            "multiply",
+            4
+          ],
+          [
+            "subtract",
+            3
+          ]
+        ],
+        "output": 25,
+        "intermediate": 28,
+        "result": 7
+      }
+    },
+    {
+      "id": "we3_one_step_negative",
+      "objectiveIds": [
+        "ks3_algebra.one_step"
+      ],
+      "representation": "bare_symbolic",
+      "check": {
+        "kind": "linear_equation",
+        "a": 1,
+        "b": 9,
+        "c": 4,
+        "result": -5
+      }
+    },
+    {
+      "id": "we4_two_step",
+      "objectiveIds": [
+        "ks3_algebra.two_step"
+      ],
+      "representation": "bare_symbolic",
+      "check": {
+        "kind": "linear_equation",
+        "a": 5,
+        "b": -3,
+        "c": 27,
+        "intermediate": 30,
+        "result": 6
+      }
+    },
+    {
+      "id": "we5_verify_and_correct",
+      "objectiveIds": [
+        "ks3_algebra.substitute_verify",
+        "ks3_algebra.two_step"
+      ],
+      "representation": "bare_symbolic",
+      "check": {
+        "kind": "verify_and_correct",
+        "a": 4,
+        "b": 8,
+        "c": 8,
+        "claimed": -6,
+        "claimedLeftSide": -16,
+        "intermediate": 0,
+        "result": 0
+      }
+    }
+  ],
+  "studioLinks": [
+    {
+      "id": "algebra_balance_equality",
+      "route": "/math-studio/interactive-labs/algebra-balance",
+      "objectiveIds": [
+        "ks3_algebra.equality"
+      ],
+      "evidence": "practice_only"
+    },
+    {
+      "id": "algebra_balance_two_step",
+      "route": "/math-studio/interactive-labs/algebra-balance",
+      "objectiveIds": [
+        "ks3_algebra.two_step"
+      ],
+      "evidence": "practice_only"
+    }
+  ]
+}

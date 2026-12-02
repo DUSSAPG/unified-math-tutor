@@ -10895,6 +10895,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This lesson is not available right now.'**
   String get lessonUnavailable;
+
+  /// Helper text under a typed answer field that accepts negative whole numbers and zero (LC-3.1). The minus sign is U+2212.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a whole number. It can be negative, for example −3, or 0.'**
+  String get lessonTypedSignedIntegerHint;
+
+  /// Error under a signed whole-number answer field when the input cannot be read as a number; the answer is not marked (LC-3.1).
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t read that as a number. Type digits, with a minus sign in front if the number is negative, for example −3.'**
+  String get lessonTypedInvalidSignedInteger;
+
+  /// Button under a signed answer field that adds a minus sign, for keyboards without a minus key (LC-3.1).
+  ///
+  /// In en, this message translates to:
+  /// **'Make negative'**
+  String get lessonTypedMakeNegative;
+
+  /// The same button when the answer already starts with a minus sign: removes it (LC-3.1).
+  ///
+  /// In en, this message translates to:
+  /// **'Make positive'**
+  String get lessonTypedMakePositive;
+
+  /// Shown under a lesson objective that is taught to support other objectives and never assessed separately (LC-3.1).
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting idea: taught here, not assessed on its own.'**
+  String get lessonObjectiveSupporting;
+
+  /// Shown on a lesson that has explanations and worked examples but no questions (LC-3.1).
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.'**
+  String get lessonNoQuestionsYet;
+
+  /// Subtitle of a Topic Hub lesson card for a lesson without questions (LC-3.1).
+  ///
+  /// In en, this message translates to:
+  /// **'Explanations and worked examples (no questions yet)'**
+  String get lessonHubCardReasonNoQuestions;
+
+  /// Button at the end of the worked examples of a lesson without questions; returns to the lesson (LC-3.1).
+  ///
+  /// In en, this message translates to:
+  /// **'Finish lesson'**
+  String get lessonFinishLesson;
 }
 
 class _AppLocalizationsDelegate

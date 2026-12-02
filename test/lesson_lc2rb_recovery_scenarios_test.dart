@@ -321,13 +321,13 @@ void main() {
     }
     final bank = compose(r);
     expect(bank.kind, ComposedSessionKind.practiceOnly);
-    expect(bank.refs, lesson.practice.sessions[0]);
-    for (var q = 0; q < lesson.practice.items.length; q++) {
+    expect(bank.refs, lesson.practice!.sessions[0]);
+    for (var q = 0; q < lesson.practice!.items.length; q++) {
       r.bankAnswer(q, true);
     }
     r.bankSessionCompleted();
     expect(eval(r, _share).state, share.state, reason: 'practice only');
-    expect(ledger(r).bankAnswers, lesson.practice.items.length);
+    expect(ledger(r).bankAnswers, lesson.practice!.items.length);
   });
 
   test(

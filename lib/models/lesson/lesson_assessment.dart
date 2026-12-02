@@ -14,7 +14,8 @@
 ///
 /// [LessonAssessmentPack.bind] fails loudly on any inconsistency, so a
 /// half-authored pack can never reach a learner. Marking is deterministic
-/// and lives here, not in widgets ([checkIntegerAnswer], [checkRatioAnswer]).
+/// and lives here, not in widgets ([checkIntegerAnswer], [checkRatioAnswer],
+/// [markSignedIntegerAnswer]).
 library;
 
 import 'lesson.dart';
@@ -23,8 +24,15 @@ import 'reasoning_structure.dart';
 /// How a learner answers an item.
 enum LessonAnswerFormat {
   multipleChoice('mcq'),
+
+  /// A positive whole number (LC-2). The binder rejects an answer of zero
+  /// or less, so Ratio's contract never changes.
   integer('integer'),
-  ratio('ratio');
+  ratio('ratio'),
+
+  /// Any whole number: positive, negative or zero (LC-3.1, decision D-1).
+  /// Additive: [integer] keeps its positive-only contract.
+  signedInteger('signed_integer');
 
   const LessonAnswerFormat(this.wireValue);
   final String wireValue;
@@ -121,6 +129,8 @@ const lessonTypedDetails = {
   'non_whole_parts',
   'zero_part',
   'negative_part',
+  // LC-3.1 (signed_integer only): the right size with the wrong sign.
+  'opposite_sign',
 };
 
 int greatestCommonDivisor(int a, int b) =>
@@ -274,6 +284,96 @@ LessonAnswerOutcome checkIntegerAnswer(
 }) =>
     markIntegerAnswer(input, expected, units: units, currency: currency)
         .outcome;
+
+/// The mathematical minus sign (U+2212). The app writes negative numbers
+/// with it, and inserts it from the sign button, because screen readers
+/// announce it as "minus" (a hyphen may be read as "dash").
+const lessonMinusSign = '−';
+
+/// Characters accepted as a leading minus sign in a signed whole-number
+/// answer, all read as U+002D: the hyphen-minus every keyboard has, the
+/// mathematical minus (U+2212, from the sign button or a maths keyboard),
+/// and the dashes some keyboards and autocorrect substitute for it: figure
+/// dash U+2012, en dash U+2013, small hyphen-minus U+FE63 and full-width
+/// hyphen-minus U+FF0D. Only the sign position is affected: a dash anywhere
+/// else is still unreadable. The em dash (U+2014) is not a minus sign.
+const lessonMinusSignVariants = {
+  '-',
+  '−',
+  '‒',
+  '–',
+  '﹣',
+  '－',
+};
+
+final _signedPlain = RegExp(r'^[+-]?\d{1,9}$');
+
+/// Marks a typed answer to a signed whole-number question (LC-3.1, D-1;
+/// input contract 2 applies unchanged).
+///
+/// * Empty input is [LessonAnswerOutcome.empty]: not marked or recorded.
+/// * One leading sign is read: `+`, or any of [lessonMinusSignVariants]
+///   (so `-5`, `−5` and `– 5` are all minus five). Zero is an ordinary
+///   answer, and `-0` equals `0`.
+/// * When [variable] is given, a leading `<variable> =` is accepted, so
+///   `x = −5` answers −5. Nothing else may come before the number.
+/// * Any readable number is marked: correct when its value equals
+///   [expected] exactly (so `−10/2` and `-5.0` are correct for −5, with the
+///   `equivalent_form` detail). An incorrect whole number with the right
+///   size and the wrong sign has the `opposite_sign` detail; a value that
+///   is not a whole number has `non_integer`.
+/// * Units, currency, two signs, letters and every other form are
+///   [LessonAnswerOutcome.invalid]: explained, not marked, not recorded.
+LessonTypedMark markSignedIntegerAnswer(
+  String input,
+  int expected, {
+  String? variable,
+}) {
+  var s = input.trim();
+  if (s.isEmpty) return const LessonTypedMark(LessonAnswerOutcome.empty);
+  if (variable != null) {
+    s = s.replaceFirst(RegExp('^${RegExp.escape(variable)}\\s*=\\s*'), '');
+  }
+  if (s.isNotEmpty && lessonMinusSignVariants.contains(s[0])) {
+    s = '-${s.substring(1)}';
+  }
+  final value = _readNumber(s);
+  if (value == null) return const LessonTypedMark(LessonAnswerOutcome.invalid);
+  final plain = _signedPlain.hasMatch(s.replaceAll(' ', ''));
+  if (value.equalsInt(expected)) {
+    return LessonTypedMark(
+        LessonAnswerOutcome.correct, plain ? null : 'equivalent_form');
+  }
+  final String? detail;
+  if (!value.isWhole) {
+    detail = 'non_integer';
+  } else if (expected != 0 && value.equalsInt(-expected)) {
+    detail = 'opposite_sign';
+  } else {
+    detail = null;
+  }
+  return LessonTypedMark(LessonAnswerOutcome.incorrect, detail);
+}
+
+/// Adds or removes the leading minus sign of a typed answer (the sign
+/// button, for keyboards that show no minus key). Removes any leading
+/// [lessonMinusSignVariants] character, replaces a leading `+`, and
+/// otherwise inserts [lessonMinusSign]. Leading spaces are dropped; the
+/// rest of the text is kept exactly.
+String toggleLeadingMinus(String text) {
+  final s = text.trimLeft();
+  if (s.isNotEmpty && lessonMinusSignVariants.contains(s[0])) {
+    return s.substring(1).trimLeft();
+  }
+  if (s.startsWith('+')) return '$lessonMinusSign${s.substring(1).trimLeft()}';
+  return '$lessonMinusSign$s';
+}
+
+/// Whether [text] currently starts with a minus sign (any accepted form).
+bool hasLeadingMinus(String text) {
+  final s = text.trimLeft();
+  return s.isNotEmpty && lessonMinusSignVariants.contains(s[0]);
+}
 
 final _ratioParts = RegExp(r'^([^:]+):([^:]+)$');
 
@@ -513,6 +613,9 @@ class LessonAssessmentItem {
 
   final List<LessonAssessmentOption> options;
   final int? correctIndex;
+
+  /// The answer of an [LessonAnswerFormat.integer] item (positive) or a
+  /// [LessonAnswerFormat.signedInteger] item (any whole number).
   final int? integerAnswer;
   final List<int>? ratioAnswer;
   final RatioAcceptance? ratioAcceptance;
@@ -598,6 +701,7 @@ class LessonAssessmentItem {
         LessonAnswerFormat.multipleChoice => options[correctIndex!].value,
         LessonAnswerFormat.integer => '$integerAnswer',
         LessonAnswerFormat.ratio => '${ratioAnswer![0]}:${ratioAnswer![1]}',
+        LessonAnswerFormat.signedInteger => '$integerAnswer',
       };
 
   /// Difficulty from reasoning-step count: 1–2 steps → 1, 3 → 2, 4+ → 3.
@@ -621,6 +725,11 @@ class LessonAssessmentItem {
           ),
         LessonAnswerFormat.ratio =>
           markRatioAnswer(input, ratioAnswer!, ratioAcceptance!),
+        LessonAnswerFormat.signedInteger => markSignedIntegerAnswer(
+            input,
+            integerAnswer!,
+            variable: check['variable'] as String?,
+          ),
         LessonAnswerFormat.multipleChoice =>
           const LessonTypedMark(LessonAnswerOutcome.invalid),
       };
@@ -764,6 +873,10 @@ class LessonAssessmentPack {
           'structure $contentVersion.');
     }
     final objectiveIds = {for (final o in lesson.objectives) o.id};
+    final supportingObjectiveIds = {
+      for (final o in lesson.objectives)
+        if (o.role == LessonObjectiveRole.supporting) o.id,
+    };
     final itemText = _map(text, 'items', fail);
 
     var policyVersion = 2;
@@ -815,6 +928,10 @@ class LessonAssessmentPack {
       final objectiveId = _str(raw, 'objectiveId');
       if (!objectiveIds.contains(objectiveId)) {
         fail('item $id references unknown objective "$objectiveId".');
+      }
+      if (supportingObjectiveIds.contains(objectiveId)) {
+        fail('item $id assesses "$objectiveId", which the lesson teaches '
+            'as a supporting idea and does not assess.');
       }
       final itemVersion = raw['contentVersion'];
       if (itemVersion is! int || itemVersion < 1) {
@@ -881,6 +998,22 @@ class LessonAssessmentPack {
           integerAnswer = answer['value'] as int?;
           if (integerAnswer == null || integerAnswer <= 0) {
             fail('item $id needs a positive whole-number answer.');
+          }
+        case LessonAnswerFormat.signedInteger:
+          // D-1: zero and negatives allowed; 9 digits at most, so every
+          // correct answer can be typed and read back exactly.
+          final v = answer['value'];
+          if (v is! int || v.abs() > 999999999) {
+            fail('item $id needs a whole-number answer of at most 9 digits.');
+          }
+          integerAnswer = v;
+          if (check['currency'] != null) {
+            fail('signed whole-number item $id cannot take a currency.');
+          }
+          final variable = check['variable'];
+          if (variable != null &&
+              (variable is! String || !RegExp(r'^[a-z]$').hasMatch(variable))) {
+            fail('item $id variable must be one lower-case letter.');
           }
         case LessonAnswerFormat.ratio:
           ratioAnswer = (answer['parts'] as List?)?.cast<int>();

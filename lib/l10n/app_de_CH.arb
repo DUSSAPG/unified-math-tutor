@@ -3579,5 +3579,37 @@
   "lessonPracticeOnlySession": "Übungssitzung: Diese Aufgaben zählen für kein Lernziel.",
   "@lessonPracticeOnlySession": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedSignedIntegerHint": "Gib eine ganze Zahl ein. Sie kann negativ sein, zum Beispiel −3, oder 0.",
+  "@lessonTypedSignedIntegerHint": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedInvalidSignedInteger": "Das können wir nicht als Zahl lesen. Gib Ziffern ein, bei einer negativen Zahl mit einem Minuszeichen davor, zum Beispiel −3.",
+  "@lessonTypedInvalidSignedInteger": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedMakeNegative": "Negativ machen",
+  "@lessonTypedMakeNegative": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedMakePositive": "Positiv machen",
+  "@lessonTypedMakePositive": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonObjectiveSupporting": "Unterstützende Idee: wird hier erklärt, aber nicht einzeln beurteilt.",
+  "@lessonObjectiveSupporting": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonNoQuestionsYet": "Diese Lektion hat noch keine Aufgaben, deshalb wird noch kein Lernziel beurteilt. Die Lektion zu lesen oder eine Aktivität zu nutzen, zählt nicht als Nachweis.",
+  "@lessonNoQuestionsYet": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonHubCardReasonNoQuestions": "Erklärungen und Musterbeispiele (noch keine Aufgaben)",
+  "@lessonHubCardReasonNoQuestions": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonFinishLesson": "Lektion abschliessen",
+  "@lessonFinishLesson": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }

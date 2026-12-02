@@ -616,10 +616,14 @@ class _LessonCardState extends State<_LessonCard> {
       builder: (context, snapshot) {
         final lesson = snapshot.data;
         if (lesson == null) return const SizedBox.shrink();
+        // LC-3.1: never promise practice a lesson does not have.
+        final reason = lesson.hasQuestions
+            ? l10n.lessonHubCardReason
+            : l10n.lessonHubCardReasonNoQuestions;
         return Semantics(
           button: true,
           label: lesson.title,
-          hint: l10n.lessonHubCardReason,
+          hint: reason,
           excludeSemantics: true,
           child: Material(
             color: Colors.transparent,
@@ -667,7 +671,7 @@ class _LessonCardState extends State<_LessonCard> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            l10n.lessonHubCardReason,
+                            reason,
                             style: TextStyle(
                               color: colors.secondaryText,
                               fontSize: 12,

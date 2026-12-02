@@ -198,7 +198,10 @@ class EvidenceLedger {
     Iterable<Map<String, dynamic>> records,
   ) {
     final pack = lesson.assessment;
-    final bankRefs = {for (final i in lesson.practice.items) i.contentRef};
+    final bankRefs = {
+      for (final i in lesson.practice?.items ?? const <LessonPracticeItem>[])
+        i.contentRef,
+    };
     final exposures = <String, List<_Exposure>>{};
     final assisted = <String>{};
     final counted = <EvidenceAttempt>[];

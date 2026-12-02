@@ -391,9 +391,9 @@ void main() {
     });
 
     test('no bank question is reused or referenced by the pack', () {
-      final bankRefs = {for (final q in lesson.practice.items) q.contentRef};
+      final bankRefs = {for (final q in lesson.practice!.items) q.contentRef};
       final bankSources = {
-        for (final q in lesson.practice.items) q.sourceQuestionId,
+        for (final q in lesson.practice!.items) q.sourceQuestionId,
       };
       final raw = jsonEncode(structure) + jsonEncode(text);
       for (final ref in [...bankRefs, ...bankSources]) {
@@ -492,6 +492,7 @@ void main() {
         final String got = switch (i.format) {
           LessonAnswerFormat.multipleChoice => i.options[i.correctIndex!].value,
           LessonAnswerFormat.integer => '${i.integerAnswer}',
+          LessonAnswerFormat.signedInteger => '${i.integerAnswer}',
           LessonAnswerFormat.ratio => _r(i.ratioAnswer!),
         };
         if (kind == 'equivalent_choice') {
@@ -626,6 +627,7 @@ void main() {
         final value = switch (i.format) {
           LessonAnswerFormat.multipleChoice => i.options[i.correctIndex!].value,
           LessonAnswerFormat.integer => '${i.integerAnswer}',
+          LessonAnswerFormat.signedInteger => '${i.integerAnswer}',
           LessonAnswerFormat.ratio => _r(i.ratioAnswer!),
         };
         expect(i.answerText, contains(value), reason: i.id);
@@ -993,7 +995,7 @@ void main() {
       expect(sessions.take(3).every((s) => s.isAssessment), isTrue);
       expect(sessions.skip(3).every((s) => !s.isAssessment), isTrue);
       expect(sessions.first.setId, _packId);
-      expect(sessions.last.setId, lesson.practice.setId);
+      expect(sessions.last.setId, lesson.practice!.setId);
       for (final o in _objectives) {
         expect(bound.objectiveHasPractice(o), isTrue, reason: o);
       }

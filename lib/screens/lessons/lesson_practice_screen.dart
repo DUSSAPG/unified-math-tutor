@@ -83,6 +83,12 @@ class _PracticeViewState extends State<_PracticeView> {
   void initState() {
     super.initState();
     _typed.addListener(_onTypedChanged);
+    // LC-3.1: a lesson without questions never starts or records a
+    // session; the direct practice route says so and offers the way back.
+    if (!_lesson.hasQuestions) {
+      _entries = const [];
+      return;
+    }
     _startSession();
   }
 
@@ -182,7 +188,7 @@ class _PracticeViewState extends State<_PracticeView> {
       entries = [
         for (final q in questions)
           if (refs.contains(q.item.contentRef))
-            LessonPracticeEntry.bank(q, _lesson.practice.objectiveId),
+            LessonPracticeEntry.bank(q, _lesson.practice!.objectiveId),
       ];
     }
     // Resume at the first unanswered question, with the answers so far.
@@ -362,7 +368,9 @@ class _PracticeViewState extends State<_PracticeView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.lessonPracticeUnavailable,
+              _lesson.hasQuestions
+                  ? l10n.lessonPracticeUnavailable
+                  : l10n.lessonNoQuestionsYet,
               key: const Key('lessonPracticeUnavailable'),
               style: TextStyle(color: colors.secondaryText),
             ),
@@ -647,16 +655,19 @@ class _TypedAnswerField extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final isRatio = entry.format == LessonAnswerFormat.ratio;
-    return TextField(
+    final isSigned = entry.format == LessonAnswerFormat.signedInteger;
+    final field = TextField(
       key: const Key('lessonPracticeTypedAnswer'),
       controller: controller,
       enabled: enabled,
       // A ratio needs ':', and a unit or £ needs letters or symbols, which
       // numeric keypads do not offer. Otherwise a keypad with a decimal
-      // point, so a decimal answer can be typed and marked (C-4).
+      // point, so a decimal answer can be typed and marked (C-4); a signed
+      // answer also asks for a minus key (LC-3.1, D-1). Keyboards that
+      // still show none are covered by the sign button below.
       keyboardType: isRatio || entry.acceptsUnitOrCurrency
           ? TextInputType.text
-          : const TextInputType.numberWithOptions(decimal: true),
+          : TextInputType.numberWithOptions(decimal: true, signed: isSigned),
       textInputAction: TextInputAction.done,
       autocorrect: false,
       enableSuggestions: false,
@@ -665,7 +676,11 @@ class _TypedAnswerField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: entry.inputLabel,
         helperText: entry.inputHint ??
-            (isRatio ? l10n.lessonTypedRatioHint : l10n.lessonTypedIntegerHint),
+            (isRatio
+                ? l10n.lessonTypedRatioHint
+                : isSigned
+                    ? l10n.lessonTypedSignedIntegerHint
+                    : l10n.lessonTypedIntegerHint),
         helperMaxLines: 4,
         errorText: switch (problem) {
           null => null,
@@ -674,11 +689,68 @@ class _TypedAnswerField extends StatelessWidget {
           _ => entry.invalidAnswerHint ??
               (isRatio
                   ? l10n.lessonTypedInvalidRatio
-                  : l10n.lessonTypedInvalidInteger),
+                  : isSigned
+                      ? l10n.lessonTypedInvalidSignedInteger
+                      : l10n.lessonTypedInvalidInteger),
         },
         errorMaxLines: 4,
         border: const OutlineInputBorder(),
       ),
+    );
+    if (!isSigned) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        field,
+        const SizedBox(height: 8),
+        LessonSignToggleButton(controller: controller, enabled: enabled),
+      ],
+    );
+  }
+}
+
+/// Adds or removes the leading minus sign of a signed typed answer
+/// (LC-3.1, D-1): an entry path for negative numbers that never depends on
+/// the keyboard having a minus key. Inserts the mathematical minus
+/// (U+2212), which screen readers announce as "minus". The label says what
+/// the next press does, so it is announced correctly whatever the text.
+class LessonSignToggleButton extends StatelessWidget {
+  const LessonSignToggleButton({
+    super.key,
+    required this.controller,
+    required this.enabled,
+  });
+
+  final TextEditingController controller;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final negative = hasLeadingMinus(value.text);
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: OutlinedButton.icon(
+            key: const Key('lessonPracticeSignToggle'),
+            onPressed: enabled
+                ? () {
+                    final text = toggleLeadingMinus(controller.text);
+                    controller.value = TextEditingValue(
+                      text: text,
+                      selection: TextSelection.collapsed(offset: text.length),
+                    );
+                  }
+                : null,
+            icon: Icon(negative ? Icons.add : Icons.remove),
+            label: Text(negative
+                ? l10n.lessonTypedMakePositive
+                : l10n.lessonTypedMakeNegative),
+          ),
+        );
+      },
     );
   }
 }
@@ -1081,7 +1153,7 @@ class _ObjectiveEvidenceRowV3 extends StatelessWidget {
       null => null,
     };
     final bankHistory =
-        id == lesson.practice.objectiveId && ledger.bankAnswers > 0;
+        id == lesson.practice?.objectiveId && ledger.bankAnswers > 0;
     final excludedMappings = [
       for (final m in lesson.assessment?.externalEvidence ??
           const <LessonExternalEvidenceMapping>[])
@@ -1093,8 +1165,8 @@ class _ObjectiveEvidenceRowV3 extends StatelessWidget {
         ratioFoundationsRecords
             .any((r) => r['taskFamilyId'] == m.taskFamilyId));
     final scope = lesson.assessment?.objectiveEvidenceScopes[id] ??
-        (id == lesson.practice.objectiveId
-            ? lesson.practice.evidenceScopeText
+        (id == lesson.practice?.objectiveId
+            ? lesson.practice!.evidenceScopeText
             : null);
     final secondary = TextStyle(color: colors.secondaryText, fontSize: 13);
     return Padding(
@@ -1194,8 +1266,8 @@ class _ObjectiveEvidenceRow extends StatelessWidget {
     );
     final state = summary.state;
     final scope = lesson.assessment?.objectiveEvidenceScopes[objective.id] ??
-        (objective.id == lesson.practice.objectiveId
-            ? lesson.practice.evidenceScopeText
+        (objective.id == lesson.practice?.objectiveId
+            ? lesson.practice!.evidenceScopeText
             : null);
     return Padding(
       key: ValueKey('lessonObjectiveEvidence-${objective.id}'),
