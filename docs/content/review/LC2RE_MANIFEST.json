@@ -1,0 +1,791 @@
+{
+  "manifestVersion": 1,
+  "package": "LC-2R.E KS3 Ratio educator review pack",
+  "preparedOn": "2026-12-02",
+  "baseCommit": "e94c6f1",
+  "status": {
+    "educationalAcceptance": "NO-GO",
+    "publicRelease": "NO-GO",
+    "contentReviewStatus": "pending_educational_review",
+    "approvalRecorded": false,
+    "note": "No educator has reviewed or approved this content. This manifest identifies content for review; it is not an approval."
+  },
+  "hashing": {
+    "algorithm": "sha256",
+    "json": "json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False), UTF-8",
+    "text": "UTF-8 with any BOM removed and CRLF normalised to LF",
+    "contentHash": "json hash of {lesson: {structure, text}, pack: {structure, text}, registry}",
+    "itemSha256": "json hash of {structure: <pack item>, text: <en-GB item text>}"
+  },
+  "versions": {
+    "lessonId": "lc1_ks3_ratio_foundations",
+    "lessonContentVersion": 6,
+    "packId": "lc2_ks3_ratio_assessment",
+    "packContentVersion": 5,
+    "registryVersion": 1,
+    "evidencePolicy": {
+      "id": "lesson_objective_evidence",
+      "version": 3
+    },
+    "typedInputContractVersion": 2,
+    "optionOrder": {
+      "method": "seeded_shuffle_v1",
+      "salt": "lc2rc.option_order.v1.334"
+    }
+  },
+  "contentHash": "e9c87a2bdbd9d10a484c03b33c89b87ee1e4ae8960bc5ee2eac5a4cd63fd16e8",
+  "identityFingerprintLC2RD": "dda681f0b7463babad1726e1ad281257747891b79300a7a0867b270bf99754fa",
+  "assets": [
+    {
+      "role": "lesson",
+      "path": "assets/lessons/lc1_ks3_ratio_foundations.json",
+      "sha256": "57b03a9aaa80d05d0256b90f603f017682eeb437b2b7f48fd3968f52458c9cf3"
+    },
+    {
+      "role": "lessonText",
+      "path": "assets/lessons/lc1_ks3_ratio_foundations.en-GB.json",
+      "sha256": "69e54bdeac705b0173e4bda1e07fed5e6f64b89dd666044ff5141c8556190b2b"
+    },
+    {
+      "role": "pack",
+      "path": "assets/lessons/lc2_ks3_ratio_assessment.json",
+      "sha256": "e8268fb7281f133fe7c3db08339ae5440e984a8fbd85b3f4157fc27072e6920c"
+    },
+    {
+      "role": "packText",
+      "path": "assets/lessons/lc2_ks3_ratio_assessment.en-GB.json",
+      "sha256": "9ddd5341a4f757157220719bb6c886cf3d761b223f1937f497968c5367dcf0ff"
+    },
+    {
+      "role": "registry",
+      "path": "assets/lessons/ks3_ratio_structures.json",
+      "sha256": "361a8ee1c9fa0740a1273bb0097395e4e000031549efb7d364b57812209005f8"
+    }
+  ],
+  "lesson": {
+    "sha256": "b5e736acd4b18db9e0c8dff0a8c21dc9ff49139e6b1d1c74f87cef97ce4a15bc",
+    "workedExamples": [
+      {
+        "id": "we1_simplify",
+        "sha256": "9a56ce9e8d8a748f1e5227391de8bdff1174d77406190d2672ab55ae0dafa6e6"
+      },
+      {
+        "id": "we2_equivalent",
+        "sha256": "f384902194fcbabbd39fe142abed3d75da4aee4f25e88271395a1ea82cb6bee1"
+      },
+      {
+        "id": "we3_share",
+        "sha256": "298ab3ba16a9152abdf397c5c5b34a7110b66179a30ac9777e49b9619c59ca26"
+      },
+      {
+        "id": "we4_part_whole_to_part_part",
+        "sha256": "c8fa204ab3c4d1d4fd81d3fd010cb659115274a5777d67829708627384cea70e"
+      },
+      {
+        "id": "we5_units",
+        "sha256": "44039b1d80b207df800c9eb1bf92eef22d6480b8d032ab4d790002fc8c9f5fdf"
+      },
+      {
+        "id": "we6_total_from_one_share",
+        "sha256": "daa7a2e86f0342772bf984d28b5bfe6e405f2fbbd9bdc245221663b768ad89f5"
+      },
+      {
+        "id": "we7_total_from_difference",
+        "sha256": "6d1639552b09dca4471367e25be88746b0857adb4a9449f9ec396c66defe46b0"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_01",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "9:4",
+      "exposureKey": "ratio_from_counts:{first=9;second=4;whole=false}|4:13,4:9,9:13,9:4",
+      "sha256": "ae004d9b08c41bb24d29e27c4d772cd2e0820238c64aaa4306ae9831c67084e4"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_02",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "7:3",
+      "exposureKey": "ratio_from_counts:{first=7;second=3;whole=false}",
+      "sha256": "3e0a23ba89fd716c2690c8e219344a8bd0013a39eb48e70a445a3a5cf09f174a"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_03",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "format": "mcq",
+      "contentVersion": 2,
+      "answerValue": "2/11",
+      "exposureKey": "part_part_to_fraction:{part=0;ratio=[2,9]}|2/11,2/9,9/11,9/2",
+      "sha256": "c135eb9343ed44f1abf679c9ed0fe224325e0f3e263a9f719dba880ef5d348e9"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_04",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "12:27",
+      "exposureKey": "ratio_from_counts:{first=12;second=15;whole=true}",
+      "sha256": "5d0de13fffa3acf9b455890aba1c1a9ecf51b759fb53a23b2a2df623229bd549"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_05",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "2:5",
+      "exposureKey": "part_part_to_part_whole:{part=0;ratio=[2,3]}|2:3,2:5,3:5,5:2",
+      "sha256": "6fb2e733e781f87c1ed4128762d102f3313f8c97476381229e7c38f8a273d470"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_06",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "format": "ratio",
+      "contentVersion": 2,
+      "answerValue": "5:7",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[5,12]}",
+      "sha256": "b2eced7f8c2cc396f84db15990c47397cee99a1eec011f6c7cfc33e33444c065"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_07",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "6:11",
+      "exposureKey": "ratio_from_counts:{first=6;second=11;whole=false}|11:17,11:6,6:11,6:17",
+      "sha256": "1a65a30429d0d64b2e0044b41d582b314ca99ec199f37a3ec3d50bd7eba82826"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_08",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.order_from_counts",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "8:5",
+      "exposureKey": "ratio_from_counts:{first=8;second=5;whole=false}",
+      "sha256": "ffff506933e6b90a1092881d44ba410b801d988a9e7b15730aa07e98aecdc3f9"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_09",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "4:11",
+      "exposureKey": "ratio_from_counts:{first=4;second=7;whole=true}|11:4,4:11,4:7,7:11",
+      "sha256": "a46d07c74d69463c0c71a4dd8846e98a01fb73ebdf3d3c0567843c35be9fc9cb"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_10",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.form_part_whole",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "1:7",
+      "exposureKey": "part_part_to_part_whole:{part=0;ratio=[1,6]}",
+      "sha256": "886d1c3d82e70dc68d7831484f5d54bb2ffab18b797a1a6d01cdefdd70418980"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_11",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "6/11",
+      "exposureKey": "part_part_to_fraction:{part=1;ratio=[5,6]}|5/11,5/6,6/11,6/5",
+      "sha256": "416185d4cb690573e6bfb1776e901cb082e2b9f0e1ff76254a1c298a4895ee30"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_12",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "7/10",
+      "exposureKey": "part_part_to_fraction:{part=0;ratio=[7,3]}|3/10,3/7,7/10,7/3",
+      "sha256": "cdef4026cd50271e5f8a3ce7cbb2d7449ee16cb64d8a2c508705f0b1cae87156"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_13",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_part_to_fraction",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "5/13",
+      "exposureKey": "part_part_to_fraction:{part=1;ratio=[8,5]}|5/13,5/8,8/13,8/5",
+      "sha256": "3a0348e7508e9ca6a9d6c848d1643ceec6674aebe0608d61aceb7427b6b6f8d7"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_14",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "format": "mcq",
+      "contentVersion": 2,
+      "answerValue": "3:7",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[3,10]}|3:10,3:7,7:10,7:3",
+      "sha256": "707dc477ba51e1eae1e09c898edf3125da0a7ddd6d638e9ae1f789b208575466"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_15",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "7:4",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[7,11]}",
+      "sha256": "e7e534ee5ad6b1c5b5515ff2ec8fae64649fde410d0b683a99ecd781e7ec4862"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.notation_16",
+      "objectiveId": "ks3_ratio.notation",
+      "structureId": "ks3_ratio.notation.part_whole_to_part_part",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "1:3",
+      "exposureKey": "part_whole_to_part_part:{partWhole=[1,4]}|1:3,1:4,3:1,3:4",
+      "sha256": "e17c0abbef6f07cad8286f5696000bbf8369a84f4e225d0fbaf4de89390ffd52"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_01",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "2:3",
+      "exposureKey": "simplify:{ratio=[12,18]}|2:3,3:2,4:6,6:9",
+      "sha256": "6130e39bf6d69ab3d72339ca5ae0bc12bd7e06d7a6c99899ce93bec0339c351f"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_02",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "3:5",
+      "exposureKey": "simplify:{ratio=[15,25]}",
+      "sha256": "53b2ae1a34458b4effd4ece150e5696e55e3dffe4451ac67a6a8fd0865eeb628"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_03",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "format": "ratio",
+      "contentVersion": 2,
+      "answerValue": "4:5",
+      "exposureKey": "simplify:{ratio=[32,40]}",
+      "sha256": "57257419f85d842409ce456dbbe1b90d444d06c1b06dc88383360925ef124477"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_04",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "1:5",
+      "exposureKey": "simplify_units:{factor=100;quantities=[{unit=cm;value=40},{unit=m;value=2}];toUnit=cm}|1:5,20:1,2:10,5:1",
+      "sha256": "bf72235d6ed6c13d6830bac23150cfa2f9912cf060d3628d0f6e47d3e8377a4e"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_05",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "format": "ratio",
+      "contentVersion": 2,
+      "answerValue": "3:8",
+      "exposureKey": "simplify_units:{factor=60;quantities=[{unit=min;value=45},{unit=h;value=2}];toUnit=min}",
+      "sha256": "781efa64712b5d5fa5fbc91b43d242018f9cd02db038306494951362012ba8a4"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_06",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "5:8",
+      "exposureKey": "identify_simplest:{}|14:7,4:10,5:8,6:9",
+      "sha256": "66babbd534307eb7c902eadaa3801773b32d0c4249ff291badb05503724779d8"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_07",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "5:12",
+      "exposureKey": "simplify:{ratio=[30,72]}|10:24,12:5,15:36,5:12",
+      "sha256": "1ffba86bc79fae03efa84f31eb7a338f7903891cc9295bcb27cb18501819e94a"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_08",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.hcf_divide",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "7:9",
+      "exposureKey": "simplify:{ratio=[63,81]}",
+      "sha256": "51a6793d4ac7c4eda35cbace6e8bde2e0b8002d61a70c9dfb0b018ff101ff332"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_09",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "2:15",
+      "exposureKey": "simplify_units:{factor=1000;quantities=[{unit=g;value=400},{unit=kg;value=3}];toUnit=g}",
+      "sha256": "d489697a2f51a8884198f5e546964004ffb006e776908db153c2504c7bfe5a47"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_10",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "format": "mcq",
+      "contentVersion": 2,
+      "answerValue": "3:20",
+      "exposureKey": "simplify_units:{factor=1000;quantities=[{unit=ml;value=300},{unit=l;value=2}];toUnit=ml}|150:1,20:3,3:20,6:40",
+      "sha256": "a35c54184fcfe0c30e9085445c22ef26a619e9de0c4840e7d09f81f0548aa3dc"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_11",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.units_then_simplify",
+      "format": "ratio",
+      "contentVersion": 1,
+      "answerValue": "1:6",
+      "exposureKey": "simplify_units:{factor=60;quantities=[{unit=min;value=20},{unit=h;value=2}];toUnit=min}",
+      "sha256": "26f746671178c63d5f26c829602b685df0d1470d131b207475e0b45f9d02ecd5"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_12",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "7:10",
+      "exposureKey": "identify_simplest:{}|15:5,7:10,8:20,9:12",
+      "sha256": "94d14fba62d9af27598643106468c00fdf2bf71df3948ae208246cc24af51db0"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_13",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "11:6",
+      "exposureKey": "identify_simplest:{}|11:6,18:27,21:35,4:14",
+      "sha256": "3c0bc0e0a10ae0734b799d854dd3d170fabec3abf6fcbd325cc90da3b116b4db"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.simplify_14",
+      "objectiveId": "ks3_ratio.simplify",
+      "structureId": "ks3_ratio.simplify.identify_simplest",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "9:16",
+      "exposureKey": "identify_simplest:{}|10:4,12:30,22:33,9:16",
+      "sha256": "ccac9a66dda3e814680de5dc4ac8cc399774fcaf04abacb3d075264079050a9e"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_01",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "9:12",
+      "exposureKey": "equivalent_choice:{ratio=[3,4]}|4:3,5:6,6:7,9:12",
+      "sha256": "08c35486a095aa638d4349310e4cc511da76ada90a11aab1fd2029e0817b2431"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_02",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "20",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=8;method=scale_up;ratio=[2,5]}",
+      "sha256": "2b0db53a0ca86119137623ae1854b7675f3630f3a1fb355de68b775c9cffcb46"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_03",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "12",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=28;method=scale_up;ratio=[3,7]}",
+      "sha256": "33fcedee78bdc48c4cf7b6fb553933bacae55a89e67c5fcea6bd35b5c7a685c6"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_04",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "format": "mcq",
+      "contentVersion": 2,
+      "answerValue": "4",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=3;method=scale_down;ratio=[15,20]}|100,20,4,8",
+      "sha256": "7b3145b354b8e0b2683a0a5ea1a328fa6653659c43a4dfb30417e77ed92643f5"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_05",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "15",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=10;method=simplify_then_scale;ratio=[4,6]}",
+      "sha256": "c074b5d8259d2fe9f4db26a35fdaf8d668d4411ac709bd87c46feb21d05b863f"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_06",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "9",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=12;method=scale_up;ratio=[4,3]}|11,16,36,9",
+      "sha256": "1c743fa9eb12c02b4727f7eb4c6abe6213f549b02c845dcd8ee906327a19d1a7"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_07",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "15:6",
+      "exposureKey": "equivalent_choice:{ratio=[5,2]}|10:2,15:6,2:5,8:5",
+      "sha256": "fe08a18b6b829028c445874e42fc7122e4be5d01ab1c5774c1b8488fa94a8e6b"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_08",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "12:3",
+      "exposureKey": "equivalent_choice:{ratio=[4,1]}|12:3,1:4,6:3,8:1",
+      "sha256": "4f01558fb65293b18021946ba50bca174421c1def74d64b235e3be8f85563ea7"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_09",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.identify_equivalent",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "4:7",
+      "exposureKey": "equivalent_choice:{ratio=[20,35]}|15:30,35:20,4:35,4:7",
+      "sha256": "ce4febac9d495c41578595890f020610e294e76646ada2529fc77debda7b01dc"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_10",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_up_missing",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "40",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=15;method=scale_up;ratio=[3,8]}|120,20,40,8",
+      "sha256": "74420f1b3c839621c6c1bbaa4d123c612126f9f6ccb907e6db64003e0ad47534"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_11",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "12",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=9;method=scale_down;ratio=[36,48]}",
+      "sha256": "6b6ce49bde750a78039c2a3a9cd00bd1482075d8b220a3a019381ec604ad3dc8"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_12",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "7",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=3;method=scale_down;ratio=[42,18]}",
+      "sha256": "c75662c54cb563dc50a439024b73f631a3f52b113b5b992fcc56f771d223d4aa"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_13",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.scale_down_missing",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "10",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=2;method=scale_down;ratio=[30,6]}|10,26,30,90",
+      "sha256": "a86f466d39037706073ba725c27829db98bf67865e2907435080a362bf2ed6ec"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_14",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "21",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=9;method=simplify_then_scale;ratio=[6,14]}|126,14,17,21",
+      "sha256": "eb7d49103e1ec3c5e5e1074758d9f6c163fb2b2f82239167a57c8176709a1ef2"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_15",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "75",
+      "exposureKey": "missing_value:{knownIndex=0;knownValue=30;method=simplify_then_scale;ratio=[4,10]}",
+      "sha256": "b6d16909cc978f8e10aff44c802cf3bbd688cf3b41fa9973a787832bd3758cdc"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.equivalent_16",
+      "objectiveId": "ks3_ratio.equivalent",
+      "structureId": "ks3_ratio.equivalent.simplify_then_scale",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "20",
+      "exposureKey": "missing_value:{knownIndex=1;knownValue=15;method=simplify_then_scale;ratio=[8,6]}",
+      "sha256": "f14b4af55b5059de3bdd26e213f3824299c40e9d0a8b34e90b2023a1f7dcaf4b"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_01",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "35",
+      "exposureKey": "share_part_part:{ask=1;currency=£;ratio=[2,7];total=45}",
+      "sha256": "9b9cedf1b2f1461b022e2b2de1c3e98ec77d974307aeea80210425624242e119"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_02",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "format": "mcq",
+      "contentVersion": 2,
+      "answerValue": "45",
+      "exposureKey": "share_part_part:{ask=0;ratio=[5,3];total=72}|27,36,45,9",
+      "sha256": "ab1f6dfe85fcb10a0246b8a91ab91351374e5cb30c41299013ddc824f4b69d6a"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_03",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "35",
+      "exposureKey": "share_from_one_share:{knownIndex=0;knownValue=14;ratio=[2,3]}",
+      "sha256": "70f455d53c4d80c9bec1dcbc1b5c90384da196d7a3e3deaa13b86b2ab9057a1b"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_04",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "66",
+      "exposureKey": "share_from_difference:{difference=18;ratio=[4,7]}|198,24,42,66",
+      "sha256": "9a1a5e766a2cd891a54aff019cd7672bdd0a5caa6edf2a2f0ff7a4ecb58b3290"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_05",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "12",
+      "exposureKey": "share_part_whole:{partWhole=[2,9];total=54}",
+      "sha256": "0d2fd92f7505cc1cc74ece60a7335ec4c3d902a95de06b763ccb1cda26f59bfd"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_06",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "72",
+      "exposureKey": "share_part_whole:{partWhole=[3,10];total=240}|168,24,72,80",
+      "sha256": "82d5a87cd2f267300f532cd749753b33458cd4e83376654477352bd8462346fc"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_07",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "48",
+      "exposureKey": "share_part_part:{ask=1;currency=£;ratio=[3,4];total=84}|12,36,42,48",
+      "sha256": "4bc3ea08142155fb68ec75e10d349735d0b31b8e71acb8453ee0278f020a1606"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_08",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_part_share",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "54",
+      "exposureKey": "share_part_part:{ask=1;ratio=[5,6];total=99}",
+      "sha256": "f77c14526d50b90725341ebb5a2f00ef7129b7253691353bbe5709ddb02ff426"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_09",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "50",
+      "exposureKey": "share_part_whole:{partWhole=[5,12];total=120}|10,24,50,70",
+      "sha256": "a884b5ed9a681d3064fd729550d7c74d2e18e8aa0fba55885002c97c0da11480"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_10",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.part_whole_share",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "36",
+      "exposureKey": "share_part_whole:{partWhole=[4,7];total=63}",
+      "sha256": "8c5e24fad4f2be6ad3be63eec3262a1f5e1d10e8cd4ca04a2cdf4081acc82348"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_11",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "format": "mcq",
+      "contentVersion": 2,
+      "answerValue": "40",
+      "exposureKey": "share_from_one_share:{knownIndex=1;knownValue=25;ratio=[3,5]}|15,200,40,5",
+      "sha256": "0720a2985001b9980072c8df6514878e2e2776df05d845f1fb07aee84030dad2"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_12",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "44",
+      "exposureKey": "share_from_one_share:{knownIndex=0;knownValue=28;ratio=[7,4]}",
+      "sha256": "b5b830fecf53620fcafc4d613ead980f0573a75e74b80ea38e3e8ef768f61d95"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_13",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_one_share",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "63",
+      "exposureKey": "share_from_one_share:{currency=£;knownIndex=1;knownValue=18;ratio=[5,2]}|126,45,63,9",
+      "sha256": "9216e25d6162ec447798128e66cd901d3eccd893f8ce68c962b90fa4c6814097"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_14",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "49",
+      "exposureKey": "share_from_difference:{difference=21;ratio=[2,5]}",
+      "sha256": "4a6ab21d9d54f433b8509fcf37d4bae6726838c00cb0a960b705c2c3cfa053a6"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_15",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "format": "mcq",
+      "contentVersion": 1,
+      "answerValue": "78",
+      "exposureKey": "share_from_difference:{difference=30;ratio=[9,4]}|24,390,54,78",
+      "sha256": "773356997cc5104db0cd601ecc30b27087128f24c50d1af2eaad26d90a8e1af4"
+    },
+    {
+      "id": "lc2_ks3_ratio_assessment.share_16",
+      "objectiveId": "ks3_ratio.share",
+      "structureId": "ks3_ratio.share.total_from_difference",
+      "format": "integer",
+      "contentVersion": 1,
+      "answerValue": "77",
+      "exposureKey": "share_from_difference:{currency=£;difference=35;ratio=[3,8]}",
+      "sha256": "fbb8542645e0412b9e6fe5833321b515810a1c0b477357b0002e240ca10e3b83"
+    }
+  ],
+  "legacyPractice": {
+    "path": "assets/packs/en-GB/KS3_bank_ok_10000.jsonl",
+    "status": "unresolved_c6",
+    "evidenceRole": "practice_only",
+    "items": [
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q01",
+        "sourceQuestionId": "ks3_ratio_proportion_003a412057",
+        "sha256": "3d8fb5ac5d504c24bef6930dfad5e7ade40126b50f9c088d31726f3e07b3b31a"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q02",
+        "sourceQuestionId": "ks3_ratio_proportion_004d945677",
+        "sha256": "9b3974ee48985db98e6648ee2f07f4655cde1d4bd0d613ce3b2821e02aa4932c"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q03",
+        "sourceQuestionId": "ks3_ratio_proportion_01310f1cd3",
+        "sha256": "2f80ae84cd464f366d8ce7d138cb846c79bad864496d026a87bd8fdd117f723b"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q04",
+        "sourceQuestionId": "ks3_ratio_proportion_0075a7c05e",
+        "sha256": "6211a8c545a4df5af1d3cc141df4cf0f9864eeebc9244b9b4705e22d12af21e7"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q05",
+        "sourceQuestionId": "ks3_ratio_proportion_00a60910bc",
+        "sha256": "ea7dac9dc8401868aa22be8c39c09a28d181db1c641c924f69b6db3fd0b82146"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q06",
+        "sourceQuestionId": "ks3_ratio_proportion_00dff1a248",
+        "sha256": "5dabe23853c54fa570cf31b78e96d2317f38b3dd43f0991c643e6a64597a7ed2"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q07",
+        "sourceQuestionId": "ks3_ratio_proportion_02b379bb44",
+        "sha256": "68855f5b049b13a7301a706b2ddee19fba67964206ac5539dfc6842b80409c6c"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q08",
+        "sourceQuestionId": "ks3_ratio_proportion_009576adb9",
+        "sha256": "b5ad97255cce14bdb1081a4503762a1249e0779f7af8334e81326c43b6da1f53"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q09",
+        "sourceQuestionId": "ks3_ratio_proportion_02850259e9",
+        "sha256": "ef4c67638f917c93893c836689084845593d36ec400feb2312cfb2324ce6d46e"
+      },
+      {
+        "contentRef": "lc1_ks3_ratio_foundations.practice.q10",
+        "sourceQuestionId": "ks3_ratio_proportion_03739df2f5",
+        "sha256": "f01f95afbb51dde44b1d26d88071863dfb4b384cd39c9aa6b30d24150014bda8"
+      }
+    ]
+  },
+  "deliverables": [
+    {
+      "path": "docs/content/review/LC2RE_EDUCATOR_REVIEW_PACK.md",
+      "sha256": "0c0bd871beb73e8a94c8edf2d9acacb21d799653dfc0f09cce32a0621e906708"
+    },
+    {
+      "path": "docs/content/review/LC2RE_QUESTION_REGISTER.csv",
+      "sha256": "3403fd640773152772700e0ea943504a9aa5ed3c94abbda57da0953b945d1c31"
+    },
+    {
+      "path": "docs/content/review/LC2RE_REVIEW_FORM.md",
+      "sha256": "56ba7ef3bb4fb69689f2ca1095f7d08bf2be5c3b85b525fc3f79a78827134da3"
+    }
+  ]
+}
