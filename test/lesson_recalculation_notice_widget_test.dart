@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unified_math_tutor/models/lesson/lesson.dart';
+import 'package:unified_math_tutor/services/lesson_availability_service.dart';
 import 'package:unified_math_tutor/services/lesson_catalog_service.dart';
 import 'package:unified_math_tutor/services/lesson_progress_service.dart';
 
@@ -16,6 +17,8 @@ void main() {
   setUpAll(() async {
     lesson = await LessonCatalogService.instance
         .load(lessonId, const Locale('en', 'GB'));
+    // LC-2 safety gate: decide availability outside any fake-async zone.
+    await LessonAvailabilityService.instance.decisionFor(lessonId);
   });
   setUp(() => initLessonServices());
   tearDown(resetLessonServices);

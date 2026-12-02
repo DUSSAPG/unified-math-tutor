@@ -7,6 +7,7 @@ import '../../app/safe_navigation.dart';
 import '../../models/interactive_lab_id.dart';
 import '../../models/lesson/lesson.dart';
 import '../../services/curriculum_service.dart';
+import '../../services/lesson_availability_service.dart';
 import '../../services/lesson_catalog_service.dart';
 import '../../services/pack_registry_service.dart';
 import '../../services/topic_capability_resolver.dart';
@@ -68,10 +69,12 @@ class _TopicLearningHubScreenState extends State<TopicLearningHubScreen> {
   late Future<List<LessonIndexEntry>> _lessonsFuture = _loadLessons();
 
   // LC-1: lessons come from the lesson index by (topicId, stage), so no
-  // topic is hard-coded here. A failed index load simply shows no lesson.
-  Future<List<LessonIndexEntry>> _loadLessons() => LessonCatalogService.instance
-      .lessonsFor(topicId: widget.topicId, stage: _stage)
-      .catchError((Object _) => const <LessonIndexEntry>[]);
+  // topic is hard-coded here. Only lessons the availability policy allows in
+  // this build get a card (LC-2 safety gate). A failed load shows no lesson.
+  Future<List<LessonIndexEntry>> _loadLessons() =>
+      LessonAvailabilityService.instance
+          .availableLessonsFor(topicId: widget.topicId, stage: _stage)
+          .catchError((Object _) => const <LessonIndexEntry>[]);
 
   void _selectStage(String stage) {
     if (stage == _stage) return;

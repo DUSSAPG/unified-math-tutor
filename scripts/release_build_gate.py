@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Production release-build gate: validate, then build. Entry point: scripts/build_release.ps1.
 
-Runs the existing localisation checks before any production Flutter build and
-refuses to build unless every check passes:
+Runs the existing localisation checks and the lesson educational-approval check
+before any production Flutter build and refuses to build unless every check passes:
 
  1. arguments: production only (`--env prod`), an approved target, no extra options;
  2. repository: run from the repository root, with a clean working tree;
@@ -13,9 +13,11 @@ refuses to build unless every check passes:
     localisation files must be unchanged afterwards;
  5. `scripts/check_enabled_l10n.py --env prod` (completeness and approval);
  6. `scripts/l10n_approval_gate.py --env prod` (linguistic approval);
- 7. the pack validation for the chosen release path (strict CH content gate
+ 7. `scripts/lesson_release_gate.py --env prod` (educational approval of every
+    structured lesson enabled for production; passes when none is enabled);
+ 8. the pack validation for the chosen release path (strict CH content gate
     when `--enable-ch-packs` is given);
- 8. only then the approved build command
+ 9. only then the approved build command
     `flutter build <target> --release --dart-define=ENV=prod [--dart-define=ENABLE_CH_PACKS=true]`.
 
 The gate stops at the first failure. There is deliberately no force, skip or
@@ -248,6 +250,14 @@ class Gate:
                 for m in re.finditer(r"^(\w+): untranslated=(\d+)", output, re.M)}
 
     @staticmethod
+    def _lesson_summary(output: str) -> dict:
+        def count(label: str) -> int | None:
+            m = re.search(rf"^{label}: (\d+)", output, re.M)
+            return int(m.group(1)) if m else None
+        return {"enabled": count("lessons enabled for production"),
+                "approved": count("lessons with valid educational approval")}
+
+    @staticmethod
     def _gate_summary(output: str) -> str:
         lines = [l.strip() for l in output.splitlines() if "pending drafts:" in l or "RESULT:" in l]
         return " | ".join(lines)
@@ -315,6 +325,8 @@ class Gate:
             self.record_gate_state()
         self._python("approval-gate", "scripts/l10n_approval_gate.py", "--env", "prod",
                      summary=self._gate_summary)
+        self._python("lesson-approval", "scripts/lesson_release_gate.py", "--env", "prod",
+                     summary=self._lesson_summary)
         if self.args.enable_ch_packs:
             self._run("ch-packs", ["dart", "run", "tools/validate_packs.dart", "--enable-ch-packs"],
                       [self._tool("dart"), "run", "tools/validate_packs.dart", "--enable-ch-packs"])

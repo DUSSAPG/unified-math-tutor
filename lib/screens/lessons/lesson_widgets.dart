@@ -3,6 +3,7 @@ import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
 import '../../app/safe_navigation.dart';
 import '../../models/lesson/lesson.dart';
+import '../../services/lesson_availability_service.dart';
 import '../../services/lesson_catalog_service.dart';
 import '../../shared/theme/app_theme.dart';
 
@@ -68,6 +69,12 @@ class LessonScaffold extends StatelessWidget {
 }
 
 /// Loads a lesson for the current UI locale and builds [builder] with it.
+///
+/// Every lesson route (lesson, worked examples, practice) builds through
+/// this loader, so the lesson-availability policy is checked here before any
+/// content loads: a lesson this build may not show (for example pending
+/// educational review in production) shows the "not available" state, and
+/// no lesson content or learner record is touched.
 class LessonLoader extends StatefulWidget {
   const LessonLoader({
     super.key,
@@ -92,8 +99,17 @@ class _LessonLoaderState extends State<LessonLoader> {
     final locale = Localizations.localeOf(context);
     if (_future == null || locale != _locale) {
       _locale = locale;
-      _future = LessonCatalogService.instance.load(widget.lessonId, locale);
+      _future = _loadIfAvailable(widget.lessonId, locale);
     }
+  }
+
+  static Future<Lesson> _loadIfAvailable(String lessonId, Locale locale) async {
+    final decision =
+        await LessonAvailabilityService.instance.decisionFor(lessonId);
+    if (!decision.available) {
+      throw LessonNotAvailableException(lessonId, decision);
+    }
+    return LessonCatalogService.instance.load(lessonId, locale);
   }
 
   @override
@@ -112,6 +128,7 @@ class _LessonLoaderState extends State<LessonLoader> {
               padding: const EdgeInsets.all(24),
               child: Text(
                 l10n.lessonUnavailable,
+                key: const Key('lessonUnavailableNotice'),
                 style: TextStyle(color: colors.secondaryText),
               ),
             ),

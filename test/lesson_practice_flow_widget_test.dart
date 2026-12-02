@@ -8,6 +8,7 @@ import 'package:unified_math_tutor/screens/lessons/lesson_practice_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_screen.dart';
 import 'package:unified_math_tutor/services/evidence/lesson_evidence_v3.dart';
 import 'package:unified_math_tutor/services/evidence/lesson_session_composer.dart';
+import 'package:unified_math_tutor/services/lesson_availability_service.dart';
 import 'package:unified_math_tutor/services/lesson_catalog_service.dart';
 import 'package:unified_math_tutor/services/lesson_practice_resolver.dart';
 import 'package:unified_math_tutor/services/lesson_progress_service.dart';
@@ -25,6 +26,8 @@ void main() {
   late Lesson lesson;
   late List<LessonPracticeQuestion> bank0;
   late List<LessonPracticeQuestion> bank1;
+  // LC-2 safety gate: decide availability outside any fake-async zone too.
+  setUpAll(() => LessonAvailabilityService.instance.decisionFor(lessonId));
 
   test(
       'the real resolver binds the bank sessions to unchanged pack records, '

@@ -10,6 +10,7 @@ import 'package:unified_math_tutor/screens/lessons/lesson_practice_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_worked_examples_screen.dart';
 import 'package:unified_math_tutor/services/learner_profiles_service.dart';
+import 'package:unified_math_tutor/services/lesson_availability_service.dart';
 import 'package:unified_math_tutor/services/lesson_catalog_service.dart';
 import 'package:unified_math_tutor/services/lesson_practice_resolver.dart';
 import 'package:unified_math_tutor/services/lesson_progress_service.dart';
@@ -61,11 +62,13 @@ Future<void> completePracticeSessions(int count) async {
   }
 }
 
-/// Loads the lesson outside any widget test's fake-async zone. Call from
-/// setUpAll in every file that pumps lesson screens.
+/// Loads the lesson, and the lesson-availability decision (configuration,
+/// approvals, content identity), outside any widget test's fake-async zone.
+/// Call from setUpAll in every file that pumps lesson screens.
 Future<void> preloadLesson() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await LessonCatalogService.instance.load(lessonId, const Locale('en', 'GB'));
+  await LessonAvailabilityService.instance.decisionFor(lessonId);
 }
 
 /// The lesson routes at their real paths (`/topics/hub/lesson/...`), under

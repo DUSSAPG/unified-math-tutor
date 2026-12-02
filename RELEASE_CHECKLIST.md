@@ -85,8 +85,9 @@ The wrapper (`scripts/release_build_gate.py`) stops at the first failing step an
 4. **Generated localisations:** it runs `flutter pub get` and `flutter gen-l10n`. The committed generated localisation files must be unchanged afterwards. Only the known side-effect files may change: `untranslated_messages.txt` and the plugin registrants under `linux/`, `macos/` and `windows/`.
 5. **Completeness and approval:** `py scripts\check_enabled_l10n.py --env prod`.
 6. **Linguistic approval:** `py scripts\l10n_approval_gate.py --env prod`.
-7. **Packs:** `dart run tools\validate_packs.dart`, or with `-EnableChPacks` the strict CH gate (`--enable-ch-packs` and `validate_content_quality.py --strict-ch`).
-8. **Build:** only then the approved command, `flutter build <target> --release --dart-define=ENV=prod`, plus `--dart-define=ENABLE_CH_PACKS=true` for the CH release.
+7. **Lesson educational approval:** `py scripts\lesson_release_gate.py --env prod`. Passes when no structured lesson is enabled for production in `assets/config/lesson_availability.json` (the current state). An enabled lesson needs a valid, active record in `assets/lessons/approvals.json` matching its content versions, content fingerprint, text locale and every learner-facing scope; a missing, malformed, mismatched or withdrawn approval, or a configuration that lets production show pending content, blocks. See `docs/content/LC2_INTEGRATION_SAFETY_GATE.md`.
+8. **Packs:** `dart run tools\validate_packs.dart`, or with `-EnableChPacks` the strict CH gate (`--enable-ch-packs` and `validate_content_quality.py --strict-ch`).
+9. **Build:** only then the approved command, `flutter build <target> --release --dart-define=ENV=prod`, plus `--dart-define=ENABLE_CH_PACKS=true` for the CH release.
 
 - **No bypass:** there is no force, skip or bypass option, and none may be added for production.
 - **No stale artefact:** the expected artefact (`build/app/outputs/bundle/release/app-release.aab` or `build/web`) is deleted before validation, so a blocked run never leaves a release artefact behind.
