@@ -106,6 +106,10 @@ class LessonPracticeEntry {
   LessonAnswerOutcome markTyped(String input) =>
       markTypedDetailed(input).outcome;
 
+  /// The letter a signed answer may be prefixed with (`x = −5`), or null
+  /// (LC-3.1 `check.variable`).
+  String? get variable => assessmentItem?.check['variable'] as String?;
+
   /// [markTyped] with the input-contract-2 detail (LC-2R.C, C-4).
   LessonTypedMark markTypedDetailed(String input) =>
       assessmentItem?.markTypedDetailed(input) ??

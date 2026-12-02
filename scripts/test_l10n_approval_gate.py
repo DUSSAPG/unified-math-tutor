@@ -237,7 +237,7 @@ class RepositoryGateTest(unittest.TestCase):
     # AS-1 (33 per locale) + Swiss Phase 2 P0 + Swiss Phase 3 P1 drafts and corrections,
     # + LC-2R.A lesson-evidence drafts, + LC-2R.C (1 new key per locale:
     # lessonTypedUnitNotAccepted; its 7 redrafted keys were already pending).
-    EXPECTED_PENDING = {"de_CH": 564, "fr_CH": 542, "it_CH": 466}
+    EXPECTED_PENDING = {"de_CH": 566, "fr_CH": 544, "it_CH": 468}
 
     def _counts(self, pairs) -> dict[str, int]:
         counts: dict[str, int] = {}

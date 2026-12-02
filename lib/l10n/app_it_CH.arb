@@ -3328,5 +3328,19 @@
   "lessonFinishLesson": "Termina la lezione",
   "@lessonFinishLesson": {
     "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedWrongVariable": "Questa domanda usa la lettera {letter}. Scrivi solo il numero, oppure {letter} = e il numero, per esempio {letter} = −3.",
+  "@lessonTypedWrongVariable": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "x"
+      }
+    }
+  },
+  "lessonTypedNoLetterNeeded": "Scrivi solo il numero, senza lettere e senza segno uguale, per esempio −3.",
+  "@lessonTypedNoLetterNeeded": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }

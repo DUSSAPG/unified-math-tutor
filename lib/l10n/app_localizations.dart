@@ -10943,6 +10943,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish lesson'**
   String get lessonFinishLesson;
+
+  /// Error under a signed answer field when the answer starts with a letter that is not the question's letter; the answer is not marked (LC-3.2 preparation, E-2). {letter} is the question's letter. The minus sign is U+2212.
+  ///
+  /// In en, this message translates to:
+  /// **'This question uses the letter {letter}. Type the number on its own, or {letter} = and the number, for example {letter} = −3.'**
+  String lessonTypedWrongVariable(String letter);
+
+  /// Error under a signed answer field that asks for a value when the answer starts with a letter and an equals sign; the answer is not marked (LC-3.2 preparation, E-2). The minus sign is U+2212.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the number on its own, without a letter or an equals sign, for example −3.'**
+  String get lessonTypedNoLetterNeeded;
 }
 
 class _AppLocalizationsDelegate

@@ -3611,5 +3611,19 @@
   "lessonFinishLesson": "Lektion abschliessen",
   "@lessonFinishLesson": {
     "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedWrongVariable": "In dieser Frage steht der Buchstabe {letter}. Gib nur die Zahl ein oder {letter} = und die Zahl, zum Beispiel {letter} = −3.",
+  "@lessonTypedWrongVariable": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "x"
+      }
+    }
+  },
+  "lessonTypedNoLetterNeeded": "Gib nur die Zahl ein, ohne Buchstaben und ohne Gleichheitszeichen, zum Beispiel −3.",
+  "@lessonTypedNoLetterNeeded": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }

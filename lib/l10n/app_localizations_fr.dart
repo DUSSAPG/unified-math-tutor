@@ -6611,6 +6611,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lessonFinishLesson => 'Finish lesson';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'This question uses the letter $letter. Type the number on its own, or $letter = and the number, for example $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Type the number on its own, without a letter or an equals sign, for example −3.';
 }
 
 /// The translations for French, as used in Switzerland (`fr_CH`).
@@ -13047,4 +13056,13 @@ class AppLocalizationsFrCh extends AppLocalizationsFr {
 
   @override
   String get lessonFinishLesson => 'Terminer la leçon';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'Cette question utilise la lettre $letter. Tape seulement le nombre, ou $letter = et le nombre, par exemple $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Tape seulement le nombre, sans lettre ni signe égal, par exemple −3.';
 }

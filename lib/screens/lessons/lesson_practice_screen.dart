@@ -66,9 +66,9 @@ class _PracticeViewState extends State<_PracticeView> {
   int? _selected;
   final TextEditingController _typed = TextEditingController();
 
-  /// Why the typed input was not marked (unreadable, or a unit the question
-  /// does not accept), or null.
-  LessonAnswerOutcome? _typedProblem;
+  /// Why the typed input was not marked (unreadable, a unit the question
+  /// does not accept, or a letter that is not the question's), or null.
+  LessonTypedMark? _typedProblem;
   LessonAnswerOutcome? _outcome;
   bool _attemptRecorded = false;
   bool _showResults = false;
@@ -275,7 +275,7 @@ class _PracticeViewState extends State<_PracticeView> {
       // question does not accept are explained without marking. Any
       // readable number, decimals and fractions included, is marked.
       if (outcome != LessonAnswerOutcome.empty) {
-        setState(() => _typedProblem = outcome);
+        setState(() => _typedProblem = mark);
       }
       return;
     }
@@ -454,7 +454,7 @@ class _QuestionView extends StatelessWidget {
   final int total;
   final int? selected;
   final TextEditingController typed;
-  final LessonAnswerOutcome? typedProblem;
+  final LessonTypedMark? typedProblem;
   final LessonAnswerOutcome? outcome;
   final bool canCheck;
 
@@ -646,7 +646,7 @@ class _TypedAnswerField extends StatelessWidget {
 
   final LessonPracticeEntry entry;
   final TextEditingController controller;
-  final LessonAnswerOutcome? problem;
+  final LessonTypedMark? problem;
   final bool enabled;
   final VoidCallback onSubmit;
 
@@ -682,9 +682,15 @@ class _TypedAnswerField extends StatelessWidget {
                     ? l10n.lessonTypedSignedIntegerHint
                     : l10n.lessonTypedIntegerHint),
         helperMaxLines: 4,
+        // Announced by TalkBack with the field. A wrong or unexpected
+        // letter gets its own correction (LC-3.2 preparation, E-2).
         errorText: switch (problem) {
           null => null,
-          LessonAnswerOutcome.unitMismatch =>
+          LessonTypedMark(guidance: LessonInputGuidance.wrongVariable) =>
+            l10n.lessonTypedWrongVariable(entry.variable ?? 'x'),
+          LessonTypedMark(guidance: LessonInputGuidance.noVariableExpected) =>
+            l10n.lessonTypedNoLetterNeeded,
+          LessonTypedMark(outcome: LessonAnswerOutcome.unitMismatch) =>
             entry.invalidAnswerHint ?? l10n.lessonTypedUnitNotAccepted,
           _ => entry.invalidAnswerHint ??
               (isRatio

@@ -6608,6 +6608,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lessonFinishLesson => 'Finish lesson';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'This question uses the letter $letter. Type the number on its own, or $letter = and the number, for example $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Type the number on its own, without a letter or an equals sign, for example −3.';
 }
 
 /// The translations for German, as used in Switzerland (`de_CH`).
@@ -13031,4 +13040,13 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
 
   @override
   String get lessonFinishLesson => 'Lektion abschliessen';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'In dieser Frage steht der Buchstabe $letter. Gib nur die Zahl ein oder $letter = und die Zahl, zum Beispiel $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Gib nur die Zahl ein, ohne Buchstaben und ohne Gleichheitszeichen, zum Beispiel −3.';
 }

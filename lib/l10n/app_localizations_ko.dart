@@ -6594,6 +6594,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lessonFinishLesson => 'Finish lesson';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'This question uses the letter $letter. Type the number on its own, or $letter = and the number, for example $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Type the number on its own, without a letter or an equals sign, for example −3.';
 }
 
 /// The translations for Korean, as used in Republic of Korea (`ko_KR`).

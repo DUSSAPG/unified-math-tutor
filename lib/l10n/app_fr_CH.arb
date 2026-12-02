@@ -3547,5 +3547,19 @@
   "lessonFinishLesson": "Terminer la leçon",
   "@lessonFinishLesson": {
     "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedWrongVariable": "Cette question utilise la lettre {letter}. Tape seulement le nombre, ou {letter} = et le nombre, par exemple {letter} = −3.",
+  "@lessonTypedWrongVariable": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "x"
+      }
+    }
+  },
+  "lessonTypedNoLetterNeeded": "Tape seulement le nombre, sans lettre ni signe égal, par exemple −3.",
+  "@lessonTypedNoLetterNeeded": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }
