@@ -17,7 +17,10 @@ and blocks a production release when:
    match, the record must name a reviewer and role, a review date that is
    not in the future, an acknowledgement, and a review record that exists in
    the repository;
- * a record for that exact content has been withdrawn, or a record is malformed.
+ * a record for that exact content has been withdrawn, or a record is malformed;
+ * an enabled lesson's index row does not declare its capabilities, declares
+   them malformed, needs an answer format, input contract or evidence policy
+   the app does not support, or declares them inaccurately (GCSE-F1A, CG-1).
 
 The content's own `reviewStatus` field is never accepted as an approval.
 With no lesson enabled for production the gate passes and every other release
@@ -48,6 +51,13 @@ ENV_KEYS = {"prod": "production"}
 SCOPE_LEARN, SCOPE_WORKED, SCOPE_ASSESSMENT, SCOPE_LEGACY = (
     "lesson", "worked_examples", "assessment", "legacy_practice")
 HASH = re.compile(r"^[0-9a-f]{64}$")
+# GCSE-F1A (CG-1): what the app build supports. Mirrors
+# LessonBuildCapabilities.current in lib/models/lesson/lesson_capabilities.dart;
+# test/lesson_capabilities_test.dart fails if the two drift apart.
+SUPPORTED_INPUT_CONTRACT = 2
+SUPPORTED_ANSWER_FORMATS = {"mcq", "integer", "ratio"}
+SUPPORTED_EVIDENCE_POLICIES = {1, 2, 3}
+CAPABILITY_KEYS = {"inputContractVersion", "answerFormats", "evidencePolicyVersion"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -153,6 +163,40 @@ def identity(root: Path, lesson_id: str) -> dict:
     }
 
 
+def capability_problem(root: Path, lesson_id: str) -> str | None:
+    """Why `lesson_id`'s capability declaration is not accepted, or None.
+    Mirrors checkLessonCapabilities (lesson_capabilities.dart)."""
+    index = _load(root, INDEX)
+    entries = [e for e in index.get("lessons", []) if e.get("lessonId") == lesson_id]
+    if len(entries) != 1:
+        return "capability declaration invalid (lesson not in the index)"
+    e = entries[0]
+    decl = e.get("capabilities")
+    if decl is None:
+        return "capability declaration missing"
+    a = e.get("assessment")
+    pack = _load(root, a["structureAsset"]) if a is not None else None
+    if not isinstance(decl, dict) or set(decl) - CAPABILITY_KEYS:
+        return "capability declaration invalid"
+    contract, formats, policy = (decl.get("inputContractVersion"), decl.get("answerFormats"),
+                                 decl.get("evidencePolicyVersion"))
+    if (type(contract) is not int or contract < 1 or not isinstance(formats, list)
+            or not all(isinstance(f, str) and f for f in formats) or len(set(formats)) != len(formats)
+            or (policy is not None and type(policy) is not int) or (pack is not None and policy is None)):
+        return "capability declaration invalid"
+    if (contract > SUPPORTED_INPUT_CONTRACT or not set(formats) <= SUPPORTED_ANSWER_FORMATS
+            or (policy is not None and policy not in SUPPORTED_EVIDENCE_POLICIES)):
+        return "capability unsupported by this app build"
+    if pack is None:
+        return None if policy in (None, 1) else "capability declaration does not match the content"
+    items, pack_policy = pack.get("items"), pack.get("evidencePolicy")
+    if (not isinstance(items, list) or not isinstance(pack_policy, dict)
+            or pack_policy.get("version") != policy
+            or any(not isinstance(i, dict) or i.get("format") not in formats for i in items)):
+        return "capability declaration does not match the content"
+    return None
+
+
 def record_problem(root: Path, r: object, today: _dt.date) -> str | None:
     """Why `r` is not a well-formed approval record, or None."""
     if not isinstance(r, dict):
@@ -253,6 +297,13 @@ def evaluate(root: Path, env: str = "prod", today: _dt.date | None = None) -> Re
             ident = identity(root, lesson_id)
         except (OSError, ValueError, KeyError, LookupError, TypeError) as exc:
             result.problems.append(f"{lesson_id}: content unreadable ({type(exc).__name__}: {exc})")
+            continue
+        try:
+            capability = capability_problem(root, lesson_id)
+        except (OSError, ValueError, KeyError, LookupError, TypeError) as exc:
+            capability = f"capability declaration invalid ({type(exc).__name__})"
+        if capability:
+            result.problems.append(f"{lesson_id}: {capability}")
             continue
         problem = check_lesson(root, ident, records, today)
         if problem:

@@ -21,6 +21,7 @@ library;
 
 import '../models/lesson/lesson.dart';
 import '../models/lesson/lesson_assessment.dart';
+import '../models/lesson/lesson_capabilities.dart';
 
 /// What the counted evidence says about one objective.
 enum ObjectiveEvidenceState {
@@ -125,6 +126,9 @@ List<LessonEvidenceUnit> collectLessonEvidenceUnits({
     if (r['type'] != 'question_answered' || r['lessonId'] != lesson.lessonId) {
       continue;
     }
+    // GCSE-F1A (CG-2): records written under contracts this build does not
+    // understand are kept but never counted.
+    if (!isLessonAnswerRecordSupported(r)) continue;
     final ref = r['contentRef'];
     final objectiveId = r['objectiveId'];
     final result = r['result'];
