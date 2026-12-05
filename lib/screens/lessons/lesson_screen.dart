@@ -99,6 +99,7 @@ class _LessonViewState extends State<_LessonView> {
                       note: o.role == LessonObjectiveRole.supporting
                           ? l10n.lessonObjectiveSupporting
                           : null,
+                      noteKey: ValueKey('lessonObjectiveSupporting-${o.id}'),
                     ),
                   if (!lesson.hasQuestions) ...[
                     const SizedBox(height: 6),
@@ -235,12 +236,15 @@ class _SectionView extends StatelessWidget {
 }
 
 class _Bullet extends StatelessWidget {
-  const _Bullet(this.text, {super.key, this.note});
+  const _Bullet(this.text, {super.key, this.note, this.noteKey});
 
   final String text;
 
   /// A secondary line under the bullet (e.g. "Supporting idea: ...").
   final String? note;
+
+  /// Key of the [note] text, so the note itself can be found (LC-4.1).
+  final Key? noteKey;
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +272,7 @@ class _Bullet extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         note,
+                        key: noteKey,
                         style: TextStyle(
                           color: colors.secondaryText,
                           fontSize: 13,

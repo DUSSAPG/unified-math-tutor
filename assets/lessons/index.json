@@ -25,6 +25,15 @@
       "textAssets": {
         "en-GB": "assets/lessons/lc3_ks3_linear_equations.en-GB.json"
       }
+    },
+    {
+      "lessonId": "lc4_ks3_coordinates_translation",
+      "topicId": "geometry_measures",
+      "stage": "KS3",
+      "structureAsset": "assets/lessons/lc4_ks3_coordinates_translation.json",
+      "textAssets": {
+        "en-GB": "assets/lessons/lc4_ks3_coordinates_translation.en-GB.json"
+      }
     }
   ]
 }

@@ -1001,8 +1001,8 @@ class LessonAssessmentPack {
         fail('item $id references unknown objective "$objectiveId".');
       }
       if (supportingObjectiveIds.contains(objectiveId)) {
-        fail('item $id assesses "$objectiveId", which the lesson teaches '
-            'as a supporting idea and does not assess.');
+        fail('item $id assesses supporting objective "$objectiveId", which '
+            'the lesson teaches as a supporting idea and does not assess.');
       }
       final itemVersion = raw['contentVersion'];
       if (itemVersion is! int || itemVersion < 1) {

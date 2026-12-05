@@ -30,9 +30,13 @@ void main() {
       final index = _json('assets/lessons/index.json');
       expect(index['schemaVersion'], 1);
       final lessons = (index['lessons'] as List).cast<Map<String, dynamic>>();
-      expect(lessons.map((l) => l['lessonId']),
-          [_lessonId, 'lc3_ks3_linear_equations']);
-      final entry = lessons.first;
+      // LC-3.1 adds Algebra and LC-4.1 the teaching-only Coordinates lesson.
+      expect(lessons.map((l) => l['lessonId']), [
+        _lessonId,
+        'lc3_ks3_linear_equations',
+        'lc4_ks3_coordinates_translation',
+      ]);
+      final entry = lessons.firstWhere((l) => l['lessonId'] == _lessonId);
       expect(File(entry['structureAsset'] as String).existsSync(), isTrue);
       final texts = (entry['textAssets'] as Map).cast<String, String>();
       expect(texts.keys, ['en-GB']);

@@ -603,6 +603,12 @@ class Lesson {
         throw FormatException('Lesson $lessonId: practice objective '
             '"$practiceObjective" is not a lesson objective.');
       }
+      if (objectives.any((o) =>
+          o.id == practiceObjective &&
+          o.role == LessonObjectiveRole.supporting)) {
+        throw FormatException('Lesson $lessonId: practice targets supporting '
+            'objective "$practiceObjective".');
+      }
       final items = <LessonPracticeItem>[];
       for (final i in _list(p, 'items')) {
         final ref = _str(i, 'contentRef');
