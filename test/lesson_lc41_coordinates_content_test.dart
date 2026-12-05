@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unified_math_tutor/models/lesson/lesson.dart';
 import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/models/pitch_coordinates/pitch_coordinates_session.dart';
+import 'package:unified_math_tutor/screens/labs/applied_maths_studio_hub_screen.dart'
+    show pitchCoordinatesPath;
 import 'package:unified_math_tutor/services/lesson_availability_service.dart';
 
 import 'support/lesson_fixture.dart';
@@ -17,7 +19,10 @@ import 'support/lesson_fixture.dart';
 const _lessonId = 'lc4_ks3_coordinates_translation';
 const _structurePath = 'assets/lessons/$_lessonId.json';
 const _textPath = 'assets/lessons/$_lessonId.en-GB.json';
-const _pitchRoute = '/math-studio/applied-maths-studio/pitch-coordinates';
+// GCSE-F1F (D-1): the app's own registered route, not a copied string.
+// LC-4.1 had '/math-studio/applied-maths-studio/pitch-coordinates', which
+// no route matches.
+const _pitchRoute = pitchCoordinatesPath;
 const _minus = '−';
 
 Map<String, dynamic> _copy(Map<String, dynamic> m) =>

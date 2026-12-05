@@ -6,6 +6,7 @@ import '../../models/lesson/lesson.dart';
 import '../../services/lesson_progress_service.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
+import 'lesson_math_text.dart';
 import 'lesson_widgets.dart';
 
 /// Worked Examples step of the LC-1 journey. Every step is shown in full
@@ -107,7 +108,7 @@ class _ExampleCard extends StatelessWidget {
           const SizedBox(height: 8),
           _Spoken(
             spoken: example.problemSpoken,
-            child: Text(
+            child: LessonMathText(
               example.problem,
               key: ValueKey('lessonWorkedExampleProblem-${example.id}'),
               style: TextStyle(
@@ -135,7 +136,7 @@ class _ExampleCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    LessonMathText(
                       example.steps[i].explanation,
                       style: TextStyle(
                         color: colors.primaryText,
@@ -146,7 +147,7 @@ class _ExampleCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     _Spoken(
                       spoken: example.steps[i].workingSpoken,
-                      child: Text(
+                      child: LessonMathText(
                         example.steps[i].working,
                         style: TextStyle(
                           color: colors.primaryText,
@@ -181,7 +182,7 @@ class _ExampleCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   _Spoken(
                     spoken: example.answerSpoken,
-                    child: Text(
+                    child: LessonMathText(
                       example.answer,
                       style: TextStyle(
                         color: colors.primaryText,

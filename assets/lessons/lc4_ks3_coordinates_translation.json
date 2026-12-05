@@ -397,7 +397,7 @@
   "studioLinks": [
     {
       "id": "pitch_coordinates",
-      "route": "/math-studio/applied-maths-studio/pitch-coordinates",
+      "route": "/math-studio/interactive-labs/applied-maths-studio/pitch-coordinates",
       "objectiveIds": [
         "ks3_coord.four_quadrants",
         "ks3_coord.translate",

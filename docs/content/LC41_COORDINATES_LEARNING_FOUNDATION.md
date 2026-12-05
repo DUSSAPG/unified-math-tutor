@@ -128,7 +128,8 @@ D-10 is therefore not engaged.
 
 ## 4. Pitch integration
 
-- **One link**, `pitch_coordinates`, from section `describe_reverse`, to the existing route `/math-studio/applied-maths-studio/pitch-coordinates`. It is opened with `push`; `/math-studio` sits above the tab shell.
+- **One link**, `pitch_coordinates`, from section `describe_reverse`, to the existing route `/math-studio/interactive-labs/applied-maths-studio/pitch-coordinates` (`pitchCoordinatesPath`). It is opened with `push`; `/math-studio` sits above the tab shell.
+  - *GCSE-F1F correction:* LC-4.1 shipped `/math-studio/applied-maths-studio/pitch-coordinates`, which matches no route ("Page Not Found" on device, F1E D-1). Only the route string changed; the content hash moved from `6404b998…5e0e016` to `b3433403…1982195e`. See `docs/learning_architecture/GCSE_F1F_COORDINATES_ROUTE_REPAIR.md`.
 - **Link text:** "Practice only: … It is not marked, nothing is saved, and it does not count as evidence for this lesson."
 - **Wording.** The lesson says "the activity calls a point a spot" (D-7). The activity's "spot" terminology is untouched.
 - **Activity unchanged.** The source and the claims and distinction guards are unmodified. The activity keeps its 8-task deck, route, contract v1.2 and navigation/accessibility.

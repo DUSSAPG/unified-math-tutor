@@ -16,10 +16,16 @@ import 'package:unified_math_tutor/screens/topics/topic_learning_hub_screen.dart
 /// practice_screen_continue_learning_test.dart for the same underlying
 /// reason. This file itself is never picked up by `flutter test` (no
 /// `main()`/no `_test.dart` suffix).
+///
+/// GCSE-F1F (D-2): if [condition] is still false after [maxIterations]
+/// polls, the test FAILS with [reason] in the message. Before F1F this
+/// returned silently, so a screen that never appeared (for example a
+/// broken route showing an error page) could still let a journey pass.
 Future<void> pumpUntil(
   WidgetTester tester,
   bool Function() condition, {
   int maxIterations = 600,
+  String reason = 'the expected condition',
 }) async {
   await tester.pump();
   for (var i = 0; i < maxIterations && !condition(); i++) {
@@ -27,6 +33,10 @@ Future<void> pumpUntil(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pump();
+  }
+  if (!condition()) {
+    fail('pumpUntil timed out after $maxIterations polls (~'
+        '${maxIterations ~/ 10} s) waiting for $reason.');
   }
 }
 
@@ -39,6 +49,7 @@ Future<void> pumpUntil(
 Future<void> pumpUntilLoaded(WidgetTester tester) => pumpUntil(
       tester,
       () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
+      reason: 'the loading spinner to disappear',
     );
 
 Widget wrapHubWithRouter(
