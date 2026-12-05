@@ -1276,6 +1276,11 @@ class LessonAssessmentPack {
       if (!objectiveIds.contains(objectiveId)) {
         fail('external evidence maps to unknown objective "$objectiveId".');
       }
+      // LC-4.1: a supporting objective is never assessed, so no evidence
+      // source may count towards it (restored by GCSE-F1E acceptance).
+      if (supportingObjectiveIds.contains(objectiveId)) {
+        fail('external evidence maps to supporting objective "$objectiveId".');
+      }
       final version = e['taskFamilyVersion'];
       if (version is! int) fail('external evidence needs a version.');
       external.add(LessonExternalEvidenceMapping(
