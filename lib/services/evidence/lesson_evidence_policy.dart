@@ -12,6 +12,7 @@
 library;
 
 import '../../models/lesson/lesson.dart';
+import '../../models/lesson/lesson_capabilities.dart';
 import '../lesson_objective_evidence.dart';
 import 'lesson_evidence_v1.dart';
 import 'lesson_evidence_v3.dart';
@@ -59,14 +60,23 @@ ObjectiveEvidenceState objectiveStateUnder({
 /// * otherwise: 1 (LC-1 and LC-1R answers).
 ///
 /// Null when the learner has no such answers (nothing to recalculate).
+///
+/// GCSE-F1B: a version that names neither a policy this build evaluates nor
+/// one at or after [currentVersion] (0, negative, non-int) is unreadable.
+/// An unreadable acknowledgement is ignored, exactly as a non-int one
+/// always was, and an unreadable `evidencePolicyVersion` on an answer falls
+/// through to the inference below. Records are never changed.
 int? previousEvidencePolicyVersion(
   List<Map<String, dynamic>> records,
   int currentVersion,
 ) {
   int? seen;
   for (final r in records) {
-    if (r['type'] == 'evidence_policy_seen' && r['policyVersion'] is int) {
-      seen = r['policyVersion'] as int;
+    final v = r['policyVersion'];
+    if (r['type'] == 'evidence_policy_seen' &&
+        v is int &&
+        (v >= currentVersion || _evaluable(v))) {
+      seen = v;
     }
   }
   if (seen != null) return seen;
@@ -78,12 +88,16 @@ int? previousEvidencePolicyVersion(
   }
   if (last == null) return null;
   final declared = last['evidencePolicyVersion'];
-  if (declared is int) return declared;
+  if (declared is int && _evaluable(declared)) return declared;
   if (last['itemContentVersion'] is int) return 2;
   final lessonVersion = last['contentVersion'];
   if (lessonVersion is int && lessonVersion >= 3) return 2;
   return 1;
 }
+
+/// Whether this build can compute objective states under policy [v].
+bool _evaluable(int v) =>
+    LessonBuildCapabilities.current.evidencePolicyVersions.contains(v);
 
 class ObjectiveStateChange {
   const ObjectiveStateChange({

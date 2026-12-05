@@ -11,6 +11,7 @@
 library;
 
 import '../../models/lesson/lesson.dart';
+import '../../models/lesson/lesson_capabilities.dart';
 import '../lesson_objective_evidence.dart' show ObjectiveEvidenceState;
 
 abstract final class LessonEvidencePolicy1 {
@@ -31,6 +32,7 @@ abstract final class LessonEvidencePolicy1 {
     final answers = [
       for (final r in records)
         if (r['type'] == 'question_answered' &&
+            isLessonAnswerRecordSupported(r) &&
             r['lessonId'] == lesson.lessonId &&
             r['objectiveId'] == objectiveId)
           r,

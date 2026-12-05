@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../core/config/env.dart';
 import '../models/lesson/lesson_assessment.dart';
+import '../models/lesson/lesson_capabilities.dart';
 import 'lesson_catalog_service.dart';
 
 /// Central lesson-availability policy (LC-2 integration safety gate).
@@ -23,6 +24,11 @@ import 'lesson_catalog_service.dart';
 /// Rules:
 /// * a missing or malformed configuration disables every lesson;
 /// * a lesson not listed for the current environment is disabled;
+/// * in every environment, a lesson whose index row does not declare its
+///   capabilities, declares them malformed, needs an answer format, input
+///   contract or evidence policy this build does not support, or declares
+///   them inaccurately for its content, is disabled (GCSE-F1A, CG-1; see
+///   `lesson_capabilities.dart`);
 /// * development and UAT may show a listed lesson that is still pending
 ///   educational review, only when their entry says `allowPendingReview`;
 /// * production never shows pending content: a listed lesson also needs a
@@ -387,6 +393,19 @@ enum LessonAvailabilityReason {
   configInvalid,
   notEnabled,
   contentUnreadable,
+
+  /// GCSE-F1A (CG-1): the index row has no capability declaration.
+  capabilityDeclarationMissing,
+
+  /// The capability declaration is not well formed.
+  capabilityDeclarationInvalid,
+
+  /// The lesson needs an answer format, input contract or evidence policy
+  /// this build does not support.
+  capabilityUnsupported,
+
+  /// The declaration does not match the lesson's content.
+  capabilityMismatch,
   approvalsInvalid,
   approvalMissing,
   approvalInvalid,
@@ -416,6 +435,7 @@ LessonAvailabilityDecision decideLessonAvailability({
   required LessonAvailabilityConfig config,
   required String lessonId,
   required LessonContentIdentity? identity,
+  required LessonCapabilityProblem? capabilityProblem,
   required LessonApprovals approvals,
 }) {
   LessonAvailabilityDecision deny(LessonAvailabilityReason r) =>
@@ -430,6 +450,20 @@ LessonAvailabilityDecision decideLessonAvailability({
   }
   if (identity == null || identity.lessonId != lessonId) {
     return deny(LessonAvailabilityReason.contentUnreadable);
+  }
+  // CG-1, in every environment: content this build cannot mark or record
+  // correctly is never offered, whatever its review status.
+  switch (capabilityProblem) {
+    case null:
+      break;
+    case LessonCapabilityProblem.declarationMissing:
+      return deny(LessonAvailabilityReason.capabilityDeclarationMissing);
+    case LessonCapabilityProblem.declarationInvalid:
+      return deny(LessonAvailabilityReason.capabilityDeclarationInvalid);
+    case LessonCapabilityProblem.unsupported:
+      return deny(LessonAvailabilityReason.capabilityUnsupported);
+    case LessonCapabilityProblem.mismatch:
+      return deny(LessonAvailabilityReason.capabilityMismatch);
   }
   if (environment != LessonBuildEnvironment.production &&
       config.allowPendingReview) {
@@ -547,10 +581,12 @@ class LessonAvailabilityService {
         config: config,
         lessonId: lessonId,
         identity: null,
+        capabilityProblem: null,
         approvals: const LessonApprovals.none(),
       );
     }
     final identity = await identityFor(lessonId);
+    final capabilityProblem = await capabilityProblemFor(lessonId);
     final approvals = await (_approvals ??=
         _optional(approvalsAsset).then(LessonApprovals.parse));
     return decideLessonAvailability(
@@ -558,8 +594,29 @@ class LessonAvailabilityService {
       config: config,
       lessonId: lessonId,
       identity: identity,
+      capabilityProblem: capabilityProblem,
       approvals: approvals,
     );
+  }
+
+  /// The CG-1 capability problem of [lessonId], or null when this build
+  /// supports it. An unknown lesson or unreadable assets count as an
+  /// invalid declaration (fail closed).
+  Future<LessonCapabilityProblem?> capabilityProblemFor(
+      String lessonId) async {
+    try {
+      final entries = await _lessons.index();
+      final matches = entries.where((e) => e.lessonId == lessonId);
+      if (matches.isEmpty) return LessonCapabilityProblem.declarationInvalid;
+      final entry = matches.first;
+      final a = entry.assessment;
+      return checkLessonCapabilities(
+        declaration: entry.capabilities,
+        packStructure: a == null ? null : await _json(a.structureAsset),
+      );
+    } catch (_) {
+      return LessonCapabilityProblem.declarationInvalid;
+    }
   }
 
   /// The content identity of [lessonId] (the authored en-GB content), or

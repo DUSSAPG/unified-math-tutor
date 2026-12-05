@@ -5,6 +5,11 @@
       "lessonId": "lc1_ks3_ratio_foundations",
       "topicId": "ratio_proportion",
       "stage": "KS3",
+      "capabilities": {
+        "inputContractVersion": 2,
+        "answerFormats": ["integer", "mcq", "ratio"],
+        "evidencePolicyVersion": 3
+      },
       "structureAsset": "assets/lessons/lc1_ks3_ratio_foundations.json",
       "textAssets": {
         "en-GB": "assets/lessons/lc1_ks3_ratio_foundations.en-GB.json"

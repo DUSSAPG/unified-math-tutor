@@ -544,6 +544,42 @@ class ReleaseBuildGateTest(unittest.TestCase):
         self.fx.commit()
         self.assertLessonBlocked("content unreadable")
 
+    def test_enabled_lesson_with_bad_capabilities_blocks(self) -> None:
+        # GCSE-F1A (CG-1): an approved lesson still blocks when its index row
+        # does not declare what it needs, or needs what the app cannot do.
+        good = {"inputContractVersion": 2, "answerFormats": ["integer", "mcq", "ratio"],
+                "evidencePolicyVersion": 3}
+        cases = {
+            "missing": (None, "capability declaration missing"),
+            "not an object": ("all", "capability declaration invalid"),
+            "unknown field": ({**good, "extra": 1}, "capability declaration invalid"),
+            "string version": ({**good, "inputContractVersion": "2"}, "capability declaration invalid"),
+            "duplicate format": ({**good, "answerFormats": ["mcq", "mcq", "integer", "ratio"]},
+                                 "capability declaration invalid"),
+            "unsupported format": ({**good, "answerFormats": ["integer", "mcq", "ratio", "fraction"]},
+                                   "capability unsupported"),
+            "newer contract": ({**good, "inputContractVersion": 3}, "capability unsupported"),
+            "policy 4": ({**good, "evidencePolicyVersion": 4}, "capability unsupported"),
+            "omits a used format": ({**good, "answerFormats": ["integer", "mcq"]},
+                                    "does not match the content"),
+            "wrong policy": ({**good, "evidencePolicyVersion": 2}, "does not match the content"),
+        }
+        ident = self.fx.enable_real_lesson()
+        self.fx.approve_lesson(ident)
+        rel = "assets/lessons/index.json"
+        original = json.loads((self.fx.root / rel).read_text(encoding="utf-8-sig"))
+        for name, (decl, needle) in cases.items():
+            with self.subTest(case=name):
+                data = json.loads(json.dumps(original))
+                row = data["lessons"][0]
+                if decl is None:
+                    row.pop("capabilities", None)
+                else:
+                    row["capabilities"] = decl
+                self.fx.write_json(rel, data)
+                self.fx.commit(name)
+                self.assertLessonBlocked(needle)
+
     def test_production_may_not_allow_pending_review(self) -> None:
         self.fx.lesson_config(production=[], allow_pending=True)
         self.fx.commit()
