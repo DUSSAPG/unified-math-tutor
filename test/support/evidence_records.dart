@@ -123,10 +123,10 @@ class EvidenceRecords {
 
   /// An LC-1 (lesson content v1) bank answer.
   void bankAnswer(int index, bool correct, {int contentVersion = 1}) {
-    final item = lesson.practice.items[index];
+    final item = lesson.practice!.items[index];
     _add({
       ..._base('question_answered', contentVersion: contentVersion),
-      'objectiveId': lesson.practice.objectiveId,
+      'objectiveId': lesson.practice!.objectiveId,
       'contentRef': item.contentRef,
       'sourceQuestionId': item.sourceQuestionId,
       'result': correct ? 'correct' : 'incorrect',
@@ -135,7 +135,7 @@ class EvidenceRecords {
 
   void bankSessionCompleted({int contentVersion = 1}) => _add({
         ..._base('practice_session_completed', contentVersion: contentVersion),
-        'setId': lesson.practice.setId,
+        'setId': lesson.practice!.setId,
         'sessionIndex': 0,
         'correctCount': 5,
         'questionCount': 5,

@@ -163,7 +163,9 @@ const pixel6aLandscape = Size(915, 412);
 String correctTypedAnswer(LessonPracticeEntry entry) {
   final item = entry.assessmentItem!;
   return switch (item.format) {
-    LessonAnswerFormat.integer => '${item.integerAnswer}',
+    LessonAnswerFormat.integer ||
+    LessonAnswerFormat.signedInteger =>
+      '${item.integerAnswer}',
     LessonAnswerFormat.ratio =>
       '${item.ratioAnswer![0]}:${item.ratioAnswer![1]}',
     LessonAnswerFormat.multipleChoice => throw StateError('not typed'),
@@ -216,7 +218,7 @@ LessonPracticeEntry entryOnScreen(
   }
   for (final q in bank) {
     if (q.question.question == stem) {
-      return LessonPracticeEntry.bank(q, lesson.practice.objectiveId);
+      return LessonPracticeEntry.bank(q, lesson.practice!.objectiveId);
     }
   }
   throw StateError('No item has the prompt on screen: $stem');

@@ -6582,6 +6582,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lessonUnavailable => 'This lesson is not available right now.';
+
+  @override
+  String get lessonTypedSignedIntegerHint =>
+      'Type a whole number. It can be negative, for example −3, or 0.';
+
+  @override
+  String get lessonTypedInvalidSignedInteger =>
+      'We can\'t read that as a number. Type digits, with a minus sign in front if the number is negative, for example −3.';
+
+  @override
+  String get lessonTypedMakeNegative => 'Make negative';
+
+  @override
+  String get lessonTypedMakePositive => 'Make positive';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Supporting idea: taught here, not assessed on its own.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explanations and worked examples (no questions yet)';
+
+  @override
+  String get lessonFinishLesson => 'Finish lesson';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'This question uses the letter $letter. Type the number on its own, or $letter = and the number, for example $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Type the number on its own, without a letter or an equals sign, for example −3.';
 }
 
 /// The translations for Italian, as used in Switzerland (`it_CH`).
@@ -12978,4 +13016,42 @@ class AppLocalizationsItCh extends AppLocalizationsIt {
   @override
   String get lessonPracticeOnlySession =>
       'Sessione di esercizio: queste domande non contano per nessun obiettivo.';
+
+  @override
+  String get lessonTypedSignedIntegerHint =>
+      'Scrivi un numero intero. Può essere negativo, per esempio −3, oppure 0.';
+
+  @override
+  String get lessonTypedInvalidSignedInteger =>
+      'Non riusciamo a leggerlo come numero. Scrivi delle cifre, con il segno meno davanti se il numero è negativo, per esempio −3.';
+
+  @override
+  String get lessonTypedMakeNegative => 'Rendi negativo';
+
+  @override
+  String get lessonTypedMakePositive => 'Rendi positivo';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Idea di supporto: spiegata qui, ma non valutata separatamente.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'Questa lezione non ha ancora domande, quindi nessuno dei suoi obiettivi viene valutato. Leggere la lezione o usare un\'attività non conta come prova.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Spiegazioni ed esempi svolti (ancora nessuna domanda)';
+
+  @override
+  String get lessonFinishLesson => 'Termina la lezione';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'Questa domanda usa la lettera $letter. Scrivi solo il numero, oppure $letter = e il numero, per esempio $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Scrivi solo il numero, senza lettere e senza segno uguale, per esempio −3.';
 }

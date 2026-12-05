@@ -16,6 +16,15 @@
           "en-GB": "assets/lessons/lc2_ks3_ratio_assessment.en-GB.json"
         }
       }
+    },
+    {
+      "lessonId": "lc3_ks3_linear_equations",
+      "topicId": "algebra",
+      "stage": "KS3",
+      "structureAsset": "assets/lessons/lc3_ks3_linear_equations.json",
+      "textAssets": {
+        "en-GB": "assets/lessons/lc3_ks3_linear_equations.en-GB.json"
+      }
     }
   ]
 }

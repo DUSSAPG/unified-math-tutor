@@ -106,6 +106,10 @@ class LessonPracticeEntry {
   LessonAnswerOutcome markTyped(String input) =>
       markTypedDetailed(input).outcome;
 
+  /// The letter a signed answer may be prefixed with (`x = −5`), or null
+  /// (LC-3.1 `check.variable`).
+  String? get variable => assessmentItem?.check['variable'] as String?;
+
   /// [markTyped] with the input-contract-2 detail (LC-2R.C, C-4).
   LessonTypedMark markTypedDetailed(String input) =>
       assessmentItem?.markTypedDetailed(input) ??
@@ -126,6 +130,7 @@ class LessonPracticeResolver {
     int sessionIndex,
   ) async {
     final practice = lesson.practice;
+    if (practice == null || practice.sessions.isEmpty) return const [];
     final refs = practice.sessions[sessionIndex % practice.sessions.length];
     final outcome = await PracticeAvailabilityResolver.resolveTopicDrill(
       practice.sourceStage,
@@ -173,7 +178,7 @@ class LessonPracticeResolver {
     final questions = await resolveSession(lesson, session.setSessionIndex);
     return [
       for (final q in questions)
-        LessonPracticeEntry.bank(q, lesson.practice.objectiveId),
+        LessonPracticeEntry.bank(q, lesson.practice!.objectiveId),
     ];
   }
 }

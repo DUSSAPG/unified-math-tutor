@@ -6582,6 +6582,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lessonUnavailable => 'This lesson is not available right now.';
+
+  @override
+  String get lessonTypedSignedIntegerHint =>
+      'Type a whole number. It can be negative, for example −3, or 0.';
+
+  @override
+  String get lessonTypedInvalidSignedInteger =>
+      'We can\'t read that as a number. Type digits, with a minus sign in front if the number is negative, for example −3.';
+
+  @override
+  String get lessonTypedMakeNegative => 'Make negative';
+
+  @override
+  String get lessonTypedMakePositive => 'Make positive';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Supporting idea: taught here, not assessed on its own.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explanations and worked examples (no questions yet)';
+
+  @override
+  String get lessonFinishLesson => 'Finish lesson';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'This question uses the letter $letter. Type the number on its own, or $letter = and the number, for example $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Type the number on its own, without a letter or an equals sign, for example −3.';
 }
 
 /// The translations for French, as used in Switzerland (`fr_CH`).
@@ -12989,4 +13027,42 @@ class AppLocalizationsFrCh extends AppLocalizationsFr {
   @override
   String get lessonPracticeOnlySession =>
       'Séance d\'exercice : ces questions ne comptent pour aucun objectif.';
+
+  @override
+  String get lessonTypedSignedIntegerHint =>
+      'Tape un nombre entier. Il peut être négatif, par exemple −3, ou égal à 0.';
+
+  @override
+  String get lessonTypedInvalidSignedInteger =>
+      'Nous ne pouvons pas lire cela comme un nombre. Tape des chiffres, avec un signe moins devant si le nombre est négatif, par exemple −3.';
+
+  @override
+  String get lessonTypedMakeNegative => 'Rendre négatif';
+
+  @override
+  String get lessonTypedMakePositive => 'Rendre positif';
+
+  @override
+  String get lessonObjectiveSupporting =>
+      'Notion d\'appui : expliquée ici, mais pas évaluée séparément.';
+
+  @override
+  String get lessonNoQuestionsYet =>
+      'Cette leçon n\'a pas encore de questions : aucun de ses objectifs n\'est donc évalué. Lire la leçon ou utiliser une activité ne compte pas comme preuve.';
+
+  @override
+  String get lessonHubCardReasonNoQuestions =>
+      'Explications et exemples résolus (pas encore de questions)';
+
+  @override
+  String get lessonFinishLesson => 'Terminer la leçon';
+
+  @override
+  String lessonTypedWrongVariable(String letter) {
+    return 'Cette question utilise la lettre $letter. Tape seulement le nombre, ou $letter = et le nombre, par exemple $letter = −3.';
+  }
+
+  @override
+  String get lessonTypedNoLetterNeeded =>
+      'Tape seulement le nombre, sans lettre ni signe égal, par exemple −3.';
 }

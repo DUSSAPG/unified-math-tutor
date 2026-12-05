@@ -161,7 +161,9 @@ void main() {
       for (final env in [dev, uat]) {
         final c = LessonAvailabilityConfig.parse(raw, env);
         expect(c.isValid, isTrue, reason: env.name);
-        expect(c.enabledLessons, {_lessonId}, reason: env.name);
+        // LC-3.1 adds the pending KS3 Algebra lesson (dev/UAT only).
+        expect(c.enabledLessons, {_lessonId, 'lc3_ks3_linear_equations'},
+            reason: env.name);
         expect(c.allowPendingReview, isTrue, reason: env.name);
       }
     });

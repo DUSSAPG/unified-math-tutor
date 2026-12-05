@@ -25,7 +25,7 @@ abstract final class LessonEvidencePolicy1 {
     required Iterable<Map<String, dynamic>> records,
   }) {
     // LC-1R assessed only the practice set's own objective.
-    if (lesson.practice.objectiveId != objectiveId) {
+    if (lesson.practice?.objectiveId != objectiveId) {
       return ObjectiveEvidenceState.notAssessed;
     }
     final answers = [

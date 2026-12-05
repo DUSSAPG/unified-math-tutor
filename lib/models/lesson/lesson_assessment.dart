@@ -14,7 +14,8 @@
 ///
 /// [LessonAssessmentPack.bind] fails loudly on any inconsistency, so a
 /// half-authored pack can never reach a learner. Marking is deterministic
-/// and lives here, not in widgets ([checkIntegerAnswer], [checkRatioAnswer]).
+/// and lives here, not in widgets ([checkIntegerAnswer], [checkRatioAnswer],
+/// [markSignedIntegerAnswer]).
 library;
 
 import 'lesson.dart';
@@ -23,8 +24,15 @@ import 'reasoning_structure.dart';
 /// How a learner answers an item.
 enum LessonAnswerFormat {
   multipleChoice('mcq'),
+
+  /// A positive whole number (LC-2). The binder rejects an answer of zero
+  /// or less, so Ratio's contract never changes.
   integer('integer'),
-  ratio('ratio');
+  ratio('ratio'),
+
+  /// Any whole number: positive, negative or zero (LC-3.1, decision D-1).
+  /// Additive: [integer] keeps its positive-only contract.
+  signedInteger('signed_integer');
 
   const LessonAnswerFormat(this.wireValue);
   final String wireValue;
@@ -103,12 +111,28 @@ const lessonInputContractVersion = 2;
 /// is not a plain whole number (or plain whole-number ratio), why. The
 /// detail is stored with the record for audit; it never changes evidence.
 class LessonTypedMark {
-  const LessonTypedMark(this.outcome, [this.detail]);
+  const LessonTypedMark(this.outcome, [this.detail, this.guidance]);
 
   final LessonAnswerOutcome outcome;
 
   /// One of [lessonTypedDetails], or null.
   final String? detail;
+
+  /// Why an [LessonAnswerOutcome.invalid] input could not be read, when a
+  /// specific correction can be shown (LC-3.2 preparation, E-2). Never set
+  /// on a marked answer, and never recorded.
+  final LessonInputGuidance? guidance;
+}
+
+/// A specific correction for typed input that is not marked (LC-3.2
+/// preparation, E-2). The input stays [LessonAnswerOutcome.invalid]: not
+/// marked, not recorded and never evidence.
+enum LessonInputGuidance {
+  /// `y = −5` on a question whose letter is x.
+  wrongVariable,
+
+  /// `x = −5` on a question that asks for a value, not a letter.
+  noVariableExpected,
 }
 
 /// Closed list of typed-answer details recorded under input contract 2.
@@ -121,6 +145,8 @@ const lessonTypedDetails = {
   'non_whole_parts',
   'zero_part',
   'negative_part',
+  // LC-3.1 (signed_integer only): the right size with the wrong sign.
+  'opposite_sign',
 };
 
 int greatestCommonDivisor(int a, int b) =>
@@ -275,6 +301,113 @@ LessonAnswerOutcome checkIntegerAnswer(
     markIntegerAnswer(input, expected, units: units, currency: currency)
         .outcome;
 
+/// The mathematical minus sign (U+2212). The app writes negative numbers
+/// with it, and inserts it from the sign button, because screen readers
+/// announce it as "minus" (a hyphen may be read as "dash").
+const lessonMinusSign = '−';
+
+/// Characters accepted as a leading minus sign in a signed whole-number
+/// answer, all read as U+002D: the hyphen-minus every keyboard has, the
+/// mathematical minus (U+2212, from the sign button or a maths keyboard),
+/// and the dashes some keyboards and autocorrect substitute for it: figure
+/// dash U+2012, en dash U+2013, small hyphen-minus U+FE63 and full-width
+/// hyphen-minus U+FF0D. Only the sign position is affected: a dash anywhere
+/// else is still unreadable. The em dash (U+2014) is not a minus sign.
+const lessonMinusSignVariants = {
+  '-',
+  '−',
+  '‒',
+  '–',
+  '﹣',
+  '－',
+};
+
+final _signedPlain = RegExp(r'^[+-]?\d{1,9}$');
+
+/// One ASCII letter, then `=`, at the start of a signed answer (E-1, E-2).
+final _letterPrefix = RegExp(r'^([A-Za-z])\s*=\s*');
+
+/// Marks a typed answer to a signed whole-number question (LC-3.1, D-1;
+/// input contract 2 applies unchanged).
+///
+/// * Empty input is [LessonAnswerOutcome.empty]: not marked or recorded.
+/// * One leading sign is read: `+`, or any of [lessonMinusSignVariants]
+///   (so `-5`, `−5` and `– 5` are all minus five). Zero is an ordinary
+///   answer, and `-0` equals `0`.
+/// * When [variable] is given, a leading `<variable> =` is accepted in
+///   either case, so `x = −5` and `X = −5` answer −5 (LC-3.2 preparation,
+///   E-1), and so is the number on its own: the question contract always
+///   allows an unprefixed value. Nothing else may come before the number.
+/// * A leading `<letter> =` with any other letter, or any letter when the
+///   question has no [variable], is [LessonAnswerOutcome.invalid] with a
+///   [LessonInputGuidance] (E-2): explained, not marked, not recorded.
+/// * Any readable number is marked: correct when its value equals
+///   [expected] exactly (so `−10/2` and `-5.0` are correct for −5, with the
+///   `equivalent_form` detail). An incorrect whole number with the right
+///   size and the wrong sign has the `opposite_sign` detail; a value that
+///   is not a whole number has `non_integer`.
+/// * Units, currency, two signs, letters and every other form are
+///   [LessonAnswerOutcome.invalid]: explained, not marked, not recorded.
+LessonTypedMark markSignedIntegerAnswer(
+  String input,
+  int expected, {
+  String? variable,
+}) {
+  var s = input.trim();
+  if (s.isEmpty) return const LessonTypedMark(LessonAnswerOutcome.empty);
+  final prefix = _letterPrefix.firstMatch(s);
+  if (prefix != null) {
+    if (variable == null) {
+      return const LessonTypedMark(LessonAnswerOutcome.invalid, null,
+          LessonInputGuidance.noVariableExpected);
+    }
+    if (prefix[1]!.toLowerCase() != variable.toLowerCase()) {
+      return const LessonTypedMark(
+          LessonAnswerOutcome.invalid, null, LessonInputGuidance.wrongVariable);
+    }
+    s = s.substring(prefix.end);
+  }
+  if (s.isNotEmpty && lessonMinusSignVariants.contains(s[0])) {
+    s = '-${s.substring(1)}';
+  }
+  final value = _readNumber(s);
+  if (value == null) return const LessonTypedMark(LessonAnswerOutcome.invalid);
+  final plain = _signedPlain.hasMatch(s.replaceAll(' ', ''));
+  if (value.equalsInt(expected)) {
+    return LessonTypedMark(
+        LessonAnswerOutcome.correct, plain ? null : 'equivalent_form');
+  }
+  final String? detail;
+  if (!value.isWhole) {
+    detail = 'non_integer';
+  } else if (expected != 0 && value.equalsInt(-expected)) {
+    detail = 'opposite_sign';
+  } else {
+    detail = null;
+  }
+  return LessonTypedMark(LessonAnswerOutcome.incorrect, detail);
+}
+
+/// Adds or removes the leading minus sign of a typed answer (the sign
+/// button, for keyboards that show no minus key). Removes any leading
+/// [lessonMinusSignVariants] character, replaces a leading `+`, and
+/// otherwise inserts [lessonMinusSign]. Leading spaces are dropped; the
+/// rest of the text is kept exactly.
+String toggleLeadingMinus(String text) {
+  final s = text.trimLeft();
+  if (s.isNotEmpty && lessonMinusSignVariants.contains(s[0])) {
+    return s.substring(1).trimLeft();
+  }
+  if (s.startsWith('+')) return '$lessonMinusSign${s.substring(1).trimLeft()}';
+  return '$lessonMinusSign$s';
+}
+
+/// Whether [text] currently starts with a minus sign (any accepted form).
+bool hasLeadingMinus(String text) {
+  final s = text.trimLeft();
+  return s.isNotEmpty && lessonMinusSignVariants.contains(s[0]);
+}
+
 final _ratioParts = RegExp(r'^([^:]+):([^:]+)$');
 
 /// Marks a typed two-part ratio such as `3:4` (input contract 2). Order
@@ -414,18 +547,45 @@ enum LessonItemStatus {
 /// it) and a change of numbers or options makes a new one (a fresh
 /// question). Generated, never hand-typed; [LessonAssessmentPack.bind]
 /// compares the stored key with this.
+///
+/// Presentation-only check entries ([lessonPresentationCheckKeys], e.g. the
+/// letter of an Algebra unknown) are not part of the key (LC-3.2
+/// preparation, E-4): `n + 4 = 9` is the same question as `x + 4 = 9`.
+/// No Ratio check has such an entry, so every Ratio key is unchanged.
 String lessonExposureKey(
   Map<String, dynamic> check,
   List<String> optionValues,
 ) {
-  final rest = <String, dynamic>{
-    for (final e in check.entries)
-      if (e.key != 'kind') e.key: e.value,
-  };
+  final rest = _identityEntries(check);
   final options = [...optionValues]..sort();
   return '${check['kind']}:${_canonical(rest)}'
       '${options.isEmpty ? '' : '|${options.join(',')}'}';
 }
+
+/// Check entries that change how an item is shown or answered but not the
+/// mathematics it asks (E-4).
+const lessonPresentationCheckKeys = {'variable'};
+
+Map<String, dynamic> _identityEntries(Map<String, dynamic> check) => {
+      for (final e in check.entries)
+        if (e.key != 'kind' && !lessonPresentationCheckKeys.contains(e.key))
+          e.key: e.value,
+    };
+
+/// The mathematical content id of an item (LC-3.2 preparation): the check
+/// kind and its identity entries, without options, wording, layout or
+/// letter. A multiple-choice item and a typed item that ask the same
+/// mathematics share it, which pool rules use to keep them apart.
+String lessonMathContentId(Map<String, dynamic> check) =>
+    '${check['kind']}:${_canonical(_identityEntries(check))}';
+
+/// Closed list of item-level layout entries (presentation only, outside
+/// `check`, so never part of the exposure key; E-4).
+const lessonItemLayoutKeys = {'sidesSwapped', 'constantFirst'};
+
+/// Closed list of item coverage tags (LC-3.2 preparation). Tags support
+/// coverage tests and reviewers; they are never evidence.
+const lessonItemTags = {'signed_answer', 'zero_answer', 'negative_in_question'};
 
 String _canonical(Object? v) {
   if (v is Map) {
@@ -489,6 +649,8 @@ class LessonAssessmentItem {
     this.inputHint,
     this.invalidAnswerHint,
     this.displayOrder,
+    this.layout = const {},
+    this.tags = const [],
   });
 
   final String id;
@@ -513,6 +675,9 @@ class LessonAssessmentItem {
 
   final List<LessonAssessmentOption> options;
   final int? correctIndex;
+
+  /// The answer of an [LessonAnswerFormat.integer] item (positive) or a
+  /// [LessonAnswerFormat.signedInteger] item (any whole number).
   final int? integerAnswer;
   final List<int>? ratioAnswer;
   final RatioAcceptance? ratioAcceptance;
@@ -556,6 +721,15 @@ class LessonAssessmentItem {
   /// (C-2). Null means the authored order.
   final List<int>? displayOrder;
 
+  /// Presentation-only layout ([lessonItemLayoutKeys]); empty for none.
+  final Map<String, bool> layout;
+
+  /// Coverage tags ([lessonItemTags]).
+  final List<String> tags;
+
+  /// See [lessonMathContentId].
+  String get mathContentId => lessonMathContentId(check);
+
   bool get isActive => status == LessonItemStatus.active;
 
   /// The options in the order they are shown, each still carrying its own
@@ -598,6 +772,7 @@ class LessonAssessmentItem {
         LessonAnswerFormat.multipleChoice => options[correctIndex!].value,
         LessonAnswerFormat.integer => '$integerAnswer',
         LessonAnswerFormat.ratio => '${ratioAnswer![0]}:${ratioAnswer![1]}',
+        LessonAnswerFormat.signedInteger => '$integerAnswer',
       };
 
   /// Difficulty from reasoning-step count: 1–2 steps → 1, 3 → 2, 4+ → 3.
@@ -621,6 +796,11 @@ class LessonAssessmentItem {
           ),
         LessonAnswerFormat.ratio =>
           markRatioAnswer(input, ratioAnswer!, ratioAcceptance!),
+        LessonAnswerFormat.signedInteger => markSignedIntegerAnswer(
+            input,
+            integerAnswer!,
+            variable: check['variable'] as String?,
+          ),
         LessonAnswerFormat.multipleChoice =>
           const LessonTypedMark(LessonAnswerOutcome.invalid),
       };
@@ -764,6 +944,10 @@ class LessonAssessmentPack {
           'structure $contentVersion.');
     }
     final objectiveIds = {for (final o in lesson.objectives) o.id};
+    final supportingObjectiveIds = {
+      for (final o in lesson.objectives)
+        if (o.role == LessonObjectiveRole.supporting) o.id,
+    };
     final itemText = _map(text, 'items', fail);
 
     var policyVersion = 2;
@@ -815,6 +999,10 @@ class LessonAssessmentPack {
       final objectiveId = _str(raw, 'objectiveId');
       if (!objectiveIds.contains(objectiveId)) {
         fail('item $id references unknown objective "$objectiveId".');
+      }
+      if (supportingObjectiveIds.contains(objectiveId)) {
+        fail('item $id assesses "$objectiveId", which the lesson teaches '
+            'as a supporting idea and does not assess.');
       }
       final itemVersion = raw['contentVersion'];
       if (itemVersion is! int || itemVersion < 1) {
@@ -882,6 +1070,22 @@ class LessonAssessmentPack {
           if (integerAnswer == null || integerAnswer <= 0) {
             fail('item $id needs a positive whole-number answer.');
           }
+        case LessonAnswerFormat.signedInteger:
+          // D-1: zero and negatives allowed; 9 digits at most, so every
+          // correct answer can be typed and read back exactly.
+          final v = answer['value'];
+          if (v is! int || v.abs() > 999999999) {
+            fail('item $id needs a whole-number answer of at most 9 digits.');
+          }
+          integerAnswer = v;
+          if (check['currency'] != null) {
+            fail('signed whole-number item $id cannot take a currency.');
+          }
+          final variable = check['variable'];
+          if (variable != null &&
+              (variable is! String || !RegExp(r'^[a-z]$').hasMatch(variable))) {
+            fail('item $id variable must be one lower-case letter.');
+          }
         case LessonAnswerFormat.ratio:
           ratioAnswer = (answer['parts'] as List?)?.cast<int>();
           if (ratioAnswer == null ||
@@ -942,6 +1146,22 @@ class LessonAssessmentPack {
       if (status == LessonItemStatus.retired &&
           (retiredReason == null || retiredReason.trim().isEmpty)) {
         fail('retired item $id needs a retiredReason.');
+      }
+      final rawLayout = raw['layout'];
+      if (rawLayout != null &&
+          (rawLayout is! Map ||
+              rawLayout.keys.any((k) => !lessonItemLayoutKeys.contains(k)) ||
+              rawLayout.values.any((v) => v is! bool))) {
+        fail('item $id layout must map ${lessonItemLayoutKeys.join('/')} '
+            'to true or false.');
+      }
+      final rawTags = raw['tags'];
+      if (rawTags != null &&
+          (rawTags is! List ||
+              rawTags.any((t) => !lessonItemTags.contains(t)) ||
+              rawTags.toSet().length != rawTags.length)) {
+        fail('item $id tags must be distinct values of '
+            '${lessonItemTags.join('/')}.');
       }
       if (representation != null &&
           !lessonItemRepresentations.contains(representation)) {
@@ -1018,6 +1238,12 @@ class LessonAssessmentPack {
                 options.length,
               ))
             : null,
+        layout: rawLayout == null
+            ? const {}
+            : Map.unmodifiable((rawLayout as Map).cast<String, bool>()),
+        tags: rawTags == null
+            ? const []
+            : List.unmodifiable((rawTags as List).cast<String>()),
       ));
     }
     if (items.isEmpty) fail('has no items.');

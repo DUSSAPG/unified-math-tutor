@@ -405,14 +405,14 @@ void main() {
         readJson('assets/lessons/$ratioLessonId.en-GB.json');
 
     test('the shipped bank is practice only, for unresolved provenance', () {
-      expect(base.practice.evidenceRole, LessonEvidenceRole.practiceOnly);
-      expect(base.practice.evidenceRoleReason, 'provenance_unresolved_c6');
+      expect(base.practice!.evidenceRole, LessonEvidenceRole.practiceOnly);
+      expect(base.practice!.evidenceRoleReason, 'provenance_unresolved_c6');
     });
 
     test('absent means assessment (LC-1/LC-2 assets); unknown fails', () {
       final s = lessonStructure();
       (s['practice'] as Map).remove('evidenceRole');
-      expect(Lesson.bind(s, lessonText()).practice.evidenceRole,
+      expect(Lesson.bind(s, lessonText()).practice!.evidenceRole,
           LessonEvidenceRole.assessment);
       (s['practice'] as Map)['evidenceRole'] = 'maybe';
       expect(() => Lesson.bind(s, lessonText()), throwsFormatException);

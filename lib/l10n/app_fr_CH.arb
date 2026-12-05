@@ -3515,5 +3515,51 @@
   "lessonPracticeOnlySession": "Séance d'exercice : ces questions ne comptent pour aucun objectif.",
   "@lessonPracticeOnlySession": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedSignedIntegerHint": "Tape un nombre entier. Il peut être négatif, par exemple −3, ou égal à 0.",
+  "@lessonTypedSignedIntegerHint": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedInvalidSignedInteger": "Nous ne pouvons pas lire cela comme un nombre. Tape des chiffres, avec un signe moins devant si le nombre est négatif, par exemple −3.",
+  "@lessonTypedInvalidSignedInteger": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedMakeNegative": "Rendre négatif",
+  "@lessonTypedMakeNegative": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedMakePositive": "Rendre positif",
+  "@lessonTypedMakePositive": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonObjectiveSupporting": "Notion d'appui : expliquée ici, mais pas évaluée séparément.",
+  "@lessonObjectiveSupporting": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonNoQuestionsYet": "Cette leçon n'a pas encore de questions : aucun de ses objectifs n'est donc évalué. Lire la leçon ou utiliser une activité ne compte pas comme preuve.",
+  "@lessonNoQuestionsYet": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonHubCardReasonNoQuestions": "Explications et exemples résolus (pas encore de questions)",
+  "@lessonHubCardReasonNoQuestions": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonFinishLesson": "Terminer la leçon",
+  "@lessonFinishLesson": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedWrongVariable": "Cette question utilise la lettre {letter}. Tape seulement le nombre, ou {letter} = et le nombre, par exemple {letter} = −3.",
+  "@lessonTypedWrongVariable": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "x"
+      }
+    }
+  },
+  "lessonTypedNoLetterNeeded": "Tape seulement le nombre, sans lettre ni signe égal, par exemple −3.",
+  "@lessonTypedNoLetterNeeded": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }
