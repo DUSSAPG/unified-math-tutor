@@ -82,11 +82,13 @@ ComposedSession composeLessonSession({
     );
   }
   final practice = lesson.practice;
-  if (practice.evidenceRole == LessonEvidenceRole.retired ||
+  // LC-3.1: a lesson may have no bank practice at all.
+  if (practice == null ||
+      practice.evidenceRole == LessonEvidenceRole.retired ||
       practice.sessions.isEmpty) {
     return ComposedSession(
       kind: ComposedSessionKind.practiceOnly,
-      setId: practice.setId,
+      setId: practice?.setId ?? '',
       setSessionIndex: 0,
       refs: const [],
     );
@@ -268,10 +270,13 @@ OpenLessonSession? findOpenLessonSession(
 int completedBankSessionCount(
   Lesson lesson,
   Iterable<Map<String, dynamic>> records,
-) =>
-    records
-        .where((r) =>
-            r['lessonId'] == lesson.lessonId &&
-            r['type'] == 'practice_session_completed' &&
-            r['setId'] == lesson.practice.setId)
-        .length;
+) {
+  final setId = lesson.practice?.setId;
+  if (setId == null) return 0;
+  return records
+      .where((r) =>
+          r['lessonId'] == lesson.lessonId &&
+          r['type'] == 'practice_session_completed' &&
+          r['setId'] == setId)
+      .length;
+}

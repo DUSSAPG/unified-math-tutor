@@ -544,6 +544,42 @@ class ReleaseBuildGateTest(unittest.TestCase):
         self.fx.commit()
         self.assertLessonBlocked("content unreadable")
 
+    def test_enabled_lesson_with_bad_capabilities_blocks(self) -> None:
+        # GCSE-F1A (CG-1): an approved lesson still blocks when its index row
+        # does not declare what it needs, or needs what the app cannot do.
+        good = {"inputContractVersion": 2, "answerFormats": ["integer", "mcq", "ratio"],
+                "evidencePolicyVersion": 3}
+        cases = {
+            "missing": (None, "capability declaration missing"),
+            "not an object": ("all", "capability declaration invalid"),
+            "unknown field": ({**good, "extra": 1}, "capability declaration invalid"),
+            "string version": ({**good, "inputContractVersion": "2"}, "capability declaration invalid"),
+            "duplicate format": ({**good, "answerFormats": ["mcq", "mcq", "integer", "ratio"]},
+                                 "capability declaration invalid"),
+            "unsupported format": ({**good, "answerFormats": ["integer", "mcq", "ratio", "fraction"]},
+                                   "capability unsupported"),
+            "newer contract": ({**good, "inputContractVersion": 3}, "capability unsupported"),
+            "policy 4": ({**good, "evidencePolicyVersion": 4}, "capability unsupported"),
+            "omits a used format": ({**good, "answerFormats": ["integer", "mcq"]},
+                                    "does not match the content"),
+            "wrong policy": ({**good, "evidencePolicyVersion": 2}, "does not match the content"),
+        }
+        ident = self.fx.enable_real_lesson()
+        self.fx.approve_lesson(ident)
+        rel = "assets/lessons/index.json"
+        original = json.loads((self.fx.root / rel).read_text(encoding="utf-8-sig"))
+        for name, (decl, needle) in cases.items():
+            with self.subTest(case=name):
+                data = json.loads(json.dumps(original))
+                row = data["lessons"][0]
+                if decl is None:
+                    row.pop("capabilities", None)
+                else:
+                    row["capabilities"] = decl
+                self.fx.write_json(rel, data)
+                self.fx.commit(name)
+                self.assertLessonBlocked(needle)
+
     def test_production_may_not_allow_pending_review(self) -> None:
         self.fx.lesson_config(production=[], allow_pending=True)
         self.fx.commit()
@@ -614,8 +650,8 @@ class CurrentRepositoryStateTest(unittest.TestCase):
     Untranslated keys are pinned to the versioned inventory in
     docs/l10n_approvals/untranslated_inventory.json (66/67/67 at LC-2: the
     26/27/27 already missing on the target plus 40 lesson interface keys);
-    pending drafts to the Swiss Phase 3 + LC-2R.A + LC-2R.C state
-    (556/534/458 = 1,548, matching required_keys.json), like
+    pending drafts to the Swiss Phase 3 + LC-2R.A + LC-2R.C + LC-3.1 state
+    (566/544/468 = 1,578, matching required_keys.json), like
     EXPECTED_PENDING in test_l10n_approval_gate.py. Update both when
     approvals or translations land. The inventory is a test baseline, not an
     allowance: no gate reads it.
@@ -680,8 +716,8 @@ class CurrentRepositoryStateTest(unittest.TestCase):
             summary = next(c for c in r["checks"] if c["step"] == "completeness-and-approval")["summary"]
             self.assertEqual(summary, self.inventory()["counts"])
             self.assertEqual(r["approval_gate"]["pending_by_locale"],
-                             {"de_CH": 556, "fr_CH": 534, "it_CH": 458})
-            self.assertEqual(r["approval_gate"]["pending"], 1548)
+                             {"de_CH": 566, "fr_CH": 544, "it_CH": 468})
+            self.assertEqual(r["approval_gate"]["pending"], 1578)
             self.assertEqual(r["approval_gate"]["approved"], 0)
 
 

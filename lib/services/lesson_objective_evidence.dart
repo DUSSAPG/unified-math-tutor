@@ -21,6 +21,7 @@ library;
 
 import '../models/lesson/lesson.dart';
 import '../models/lesson/lesson_assessment.dart';
+import '../models/lesson/lesson_capabilities.dart';
 
 /// What the counted evidence says about one objective.
 enum ObjectiveEvidenceState {
@@ -119,24 +120,31 @@ List<LessonEvidenceUnit> collectLessonEvidenceUnits({
   Iterable<Map<String, dynamic>> ratioFoundationsRecords = const [],
 }) {
   final units = <LessonEvidenceUnit>[];
-  final bankRefs = {for (final i in lesson.practice.items) i.contentRef};
+  final practice = lesson.practice;
+  final bankRefs = {
+    for (final i in practice?.items ?? const <LessonPracticeItem>[])
+      i.contentRef,
+  };
   final pack = lesson.assessment;
   for (final r in lessonRecords) {
     if (r['type'] != 'question_answered' || r['lessonId'] != lesson.lessonId) {
       continue;
     }
+    // GCSE-F1A (CG-2): records written under contracts this build does not
+    // understand are kept but never counted.
+    if (!isLessonAnswerRecordSupported(r)) continue;
     final ref = r['contentRef'];
     final objectiveId = r['objectiveId'];
     final result = r['result'];
     if (ref is! String || result is! String) continue;
     final timestamp = '${r['timestamp'] ?? ''}';
-    if (bankRefs.contains(ref)) {
-      if (objectiveId != lesson.practice.objectiveId) continue;
+    if (practice != null && bankRefs.contains(ref)) {
+      if (objectiveId != practice.objectiveId) continue;
       units.add(LessonEvidenceUnit(
-        objectiveId: lesson.practice.objectiveId,
+        objectiveId: practice.objectiveId,
         // Every referenced bank question shares one template, so the whole
         // set is one evidence group.
-        group: 'bank:${lesson.practice.setId}',
+        group: 'bank:${practice.setId}',
         correct: result == 'correct',
         constructedResponse: false,
         stale: false,

@@ -1,0 +1,207 @@
+{
+  "lessonId": "lc4_ks3_coordinates_translation",
+  "locale": "en-GB",
+  "contentVersion": 1,
+  "title": "Coordinates and translations",
+  "summary": "Secure reading and plotting coordinates in all four quadrants, then translate points and shapes and describe a movement and the movement back.",
+  "objectives": {
+    "ks3_coord.grid_basics": "Use the axes and origin to describe a position with an ordered pair (x, y).",
+    "ks3_coord.four_quadrants": "Read and plot coordinates with positive and negative values in all four quadrants.",
+    "ks3_coord.translate": "Translate a point or a shape by a given number of units left or right and up or down.",
+    "ks3_coord.describe_move": "Describe a translation from one position to another, and the movement that reverses it."
+  },
+  "prerequisites": {
+    "number.negative_numbers": "Count forwards and backwards through zero with positive and negative whole numbers.",
+    "number.number_line": "Find a number's place on a number line, including below zero.",
+    "geometry.polygons_basic": "Recognise simple polygons such as triangles and rectangles by their vertices and sides."
+  },
+  "sections": {
+    "axes_origin": {
+      "heading": "Axes and the origin",
+      "paragraphs": [
+        "A coordinate grid has two number lines that cross at right angles. The horizontal one is the x-axis and the vertical one is the y-axis.",
+        "They cross at the origin, where both values are 0. The origin is written (0, 0)."
+      ],
+      "keyPoint": "Every position is measured from the origin, along the x-axis first and then the y-axis."
+    },
+    "ordered_pairs": {
+      "heading": "Ordered pairs",
+      "paragraphs": [
+        "A position is written as an ordered pair (x, y). The first number says how far across from the origin; the second says how far up or down.",
+        "The order matters: (2, 5) and (5, 2) are different positions."
+      ],
+      "keyPoint": "Across first, then up or down: (x, y)."
+    },
+    "signed_coordinates": {
+      "heading": "Positive and negative coordinates",
+      "paragraphs": [
+        "The axes carry on past 0. Left of the origin, x is negative; below it, y is negative.",
+        "So (−4, 1) is 4 units left of the origin and 1 unit up. The negative sign tells you the direction, not that the distance is smaller."
+      ],
+      "keyPoint": "x: right is positive, left is negative. y: up is positive, down is negative."
+    },
+    "four_quadrants": {
+      "heading": "The four quadrants",
+      "paragraphs": [
+        "The two axes split the grid into four regions called quadrants. You can name each one by the signs of its coordinates: x positive and y positive at the top right, x negative and y positive at the top left, both negative at the bottom left, and x positive and y negative at the bottom right.",
+        "Some books number them first to fourth, going anticlockwise from the top right. A point on an axis, such as (0, 3), is not in any quadrant."
+      ],
+      "keyPoint": "Look at the two signs to know the quadrant. A zero coordinate means the point is on an axis."
+    },
+    "read_plot": {
+      "heading": "Reading and plotting",
+      "paragraphs": [
+        "To read a point, start at the origin. Count across to the point's x-value, then up or down to its y-value, and write them as (x, y).",
+        "To plot a point, do the same in reverse: move across by x, then up or down by y, and mark the point there."
+      ],
+      "keyPoint": "Always start at the origin, never at the last point you marked."
+    },
+    "translate_point": {
+      "heading": "Translating a point",
+      "paragraphs": [
+        "A translation slides a point without turning or flipping it. It is given as a number of units left or right, and a number of units up or down.",
+        "Right adds to x and left subtracts from x. Up adds to y and down subtracts from y. Change both coordinates if the movement has both parts."
+      ],
+      "keyPoint": "Left and right change x only; up and down change y only."
+    },
+    "translate_shape": {
+      "heading": "Translating a shape",
+      "paragraphs": [
+        "To translate a shape, translate every vertex by the same movement, then join the new vertices in the same order.",
+        "The image is the same shape and the same size, facing the same way. Only its position has changed. Vertices of the image are often labelled with a dash: A becomes A′."
+      ],
+      "keyPoint": "Same movement for every vertex; the shape itself does not change."
+    },
+    "describe_reverse": {
+      "heading": "Describing and reversing movements",
+      "paragraphs": [
+        "To describe a translation, compare a point with its image. The change in x tells you how far left or right; the change in y tells you how far up or down.",
+        "The movement back has the same sizes in the opposite directions. If a shape moved 2 left and 5 up, moving it 2 right and 5 down returns it to where it started.",
+        "You can practise reading, placing and moving positions in the Pitch Coordinates activity. The activity calls a point a spot."
+      ],
+      "keyPoint": "Describe with left or right and up or down. Reverse by swapping each direction."
+    }
+  },
+  "studioLinks": {
+    "pitch_coordinates": "Practice only: try reading, placing and moving players in Pitch Coordinates. It is not marked, nothing is saved, and it does not count as evidence for this lesson."
+  },
+  "workedExamples": {
+    "we1_read_signed_pair": {
+      "title": "Worked example 1: reading a signed pair",
+      "problem": "Point R is 6 units left of the origin and 3 units up. Write its coordinates.",
+      "steps": [
+        {
+          "explanation": "Start at the origin. Left means x is negative, so the x-coordinate is negative 6.",
+          "working": "x = −6",
+          "workingSpoken": "x equals negative 6"
+        },
+        {
+          "explanation": "Up means y is positive, so the y-coordinate is 3.",
+          "working": "y = 3"
+        },
+        {
+          "explanation": "Write x first, then y. Check: (3, −6) has the numbers the wrong way round, and (6, 3) would be to the right of the origin.",
+          "working": "R(−6, 3)",
+          "workingSpoken": "R is negative 6, 3"
+        }
+      ],
+      "answer": "R is at (−6, 3).",
+      "answerSpoken": "R is at negative 6, 3."
+    },
+    "we2_identify_quadrant": {
+      "title": "Worked example 2: identifying a quadrant",
+      "problem": "Which quadrant is Q(7, −2) in? Is (0, −8) in a quadrant?",
+      "problemSpoken": "Which quadrant is Q at 7, negative 2 in? Is the point 0, negative 8 in a quadrant?",
+      "steps": [
+        {
+          "explanation": "Look at the sign of each coordinate of Q.",
+          "working": "x = 7 is positive; y = −2 is negative",
+          "workingSpoken": "x equals 7, positive. y equals negative 2, negative."
+        },
+        {
+          "explanation": "x positive and y negative is the bottom-right quadrant (often called the fourth quadrant).",
+          "working": "right of the y-axis, below the x-axis"
+        },
+        {
+          "explanation": "(0, −8) has x = 0, so it lies on the y-axis. It is not in any quadrant.",
+          "working": "(0, −8) is on the y-axis",
+          "workingSpoken": "0, negative 8 is on the y-axis"
+        }
+      ],
+      "answer": "Q is in the quadrant where x is positive and y is negative (bottom right). (0, −8) is on the y-axis, not in a quadrant.",
+      "answerSpoken": "Q is in the quadrant where x is positive and y is negative, bottom right. The point 0, negative 8 is on the y-axis, not in a quadrant."
+    },
+    "we3_plot_point": {
+      "title": "Worked example 3: plotting a point",
+      "problem": "Plot P(−3, −7).",
+      "problemSpoken": "Plot P at negative 3, negative 7.",
+      "steps": [
+        {
+          "explanation": "Start at the origin. x is negative 3, so move 3 units left.",
+          "working": "3 left"
+        },
+        {
+          "explanation": "From there, y is negative 7, so move 7 units down. Mark the point.",
+          "working": "7 down"
+        },
+        {
+          "explanation": "Check: both coordinates are negative, so P must be in the bottom-left quadrant. Moving 7 left and 3 down would give a different point, (−7, −3).",
+          "working": "bottom-left quadrant"
+        }
+      ],
+      "answer": "P is 3 left and 7 down from the origin, at (−3, −7).",
+      "answerSpoken": "P is 3 left and 7 down from the origin, at negative 3, negative 7."
+    },
+    "we4_translate_point": {
+      "title": "Worked example 4: translating a point",
+      "problem": "A(−6, 2) is translated 5 units right and 3 units down. Find the coordinates of its image A′.",
+      "problemSpoken": "A at negative 6, 2 is translated 5 units right and 3 units down. Find the coordinates of its image A dash.",
+      "steps": [
+        {
+          "explanation": "Right changes x: add 5.",
+          "working": "−6 + 5 = −1",
+          "workingSpoken": "negative 6 plus 5 equals negative 1"
+        },
+        {
+          "explanation": "Down changes y: subtract 3.",
+          "working": "2 − 3 = −1",
+          "workingSpoken": "2 minus 3 equals negative 1"
+        },
+        {
+          "explanation": "Check both parts were used. Changing only x would give (−1, 2); swapping the moves (3 right, 5 down) would give (−3, −3).",
+          "working": "A′(−1, −1)",
+          "workingSpoken": "A dash is negative 1, negative 1"
+        }
+      ],
+      "answer": "A′ is at (−1, −1).",
+      "answerSpoken": "A dash is at negative 1, negative 1."
+    },
+    "we5_shape_and_reverse": {
+      "title": "Worked example 5: translating a shape and moving it back",
+      "problem": "Triangle ABC has vertices A(1, 1), B(4, 1) and C(1, 3). Translate it 6 units left and 2 units down. Then describe the movement that takes the image back.",
+      "steps": [
+        {
+          "explanation": "Left 6 subtracts 6 from every x-coordinate. Down 2 subtracts 2 from every y-coordinate.",
+          "working": "x − 6, y − 2",
+          "workingSpoken": "x minus 6, y minus 2"
+        },
+        {
+          "explanation": "Apply the same movement to each vertex.",
+          "working": "A′(−5, −1), B′(−2, −1), C′(−5, 1)",
+          "workingSpoken": "A dash negative 5, negative 1. B dash negative 2, negative 1. C dash negative 5, 1."
+        },
+        {
+          "explanation": "Check: AB is 3 units long and A′B′ is 3 units long; AC is 2 units long and A′C′ is 2 units long. The triangle has only moved.",
+          "working": "AB = A′B′ = 3, AC = A′C′ = 2",
+          "workingSpoken": "A B and A dash B dash are both 3. A C and A dash C dash are both 2."
+        },
+        {
+          "explanation": "To go back, use the same sizes in the opposite directions.",
+          "working": "6 right, 2 up"
+        }
+      ],
+      "answer": "The image is A′(−5, −1), B′(−2, −1), C′(−5, 1). The movement back is 6 units right and 2 units up.",
+      "answerSpoken": "The image is A dash at negative 5, negative 1, B dash at negative 2, negative 1, and C dash at negative 5, 1. The movement back is 6 units right and 2 units up."
+    }
+  }
+}

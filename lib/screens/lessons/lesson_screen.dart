@@ -91,7 +91,24 @@ class _LessonViewState extends State<_LessonView> {
                   LessonHeading(l10n.lessonObjectivesHeading, size: 16),
                   const SizedBox(height: 8),
                   for (final o in lesson.objectives)
-                    _Bullet(key: ValueKey('lessonObjective-${o.id}'), o.text),
+                    _Bullet(
+                      key: ValueKey('lessonObjective-${o.id}'),
+                      o.text,
+                      // D-3: a supporting idea is taught, never assessed on
+                      // its own; say so where the objective is listed.
+                      note: o.role == LessonObjectiveRole.supporting
+                          ? l10n.lessonObjectiveSupporting
+                          : null,
+                      noteKey: ValueKey('lessonObjectiveSupporting-${o.id}'),
+                    ),
+                  if (!lesson.hasQuestions) ...[
+                    const SizedBox(height: 6),
+                    LessonNote(
+                      key: const Key('lessonNoQuestionsNote'),
+                      icon: Icons.info_outline,
+                      text: l10n.lessonNoQuestionsYet,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -118,14 +135,18 @@ class _LessonViewState extends State<_LessonView> {
               onPressed: () =>
                   context.push(lessonExamplesPath(lesson.lessonId)),
             ),
-            const SizedBox(height: AppSpacing.md),
-            LessonSecondaryButton(
-              key: const Key('lessonPracticeButton'),
-              label: l10n.lessonPracticeButton,
-              icon: Icons.edit_note,
-              onPressed: () =>
-                  context.push(lessonPracticePath(lesson.lessonId)),
-            ),
+            // LC-3.1: no Practise button on a lesson without questions;
+            // the objectives card already says why nothing is assessed.
+            if (lesson.hasQuestions) ...[
+              const SizedBox(height: AppSpacing.md),
+              LessonSecondaryButton(
+                key: const Key('lessonPracticeButton'),
+                label: l10n.lessonPracticeButton,
+                icon: Icons.edit_note,
+                onPressed: () =>
+                    context.push(lessonPracticePath(lesson.lessonId)),
+              ),
+            ],
           ],
         ),
       ),
@@ -215,9 +236,15 @@ class _SectionView extends StatelessWidget {
 }
 
 class _Bullet extends StatelessWidget {
-  const _Bullet(this.text, {super.key});
+  const _Bullet(this.text, {super.key, this.note, this.noteKey});
 
   final String text;
+
+  /// A secondary line under the bullet (e.g. "Supporting idea: ...").
+  final String? note;
+
+  /// Key of the [note] text, so the note itself can be found (LC-4.1).
+  final Key? noteKey;
 
   @override
   Widget build(BuildContext context) {
@@ -232,9 +259,28 @@ class _Bullet extends StatelessWidget {
                 style: TextStyle(color: colors.accent, fontSize: 15)),
           ),
           Expanded(
-            child: Text(
-              text,
-              style: TextStyle(color: colors.primaryText, fontSize: 15),
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    text,
+                    style: TextStyle(color: colors.primaryText, fontSize: 15),
+                  ),
+                  if (note case final note?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        note,
+                        key: noteKey,
+                        style: TextStyle(
+                          color: colors.secondaryText,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],

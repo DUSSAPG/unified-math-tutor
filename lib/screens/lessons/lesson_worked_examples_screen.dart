@@ -6,6 +6,7 @@ import '../../models/lesson/lesson.dart';
 import '../../services/lesson_progress_service.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
+import 'lesson_math_text.dart';
 import 'lesson_widgets.dart';
 
 /// Worked Examples step of the LC-1 journey. Every step is shown in full
@@ -13,7 +14,13 @@ import 'lesson_widgets.dart';
 ///
 /// "Finish lesson and practise" is the only place "lesson completed" is
 /// recorded. It replaces this screen with practice, so Back from practice
-/// returns to the lesson.
+/// returns to the lesson. A lesson without questions (LC-3.1) shows
+/// "Finish lesson" instead, which records completion and returns to the
+/// lesson; completion is never evidence for an objective.
+///
+/// A worked example may give screen-reader forms of its maths
+/// (`problemSpoken`, `workingSpoken`, `answerSpoken`); they replace what is
+/// announced for that text only.
 class LessonWorkedExamplesScreen extends StatelessWidget {
   const LessonWorkedExamplesScreen({super.key, required this.lessonId});
 
@@ -37,6 +44,14 @@ class _ExamplesView extends StatelessWidget {
     await progress.recordLessonCompleted(
         lesson.lessonId, lesson.contentVersion);
     if (!context.mounted) return;
+    if (!lesson.hasQuestions) {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(lessonPath(lesson.lessonId));
+      }
+      return;
+    }
     context.pushReplacement(lessonPracticePath(lesson.lessonId));
   }
 
@@ -59,8 +74,12 @@ class _ExamplesView extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
             ],
             LessonPrimaryButton(
-              key: const Key('lessonFinishAndPractiseButton'),
-              label: l10n.lessonFinishAndPractise,
+              key: Key(lesson.hasQuestions
+                  ? 'lessonFinishAndPractiseButton'
+                  : 'lessonFinishButton'),
+              label: lesson.hasQuestions
+                  ? l10n.lessonFinishAndPractise
+                  : l10n.lessonFinishLesson,
               icon: Icons.check,
               onPressed: () => _finish(context),
             ),
@@ -87,13 +106,17 @@ class _ExampleCard extends StatelessWidget {
         children: [
           LessonHeading(example.title, size: 16),
           const SizedBox(height: 8),
-          Text(
-            example.problem,
-            style: TextStyle(
-              color: colors.primaryText,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
+          _Spoken(
+            spoken: example.problemSpoken,
+            child: LessonMathText(
+              example.problem,
+              key: ValueKey('lessonWorkedExampleProblem-${example.id}'),
+              style: TextStyle(
+                color: colors.primaryText,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -113,7 +136,7 @@ class _ExampleCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    LessonMathText(
                       example.steps[i].explanation,
                       style: TextStyle(
                         color: colors.primaryText,
@@ -122,12 +145,15 @@ class _ExampleCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      example.steps[i].working,
-                      style: TextStyle(
-                        color: colors.primaryText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                    _Spoken(
+                      spoken: example.steps[i].workingSpoken,
+                      child: LessonMathText(
+                        example.steps[i].working,
+                        style: TextStyle(
+                          color: colors.primaryText,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -154,12 +180,15 @@ class _ExampleCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    example.answer,
-                    style: TextStyle(
-                      color: colors.primaryText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                  _Spoken(
+                    spoken: example.answerSpoken,
+                    child: LessonMathText(
+                      example.answer,
+                      style: TextStyle(
+                        color: colors.primaryText,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -169,5 +198,20 @@ class _ExampleCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Announces [spoken] instead of [child]'s own text when it is given.
+class _Spoken extends StatelessWidget {
+  const _Spoken({required this.spoken, required this.child});
+
+  final String? spoken;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = spoken;
+    if (label == null) return child;
+    return Semantics(label: label, excludeSemantics: true, child: child);
   }
 }

@@ -15,7 +15,9 @@ import 'support/topic_learning_hub_test_utils.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('only KS3 Ratio & Proportion has a lesson among all 77 cells', () async {
+  test(
+      'only KS3 Ratio & Proportion, KS3 Algebra and KS3 Geometry & Measures '
+      'have a lesson among all 77 cells', () async {
     final manifest = jsonDecode(
             File('assets/config/curriculum_manifest.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -30,7 +32,10 @@ void main() {
       );
       if (lessons.isNotEmpty) withLesson.add('${c['topicId']}@${c['stage']}');
     }
-    expect(withLesson, ['ratio_proportion@KS3']);
+    // LC-3.1 adds KS3 Algebra and LC-4.1 the teaching-only Coordinates
+    // lesson at geometry_measures @ KS3; every other cell still has none.
+    expect(withLesson,
+        ['ratio_proportion@KS3', 'algebra@KS3', 'geometry_measures@KS3']);
   });
 
   testWidgets('KS4 Ratio & Proportion Hub shows no lesson card',

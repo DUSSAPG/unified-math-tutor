@@ -127,11 +127,15 @@ Widget lessonApp(GoRouter router, {Locale locale = const Locale('en', 'GB')}) =>
     );
 
 /// Waits for real asset loads (lesson JSON, question pack) to finish.
+/// Fails the test, naming [finder], if it never matches (GCSE-F1F, D-2).
 Future<void> pumpUntilFound(WidgetTester tester, Finder finder) =>
-    pumpUntil(tester, () => finder.evaluate().isNotEmpty);
+    pumpUntil(tester, () => finder.evaluate().isNotEmpty,
+        reason: 'a match for ${finder.describeMatch(Plurality.many)}');
 
+/// Fails the test, naming [finder], if it never stops matching.
 Future<void> pumpUntilGone(WidgetTester tester, Finder finder) =>
-    pumpUntil(tester, () => finder.evaluate().isEmpty);
+    pumpUntil(tester, () => finder.evaluate().isEmpty,
+        reason: 'no remaining ${finder.describeMatch(Plurality.many)}');
 
 Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -163,7 +167,9 @@ const pixel6aLandscape = Size(915, 412);
 String correctTypedAnswer(LessonPracticeEntry entry) {
   final item = entry.assessmentItem!;
   return switch (item.format) {
-    LessonAnswerFormat.integer => '${item.integerAnswer}',
+    LessonAnswerFormat.integer ||
+    LessonAnswerFormat.signedInteger =>
+      '${item.integerAnswer}',
     LessonAnswerFormat.ratio =>
       '${item.ratioAnswer![0]}:${item.ratioAnswer![1]}',
     LessonAnswerFormat.multipleChoice => throw StateError('not typed'),
@@ -216,7 +222,7 @@ LessonPracticeEntry entryOnScreen(
   }
   for (final q in bank) {
     if (q.question.question == stem) {
-      return LessonPracticeEntry.bank(q, lesson.practice.objectiveId);
+      return LessonPracticeEntry.bank(q, lesson.practice!.objectiveId);
     }
   }
   throw StateError('No item has the prompt on screen: $stem');

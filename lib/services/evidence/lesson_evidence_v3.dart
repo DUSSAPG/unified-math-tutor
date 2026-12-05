@@ -17,6 +17,11 @@
 /// * it is **unassisted**: `assistance` is `none` and no help was recorded
 ///   for that question in that session.
 ///
+/// Contract compatibility (GCSE-F1A, CG-2): an answer record written under
+/// an input contract, answer format or evidence policy this build does not
+/// understand ([isLessonAnswerRecordSupported]) never counts, even for a
+/// known item. It is kept, and it still exposes its item's key.
+///
 /// Spacing (3.3): after an incorrect counted answer on a structure, later
 /// answers on that structure in the same session instance do not count.
 ///
@@ -27,6 +32,7 @@ library;
 
 import '../../models/lesson/lesson.dart';
 import '../../models/lesson/lesson_assessment.dart';
+import '../../models/lesson/lesson_capabilities.dart';
 import '../lesson_objective_evidence.dart' show ObjectiveEvidenceState;
 
 /// Whether answering more questions could still change an objective's state
@@ -198,7 +204,10 @@ class EvidenceLedger {
     Iterable<Map<String, dynamic>> records,
   ) {
     final pack = lesson.assessment;
-    final bankRefs = {for (final i in lesson.practice.items) i.contentRef};
+    final bankRefs = {
+      for (final i in lesson.practice?.items ?? const <LessonPracticeItem>[])
+        i.contentRef,
+    };
     final exposures = <String, List<_Exposure>>{};
     final assisted = <String>{};
     final counted = <EvidenceAttempt>[];
@@ -259,8 +268,10 @@ class EvidenceLedger {
           final assistance = r['assistance'] ?? 'none';
           final unassisted =
               assistance == 'none' && !assisted.contains('$answerSession|$ref');
-          final eligible =
-              fresh && unassisted && r['objectiveId'] == item.objectiveId;
+          final eligible = fresh &&
+              unassisted &&
+              r['objectiveId'] == item.objectiveId &&
+              isLessonAnswerRecordSupported(r);
           if (eligible) {
             final attempt = EvidenceAttempt(
               contentRef: ref,

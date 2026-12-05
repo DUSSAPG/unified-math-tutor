@@ -3296,5 +3296,51 @@
   "lessonPracticeOnlySession": "Sessione di esercizio: queste domande non contano per nessun obiettivo.",
   "@lessonPracticeOnlySession": {
     "description": "LC-2R.A draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedSignedIntegerHint": "Scrivi un numero intero. Può essere negativo, per esempio −3, oppure 0.",
+  "@lessonTypedSignedIntegerHint": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedInvalidSignedInteger": "Non riusciamo a leggerlo come numero. Scrivi delle cifre, con il segno meno davanti se il numero è negativo, per esempio −3.",
+  "@lessonTypedInvalidSignedInteger": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedMakeNegative": "Rendi negativo",
+  "@lessonTypedMakeNegative": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedMakePositive": "Rendi positivo",
+  "@lessonTypedMakePositive": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonObjectiveSupporting": "Idea di supporto: spiegata qui, ma non valutata separatamente.",
+  "@lessonObjectiveSupporting": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonNoQuestionsYet": "Questa lezione non ha ancora domande, quindi nessuno dei suoi obiettivi viene valutato. Leggere la lezione o usare un'attività non conta come prova.",
+  "@lessonNoQuestionsYet": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonHubCardReasonNoQuestions": "Spiegazioni ed esempi svolti (ancora nessuna domanda)",
+  "@lessonHubCardReasonNoQuestions": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonFinishLesson": "Termina la lezione",
+  "@lessonFinishLesson": {
+    "description": "LC-3.1 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "lessonTypedWrongVariable": "Questa domanda usa la lettera {letter}. Scrivi solo il numero, oppure {letter} = e il numero, per esempio {letter} = −3.",
+  "@lessonTypedWrongVariable": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "x"
+      }
+    }
+  },
+  "lessonTypedNoLetterNeeded": "Scrivi solo il numero, senza lettere e senza segno uguale, per esempio −3.",
+  "@lessonTypedNoLetterNeeded": {
+    "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }

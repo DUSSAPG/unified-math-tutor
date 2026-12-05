@@ -16,6 +16,7 @@ class LessonIndexEntry {
     required this.structureAsset,
     required this.textAssets,
     this.assessment,
+    this.capabilities,
   });
 
   final String lessonId;
@@ -28,6 +29,11 @@ class LessonIndexEntry {
 
   /// The lesson's original assessment pack (LC-2), if it has one.
   final LessonAssessmentIndexEntry? assessment;
+
+  /// The raw `capabilities` declaration (GCSE-F1A, CG-1), null when absent.
+  /// Kept unparsed: a malformed declaration makes only this lesson
+  /// unavailable (see `checkLessonCapabilities`), never the whole index.
+  final Object? capabilities;
 }
 
 /// The `assessment` object of an index row (LC-2).
@@ -107,6 +113,7 @@ class LessonCatalogService {
         structureAsset: e['structureAsset'] as String,
         textAssets: Map.unmodifiable(texts),
         assessment: assessment,
+        capabilities: e['capabilities'],
       ));
     }
     return List.unmodifiable(entries);

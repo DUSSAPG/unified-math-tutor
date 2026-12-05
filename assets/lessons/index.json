@@ -5,6 +5,11 @@
       "lessonId": "lc1_ks3_ratio_foundations",
       "topicId": "ratio_proportion",
       "stage": "KS3",
+      "capabilities": {
+        "inputContractVersion": 2,
+        "answerFormats": ["integer", "mcq", "ratio"],
+        "evidencePolicyVersion": 3
+      },
       "structureAsset": "assets/lessons/lc1_ks3_ratio_foundations.json",
       "textAssets": {
         "en-GB": "assets/lessons/lc1_ks3_ratio_foundations.en-GB.json"
@@ -15,6 +20,34 @@
         "textAssets": {
           "en-GB": "assets/lessons/lc2_ks3_ratio_assessment.en-GB.json"
         }
+      }
+    },
+    {
+      "lessonId": "lc3_ks3_linear_equations",
+      "topicId": "algebra",
+      "stage": "KS3",
+      "capabilities": {
+        "inputContractVersion": 2,
+        "answerFormats": [],
+        "evidencePolicyVersion": 1
+      },
+      "structureAsset": "assets/lessons/lc3_ks3_linear_equations.json",
+      "textAssets": {
+        "en-GB": "assets/lessons/lc3_ks3_linear_equations.en-GB.json"
+      }
+    },
+    {
+      "lessonId": "lc4_ks3_coordinates_translation",
+      "topicId": "geometry_measures",
+      "stage": "KS3",
+      "capabilities": {
+        "inputContractVersion": 2,
+        "answerFormats": [],
+        "evidencePolicyVersion": 1
+      },
+      "structureAsset": "assets/lessons/lc4_ks3_coordinates_translation.json",
+      "textAssets": {
+        "en-GB": "assets/lessons/lc4_ks3_coordinates_translation.en-GB.json"
       }
     }
   ]

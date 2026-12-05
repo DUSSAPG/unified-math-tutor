@@ -35,9 +35,9 @@ void main() {
     lesson = await LessonCatalogService.instance
         .load(lessonId, const Locale('en', 'GB'));
     bank0 = await LessonPracticeResolver.resolveSession(lesson, 0);
-    expect(bank0.map((q) => q.item.contentRef), lesson.practice.sessions[0]);
+    expect(bank0.map((q) => q.item.contentRef), lesson.practice!.sessions[0]);
     bank1 = await LessonPracticeResolver.resolveSession(lesson, 1);
-    expect(bank1.map((q) => q.item.contentRef), lesson.practice.sessions[1]);
+    expect(bank1.map((q) => q.item.contentRef), lesson.practice!.sessions[1]);
     for (final q in [...bank0, ...bank1]) {
       expect(q.record['id'], q.item.sourceQuestionId);
       expect(q.record['topicId'], 'ratio_proportion');
@@ -45,7 +45,7 @@ void main() {
     }
     expect(lesson.evidencePolicyVersion, 3);
     expect(lesson.assessment!.structureRegistry, isNotNull);
-    expect(lesson.practice.evidenceRole, LessonEvidenceRole.practiceOnly);
+    expect(lesson.practice!.evidenceRole, LessonEvidenceRole.practiceOnly);
   });
 
   setUp(() => initLessonServices());
@@ -192,11 +192,11 @@ void main() {
     final started =
         records().firstWhere((r) => r['type'] == 'assessment_session_started');
     expect(started['sessionKind'], 'practice_only');
-    expect(started['setId'], lesson.practice.setId);
+    expect(started['setId'], lesson.practice!.setId);
     expect(
         records().where((e) =>
             e['type'] == 'practice_session_completed' &&
-            e['setId'] == lesson.practice.setId &&
+            e['setId'] == lesson.practice!.setId &&
             e['sessionInstanceId'] == started['sessionInstanceId']),
         hasLength(1));
     final answers =

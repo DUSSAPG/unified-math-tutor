@@ -5544,5 +5544,51 @@
   "lessonUnavailable": "This lesson is not available right now.",
   "@lessonUnavailable": {
     "description": "Shown when a lesson cannot be loaded (LC-1)"
+  },
+  "lessonTypedSignedIntegerHint": "Type a whole number. It can be negative, for example −3, or 0.",
+  "@lessonTypedSignedIntegerHint": {
+    "description": "Helper text under a typed answer field that accepts negative whole numbers and zero (LC-3.1). The minus sign is U+2212."
+  },
+  "lessonTypedInvalidSignedInteger": "We can't read that as a number. Type digits, with a minus sign in front if the number is negative, for example −3.",
+  "@lessonTypedInvalidSignedInteger": {
+    "description": "Error under a signed whole-number answer field when the input cannot be read as a number; the answer is not marked (LC-3.1)."
+  },
+  "lessonTypedMakeNegative": "Make negative",
+  "@lessonTypedMakeNegative": {
+    "description": "Button under a signed answer field that adds a minus sign, for keyboards without a minus key (LC-3.1)."
+  },
+  "lessonTypedMakePositive": "Make positive",
+  "@lessonTypedMakePositive": {
+    "description": "The same button when the answer already starts with a minus sign: removes it (LC-3.1)."
+  },
+  "lessonObjectiveSupporting": "Supporting idea: taught here, not assessed on its own.",
+  "@lessonObjectiveSupporting": {
+    "description": "Shown under a lesson objective that is taught to support other objectives and never assessed separately (LC-3.1)."
+  },
+  "lessonNoQuestionsYet": "This lesson has no questions yet, so none of its objectives are assessed. Reading the lesson or using an activity does not count as evidence.",
+  "@lessonNoQuestionsYet": {
+    "description": "Shown on a lesson that has explanations and worked examples but no questions (LC-3.1)."
+  },
+  "lessonHubCardReasonNoQuestions": "Explanations and worked examples (no questions yet)",
+  "@lessonHubCardReasonNoQuestions": {
+    "description": "Subtitle of a Topic Hub lesson card for a lesson without questions (LC-3.1)."
+  },
+  "lessonFinishLesson": "Finish lesson",
+  "@lessonFinishLesson": {
+    "description": "Button at the end of the worked examples of a lesson without questions; returns to the lesson (LC-3.1)."
+  },
+  "lessonTypedWrongVariable": "This question uses the letter {letter}. Type the number on its own, or {letter} = and the number, for example {letter} = −3.",
+  "@lessonTypedWrongVariable": {
+    "description": "Error under a signed answer field when the answer starts with a letter that is not the question's letter; the answer is not marked (LC-3.2 preparation, E-2). {letter} is the question's letter. The minus sign is U+2212.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "x"
+      }
+    }
+  },
+  "lessonTypedNoLetterNeeded": "Type the number on its own, without a letter or an equals sign, for example −3.",
+  "@lessonTypedNoLetterNeeded": {
+    "description": "Error under a signed answer field that asks for a value when the answer starts with a letter and an equals sign; the answer is not marked (LC-3.2 preparation, E-2). The minus sign is U+2212."
   }
 }

@@ -1,0 +1,165 @@
+{
+  "registryVersion": 1,
+  "representationsVersion": 2,
+  "topicId": "algebra",
+  "stage": "KS3",
+  "reviewStatus": "pending_educational_review",
+  "approval": "PROVISIONAL - EDUCATOR REVIEW REQUIRED. Engineering preparation only (LC-3.2 preparation, docs/content/LC32A_ENGINEERING_DECISIONS.md). The taxonomy depends on educator decisions D-4, D-12a, D-12b, D-15 and D-16 (docs/content/review/LC32_ALGEBRA_EDUCATOR_DECISIONS.md). No pack uses this registry yet; ks3_algebra.inverse_operations is supporting (D-3) and has no structures.",
+  "representations": [
+    "bare_symbolic",
+    "text_context",
+    "balance_model",
+    "function_machine"
+  ],
+  "structures": [
+    {
+      "structureId": "ks3_algebra.equality.true_statement",
+      "objectiveId": "ks3_algebra.equality",
+      "method": "Work out the value of both sides of each numeric statement and choose the one whose sides are equal.",
+      "requiredSteps": [
+        "evaluate_side",
+        "compare_sides"
+      ],
+      "notTheSameAs": [
+        "ks3_algebra.equality.missing_number_relational"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.equality.missing_number_relational",
+      "objectiveId": "ks3_algebra.equality",
+      "method": "Work out the side without the box, then find the number that makes the other side equal to it (both sides are expressions).",
+      "requiredSteps": [
+        "evaluate_side",
+        "find_missing_value"
+      ],
+      "notTheSameAs": [
+        "ks3_algebra.equality.true_statement"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.equality.preserving_change",
+      "objectiveId": "ks3_algebra.equality",
+      "method": "Choose the change that keeps an equation true: the same operation, by the same non-zero amount, on both sides.",
+      "requiredSteps": [
+        "apply_same_change",
+        "compare_sides"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.one_step.additive",
+      "objectiveId": "ks3_algebra.one_step",
+      "method": "Undo an added or subtracted number by doing the opposite to both sides (x + a = b, x - a = b).",
+      "requiredSteps": [
+        "identify_last_operation",
+        "apply_inverse_both_sides"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.one_step.multiplicative",
+      "objectiveId": "ks3_algebra.one_step",
+      "method": "Undo multiplication by a coefficient by dividing both sides by it (ax = b).",
+      "requiredSteps": [
+        "identify_last_operation",
+        "apply_inverse_both_sides"
+      ],
+      "notTheSameAs": [
+        "ks3_algebra.one_step.divisive"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.one_step.divisive",
+      "objectiveId": "ks3_algebra.one_step",
+      "method": "Undo division by a number by multiplying both sides by it (x / a = b, written with the division sign).",
+      "requiredSteps": [
+        "identify_last_operation",
+        "apply_inverse_both_sides"
+      ],
+      "notTheSameAs": [
+        "ks3_algebra.one_step.multiplicative"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.two_step.coefficient_then_constant",
+      "objectiveId": "ks3_algebra.two_step",
+      "method": "Undo the added or subtracted constant, then divide both sides by the coefficient (ax + b = c, ax - b = c).",
+      "requiredSteps": [
+        "identify_last_operation",
+        "apply_inverse_both_sides",
+        "undo_second_operation"
+      ],
+      "notTheSameAs": [
+        "ks3_algebra.two_step.bracket"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.two_step.divided_then_constant",
+      "objectiveId": "ks3_algebra.two_step",
+      "method": "Undo the added or subtracted constant, then multiply both sides by the divisor (x / a + b = c, x / a - b = c).",
+      "requiredSteps": [
+        "identify_last_operation",
+        "apply_inverse_both_sides",
+        "undo_second_operation"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.two_step.bracket",
+      "objectiveId": "ks3_algebra.two_step",
+      "method": "The bracket is worked out first, so it is undone last: divide both sides by the multiplier, then undo the constant inside the bracket (a(x + b) = c, a(x - b) = c).",
+      "requiredSteps": [
+        "identify_last_operation",
+        "apply_inverse_both_sides",
+        "undo_second_operation"
+      ],
+      "notTheSameAs": [
+        "ks3_algebra.two_step.coefficient_then_constant"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.substitute_verify.evaluate_linear",
+      "objectiveId": "ks3_algebra.substitute_verify",
+      "method": "Replace the letter with the given value (bracketed when negative) and work out the expression using the order of operations.",
+      "requiredSteps": [
+        "substitute_value",
+        "apply_order_of_operations"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.substitute_verify.test_candidates",
+      "objectiveId": "ks3_algebra.substitute_verify",
+      "method": "Substitute each candidate value into both sides of the equation and keep the one that makes them equal.",
+      "requiredSteps": [
+        "substitute_value",
+        "compare_sides"
+      ],
+      "notTheSameAs": [
+        "ks3_algebra.substitute_verify.evaluate_linear"
+      ],
+      "reviewStatus": "pending_educational_review"
+    },
+    {
+      "structureId": "ks3_algebra.substitute_verify.locate_error",
+      "objectiveId": "ks3_algebra.substitute_verify",
+      "method": "Check a worked solution step by step and name the first step that does not keep the equation true.",
+      "requiredSteps": [
+        "check_solution",
+        "locate_invalid_step"
+      ],
+      "notTheSameAs": [],
+      "reviewStatus": "pending_educational_review"
+    }
+  ]
+}

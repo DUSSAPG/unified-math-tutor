@@ -25,11 +25,18 @@ void main() {
 
   group('index', () {
     test('lists the lesson once with an en-GB text asset that exists', () {
+      // LC-3.1 adds the KS3 Algebra lesson after it (tested in
+      // lesson_lc31_algebra_content_test.dart).
       final index = _json('assets/lessons/index.json');
       expect(index['schemaVersion'], 1);
       final lessons = (index['lessons'] as List).cast<Map<String, dynamic>>();
-      expect(lessons.map((l) => l['lessonId']), [_lessonId]);
-      final entry = lessons.single;
+      // LC-3.1 adds Algebra and LC-4.1 the teaching-only Coordinates lesson.
+      expect(lessons.map((l) => l['lessonId']), [
+        _lessonId,
+        'lc3_ks3_linear_equations',
+        'lc4_ks3_coordinates_translation',
+      ]);
+      final entry = lessons.firstWhere((l) => l['lessonId'] == _lessonId);
       expect(File(entry['structureAsset'] as String).existsSync(), isTrue);
       final texts = (entry['textAssets'] as Map).cast<String, String>();
       expect(texts.keys, ['en-GB']);
@@ -80,9 +87,9 @@ void main() {
         'we6_total_from_one_share',
         'we7_total_from_difference',
       ]);
-      expect(lesson.practice.setId, '$_lessonId.practice_v1');
-      for (var i = 0; i < lesson.practice.items.length; i++) {
-        expect(lesson.practice.items[i].contentRef,
+      expect(lesson.practice!.setId, '$_lessonId.practice_v1');
+      for (var i = 0; i < lesson.practice!.items.length; i++) {
+        expect(lesson.practice!.items[i].contentRef,
             '$_lessonId.practice.q${(i + 1).toString().padLeft(2, '0')}');
       }
     });
@@ -127,9 +134,9 @@ void main() {
       expect(share.text, contains('part:part'));
       expect(share.text, contains('part:whole'));
       expect(lesson.summary, contains('part:part or part:whole ratio'));
-      expect(lesson.practice.evidenceScopeText,
+      expect(lesson.practice!.evidenceScopeText,
           contains('finding the first part'));
-      expect(lesson.practice.evidenceScopeText, contains('two-part ratio'));
+      expect(lesson.practice!.evidenceScopeText, contains('two-part ratio'));
       // Without the LC-2 pack bound, only the bank (sharing) has practice;
       // lesson_assessment_content_test covers the bound lesson.
       expect([
@@ -152,7 +159,7 @@ void main() {
     });
 
     test('practice and Studio link reference real objectives and routes', () {
-      expect(lesson.practice.objectiveId, 'ks3_ratio.share');
+      expect(lesson.practice!.objectiveId, 'ks3_ratio.share');
       final link = lesson.studioLink('ratio_foundations')!;
       expect(link.route, '/topics/hub/ratio-foundations');
       expect(link.objectiveIds, ['ks3_ratio.equivalent']);

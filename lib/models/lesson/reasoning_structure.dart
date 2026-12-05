@@ -12,8 +12,42 @@
 /// is engineering-approved and still pending educational review.
 library;
 
-/// The closed list of item representations. Representation is recorded on
-/// every item but never makes a new structure.
+/// The current version of the closed representation list.
+///
+/// * Version 1 (LC-2R.A): the six Ratio representations.
+/// * Version 2 (LC-3.1, decision D-2): version 1 plus `balance_model` and
+///   `function_machine`, for Algebra. Additive only: nothing is removed or
+///   renamed, so every version-1 value stays valid.
+const lessonItemRepresentationsVersion = 2;
+
+/// Every published version of the closed representation list. A registry
+/// asset names the version it was written against
+/// (`representationsVersion`; absent means 1) and is validated against
+/// exactly that list.
+const lessonItemRepresentationsByVersion = <int, Set<String>>{
+  1: {
+    'bare_symbolic',
+    'text_context',
+    'ratio_table',
+    'bar_model',
+    'diagram',
+    'counters_visual',
+  },
+  2: {
+    'bare_symbolic',
+    'text_context',
+    'ratio_table',
+    'bar_model',
+    'diagram',
+    'counters_visual',
+    'balance_model',
+    'function_machine',
+  },
+};
+
+/// The closed list of item representations (current version). A
+/// representation is recorded on every item but never makes a new
+/// structure.
 const lessonItemRepresentations = {
   'bare_symbolic',
   'text_context',
@@ -21,6 +55,8 @@ const lessonItemRepresentations = {
   'bar_model',
   'diagram',
   'counters_visual',
+  'balance_model',
+  'function_machine',
 };
 
 class ReasoningStructure {
@@ -60,9 +96,13 @@ class ReasoningStructureRegistry {
     required this.registryVersion,
     required this.reviewStatus,
     required this.structures,
+    this.representationsVersion = 1,
   });
 
   final int registryVersion;
+
+  /// The representation-list version the registry was validated against.
+  final int representationsVersion;
   final String reviewStatus;
   final List<ReasoningStructure> structures;
 
@@ -89,14 +129,18 @@ class ReasoningStructureRegistry {
         throw FormatException('Reasoning-structure registry: $why');
     final version = json['registryVersion'];
     if (version is! int || version < 1) fail('registryVersion must be >= 1.');
+    final repsVersion = json['representationsVersion'] ?? 1;
+    final allowed = repsVersion is int
+        ? lessonItemRepresentationsByVersion[repsVersion]
+        : null;
+    if (allowed == null) {
+      fail('unknown representationsVersion $repsVersion.');
+    }
     final reps = json['representations'];
     if (reps is! List ||
-        reps
-            .cast<String>()
-            .toSet()
-            .difference(lessonItemRepresentations)
-            .isNotEmpty) {
-      fail('representations must come from the closed list.');
+        reps.cast<String>().toSet().difference(allowed).isNotEmpty) {
+      fail('representations must come from the closed list '
+          '(version $repsVersion).');
     }
     final raw = json['structures'];
     if (raw is! List || raw.isEmpty) fail('has no structures.');
@@ -143,6 +187,7 @@ class ReasoningStructureRegistry {
       registryVersion: version,
       reviewStatus: review,
       structures: List.unmodifiable(structures),
+      representationsVersion: repsVersion as int,
     );
   }
 }

@@ -1,0 +1,233 @@
+{
+  "lessonId": "lc3_ks3_linear_equations",
+  "contentVersion": 1,
+  "locale": "en-GB",
+  "title": "Solving equations: keeping both sides equal",
+  "summary": "An equation says that two amounts are equal. In this lesson you will see why doing the same thing to both sides keeps an equation true, use that to solve one-step and two-step equations, and check your answers by substituting.",
+  "objectives": {
+    "ks3_algebra.equality": "I can explain that = means both sides have the same value, and keep an equation true by doing the same to both sides.",
+    "ks3_algebra.inverse_operations": "I can undo an operation, and undo two operations in the right order.",
+    "ks3_algebra.one_step": "I can solve a one-step equation using the inverse operation.",
+    "ks3_algebra.two_step": "I can solve a two-step equation by undoing the operations in reverse order.",
+    "ks3_algebra.substitute_verify": "I can substitute a value into an expression, and check whether a value solves an equation."
+  },
+  "prerequisites": {
+    "number.four_operations_integers": "Adding, subtracting, multiplying and dividing whole numbers",
+    "number.negative_numbers": "Calculating with negative numbers, for example 4 − 9 = −5",
+    "number.order_of_operations": "The order of operations: multiply or divide before you add or subtract",
+    "algebra.notation_basics": "Using a letter to stand for a number you do not know yet"
+  },
+  "sections": {
+    "notation": {
+      "heading": "Letters stand for numbers",
+      "paragraphs": [
+        "In algebra a letter stands for a number. In x + 3, the letter x is a number we do not know yet, and x + 3 means that number with 3 added.",
+        "A number written in front of a letter means multiply: 3x means 3 × x, or three lots of x. Because x is used as a letter, this lesson always writes the times sign as ×.",
+        "Dividing is written with ÷ in this lesson, so x ÷ 4 means x divided by 4."
+      ],
+      "keyPoint": "3x means 3 lots of x, which is 3 × x."
+    },
+    "equality": {
+      "heading": "What the equals sign means",
+      "paragraphs": [
+        "The equals sign does not mean \"the answer comes next\". It says that the two sides have exactly the same value. 12 + 9 = 21 is true, and so is 21 = 12 + 9.",
+        "Think of an equation as a balance with the same amount on each side. If you add 5 to one side only, the two sides are no longer equal. If you add 5 to both sides, they are still equal.",
+        "The same is true when you subtract, multiply or divide by any number except 0. Whatever you do to one side, do exactly the same to the other side, and the equation stays true. Solving an equation is a chain of these balanced steps."
+      ],
+      "keyPoint": "Whatever you do to one side, do to the other side."
+    },
+    "inverse": {
+      "heading": "Undoing operations",
+      "paragraphs": [
+        "Every operation has an inverse that undoes it. Adding 7 is undone by subtracting 7. Multiplying by 4 is undone by dividing by 4.",
+        "When two operations are done one after the other, undo them in reverse order: the last operation done is the first one you undo. It is like getting dressed: you put socks on before shoes, so you take shoes off before socks.",
+        "For example, if a number is multiplied by 2 and then 6 is added, get back to the start by first subtracting 6 and then dividing by 2."
+      ],
+      "keyPoint": "Undo in reverse order: the last operation done is undone first."
+    },
+    "one_step": {
+      "heading": "One-step equations",
+      "paragraphs": [
+        "To solve an equation means to find the value of the letter that makes it true. In a one-step equation, one operation has been done to the letter.",
+        "Do the inverse operation to both sides. In x − 6 = 10, 6 has been subtracted from x, so add 6 to both sides: x − 6 + 6 = 10 + 6, which gives x = 16.",
+        "In 3x = 21, x has been multiplied by 3, so divide both sides by 3: x = 7. In x ÷ 5 = 2, x has been divided by 5, so multiply both sides by 5: x = 10.",
+        "A solution can be negative, or zero. That is normal: in x + 8 = 8, subtracting 8 from both sides gives x = 0.",
+        "Finish by checking: put your answer back into the original equation and see whether both sides are equal."
+      ],
+      "keyPoint": "Do the inverse operation to both sides, then check."
+    },
+    "two_step": {
+      "heading": "Two-step equations",
+      "paragraphs": [
+        "In 2x + 5 = 17, two things have happened to x. By the order of operations, x was multiplied by 2 first, and then 5 was added.",
+        "Undo them in reverse order. First subtract 5 from both sides: 2x = 12. Then divide both sides by 2: x = 6. Each step does the same thing to both sides, so the equation stays true at every step.",
+        "The same idea works when x is divided. In x ÷ 3 + 4 = 6, subtract 4 from both sides to get x ÷ 3 = 2, then multiply both sides by 3 to get x = 6.",
+        "A bracket is worked out first, so it is undone last. In 4(x + 2) = 20, 2 was added to x and then the result was multiplied by 4. Divide both sides by 4 to get x + 2 = 5, then subtract 2 from both sides to get x = 3."
+      ],
+      "keyPoint": "Undo the operations in reverse order: usually the + or − first, then the × or ÷."
+    },
+    "substitute_verify": {
+      "heading": "Substituting and checking",
+      "paragraphs": [
+        "To substitute means to replace the letter with a number. If x = 4, then 3x + 2 = 3 × 4 + 2 = 14.",
+        "Take care with negative numbers, and put brackets round them. If x = −2, then 3x + 2 = 3 × (−2) + 2 = −6 + 2 = −4.",
+        "To check a solution, substitute it into the original equation. If both sides come out equal, it is a solution. If they do not, something has gone wrong, and going back through the working shows you where to look."
+      ],
+      "keyPoint": "A solution makes both sides of the equation equal."
+    }
+  },
+  "workedExamples": {
+    "we1_relational_equality": {
+      "title": "Both sides have the same value",
+      "problem": "What number goes in the box? 17 + □ = 12 + 9",
+      "problemSpoken": "What number goes in the box? 17 plus box equals 12 plus 9.",
+      "steps": [
+        {
+          "explanation": "Work out the side you know. The right-hand side is 12 + 9.",
+          "working": "12 + 9 = 21",
+          "workingSpoken": "12 plus 9 equals 21"
+        },
+        {
+          "explanation": "The equals sign says that the left-hand side has the same value, so 17 + □ must also be 21.",
+          "working": "17 + □ = 21",
+          "workingSpoken": "17 plus box equals 21"
+        },
+        {
+          "explanation": "Subtract 17 to find the missing number.",
+          "working": "□ = 21 − 17 = 4",
+          "workingSpoken": "box equals 21 minus 17, which is 4"
+        },
+        {
+          "explanation": "Check that both sides have the same value. Writing 29 (from 17 + 12) or 21 in the box would not balance, because = means \"is the same as\", not \"the answer comes next\".",
+          "working": "17 + 4 = 21 and 12 + 9 = 21",
+          "workingSpoken": "17 plus 4 equals 21, and 12 plus 9 equals 21"
+        }
+      ],
+      "answer": "□ = 4",
+      "answerSpoken": "The box is 4."
+    },
+    "we2_undo_two_operations": {
+      "title": "Undoing two operations",
+      "problem": "I think of a number. I multiply it by 4, then subtract 3. The answer is 25. What was my number?",
+      "steps": [
+        {
+          "explanation": "Write the steps forwards, like a function machine: the number is multiplied by 4, then 3 is subtracted, giving 25.",
+          "working": "number → × 4 → − 3 → 25",
+          "workingSpoken": "number, times 4, then subtract 3, gives 25"
+        },
+        {
+          "explanation": "Undo in reverse order. The last step was subtracting 3, so undo it first by adding 3.",
+          "working": "25 + 3 = 28",
+          "workingSpoken": "25 plus 3 equals 28"
+        },
+        {
+          "explanation": "Now undo multiplying by 4 by dividing by 4.",
+          "working": "28 ÷ 4 = 7",
+          "workingSpoken": "28 divided by 4 equals 7"
+        },
+        {
+          "explanation": "Check by putting 7 through the steps forwards.",
+          "working": "7 × 4 = 28, then 28 − 3 = 25",
+          "workingSpoken": "7 times 4 equals 28, then 28 minus 3 equals 25"
+        }
+      ],
+      "answer": "The number was 7."
+    },
+    "we3_one_step_negative": {
+      "title": "A one-step equation with a negative solution",
+      "problem": "Solve x + 9 = 4.",
+      "problemSpoken": "Solve x plus 9 equals 4.",
+      "steps": [
+        {
+          "explanation": "9 has been added to x. The inverse of adding 9 is subtracting 9, so subtract 9 from both sides. Doing the same to both sides keeps the equation balanced.",
+          "working": "x + 9 − 9 = 4 − 9",
+          "workingSpoken": "x plus 9 minus 9 equals 4 minus 9"
+        },
+        {
+          "explanation": "On the left, adding 9 and then subtracting 9 leaves x. On the right, 4 − 9 = −5.",
+          "working": "x = −5",
+          "workingSpoken": "x equals negative 5"
+        },
+        {
+          "explanation": "A negative solution is normal: x is the number that is 9 less than 4. Check by substituting −5 for x in the original equation.",
+          "working": "−5 + 9 = 4",
+          "workingSpoken": "negative 5 plus 9 equals 4"
+        }
+      ],
+      "answer": "x = −5",
+      "answerSpoken": "x equals negative 5"
+    },
+    "we4_two_step": {
+      "title": "A two-step equation",
+      "problem": "Solve 5x − 3 = 27.",
+      "problemSpoken": "Solve 5 x minus 3 equals 27.",
+      "steps": [
+        {
+          "explanation": "x was multiplied by 5, and then 3 was subtracted. Undo in reverse order, so undo subtracting 3 first: add 3 to both sides. Dividing first would mean dividing every part of the left-hand side by 5, including the 3.",
+          "working": "5x − 3 + 3 = 27 + 3",
+          "workingSpoken": "5 x minus 3 plus 3 equals 27 plus 3"
+        },
+        {
+          "explanation": "Simplify both sides.",
+          "working": "5x = 30",
+          "workingSpoken": "5 x equals 30"
+        },
+        {
+          "explanation": "Now undo multiplying by 5: divide both sides by 5.",
+          "working": "x = 30 ÷ 5 = 6",
+          "workingSpoken": "x equals 30 divided by 5, which is 6"
+        },
+        {
+          "explanation": "Check by substituting 6 for x in the original equation.",
+          "working": "5 × 6 − 3 = 30 − 3 = 27",
+          "workingSpoken": "5 times 6 minus 3 equals 30 minus 3, which is 27"
+        }
+      ],
+      "answer": "x = 6",
+      "answerSpoken": "x equals 6"
+    },
+    "we5_verify_and_correct": {
+      "title": "Checking a solution and finding the mistake",
+      "problem": "Sam solves 4x + 8 = 8 and writes: \"Divide by 4: x + 8 = 2, so x = −6.\" Is Sam right?",
+      "problemSpoken": "Sam solves 4 x plus 8 equals 8 and writes: divide by 4, x plus 8 equals 2, so x equals negative 6. Is Sam right?",
+      "steps": [
+        {
+          "explanation": "Check Sam's answer by substituting −6 for x in the original equation. Put brackets round the negative number.",
+          "working": "4 × (−6) + 8 = −24 + 8 = −16",
+          "workingSpoken": "4 times negative 6, plus 8, equals negative 24 plus 8, which is negative 16"
+        },
+        {
+          "explanation": "The left-hand side is −16, but the right-hand side is 8. The two sides are not equal, so x = −6 is not a solution.",
+          "working": "−16 ≠ 8",
+          "workingSpoken": "negative 16 is not equal to 8"
+        },
+        {
+          "explanation": "Find the mistake. Sam divided 4x and the right-hand side by 4, but left the + 8 as it was. Dividing a side by 4 means dividing all of it, so Sam's first step did not keep the equation balanced.",
+          "working": "(4x + 8) ÷ 4 = x + 2, not x + 8",
+          "workingSpoken": "4 x plus 8, all divided by 4, equals x plus 2, not x plus 8"
+        },
+        {
+          "explanation": "Solve it correctly, undoing in reverse order. First subtract 8 from both sides.",
+          "working": "4x = 0",
+          "workingSpoken": "4 x equals 0"
+        },
+        {
+          "explanation": "Then divide both sides by 4. Zero divided by 4 is 0, so the solution is zero.",
+          "working": "x = 0 ÷ 4 = 0",
+          "workingSpoken": "x equals 0 divided by 4, which is 0"
+        },
+        {
+          "explanation": "Check by substituting 0 for x.",
+          "working": "4 × 0 + 8 = 0 + 8 = 8",
+          "workingSpoken": "4 times 0 plus 8 equals 0 plus 8, which is 8"
+        }
+      ],
+      "answer": "Sam is not right. x = 0",
+      "answerSpoken": "Sam is not right. x equals 0."
+    }
+  },
+  "studioLinks": {
+    "algebra_balance_equality": "Practice only: in Algebra Balance you can watch an equation stay balanced when the same step is done to both sides. It does not count towards your progress on these objectives.",
+    "algebra_balance_two_step": "Practice only: Algebra Balance takes you through two-step equations in the right order. It does not count towards your progress on these objectives."
+  }
+}
