@@ -84,6 +84,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final l10n = lookupAppLocalizations(const Locale('en'));
 
+  // Load every practice-stage pack once, in the real zone, before any test.
+  // rootBundle caches each asset's string Future process-wide. Without this,
+  // Quick Start's first load of the KS2 pack happens inside a widget test's
+  // fake-async zone; the resume resolver later awaits that same cached
+  // Future from tester.runAsync (the real zone), its completion callback is
+  // queued on the fake zone, nothing pumps it, and the test deadlocks
+  // (GCSE-F1B; see docs/learning_architecture/
+  // GCSE_F1B_REGRESSION_RELIABILITY_REPORT.md). Every test still loads the
+  // same real content through the same code paths.
+  setUpAll(() async {
+    for (final stage in PackRegistryService.practiceStages) {
+      await JsonlPackLoader.instance
+          .load(await PackRegistryService.instance.forStage(stage));
+    }
+  });
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await _initServices();
