@@ -10,8 +10,8 @@ import '../screens/splash/app_splash_screen.dart';
 import '../screens/practice/practice_screen.dart';
 import '../screens/tutor/tutor_screen.dart';
 import '../screens/topics/topics_screen.dart';
-import '../screens/topics/topic_learning_hub_screen.dart';
 import '../screens/topics/ratio_foundations_screen.dart';
+import '../screens/lessons/lesson_parent_hub.dart';
 import '../screens/lessons/lesson_screen.dart';
 import '../screens/lessons/lesson_worked_examples_screen.dart';
 import '../screens/lessons/lesson_practice_screen.dart';
@@ -686,8 +686,15 @@ final GoRouter appRouter = GoRouter(
                     final topicId = extra is Map<String, dynamic>
                         ? extra['topicId'] as String?
                         : null;
-                    return TopicLearningHubScreen(
-                      topicId: topicId ?? 'mixed_review',
+                    // GCSE-F1G: a lesson opened by its own address (direct
+                    // link, or a go() fallback) has no Hub extra; the page
+                    // takes the lesson's topic from the lesson index and
+                    // keeps it, so Back returns there, not to "General
+                    // Practice". With a caller topic it is the plain Hub;
+                    // a lesson pushed from a Hub never rebuilds this page.
+                    return TopicHubRoutePage(
+                      topicId: topicId,
+                      lessonId: state.pathParameters['lessonId'],
                     );
                   },
                   routes: [
