@@ -190,8 +190,11 @@ def capability_problem(root: Path, lesson_id: str) -> str | None:
     if pack is None:
         return None if policy in (None, 1) else "capability declaration does not match the content"
     items, pack_policy = pack.get("items"), pack.get("evidencePolicy")
-    if (not isinstance(items, list) or not isinstance(pack_policy, dict)
-            or pack_policy.get("version") != policy
+    # A pack without an evidencePolicy block binds as policy 2 (the LC-2 shape,
+    # LessonAssessmentPack.bind); a present but malformed block still fails.
+    pack_version = 2 if pack_policy is None else (
+        pack_policy.get("version") if isinstance(pack_policy, dict) else None)
+    if (not isinstance(items, list) or pack_version != policy
             or any(not isinstance(i, dict) or i.get("format") not in formats for i in items)):
         return "capability declaration does not match the content"
     return None

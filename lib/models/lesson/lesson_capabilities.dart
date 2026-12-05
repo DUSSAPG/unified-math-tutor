@@ -118,7 +118,15 @@ LessonCapabilityProblem? checkLessonCapabilities({
   }
   final items = packStructure['items'];
   final packPolicy = packStructure['evidencePolicy'];
-  if (items is! List || packPolicy is! Map || packPolicy['version'] != policy) {
+  // A pack without an `evidencePolicy` block binds as policy 2, the LC-2
+  // shape (`LessonAssessmentPack.bind`); the check must agree with the
+  // binder. A present but malformed block still fails closed.
+  final packVersion = packPolicy == null
+      ? 2
+      : packPolicy is Map
+          ? packPolicy['version']
+          : null;
+  if (items is! List || packVersion != policy) {
     return LessonCapabilityProblem.mismatch;
   }
   for (final item in items) {
