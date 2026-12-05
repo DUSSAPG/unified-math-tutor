@@ -68,8 +68,10 @@ Map<String, String> _unsupportedFormat() {
   ((pack['items'] as List).first as Map<String, dynamic>)['format'] =
       'fraction';
   final index = _readJson(_index);
-  final caps = ((index['lessons'] as List).single
-      as Map<String, dynamic>)['capabilities'] as Map<String, dynamic>;
+  final caps = (index['lessons'] as List)
+      .cast<Map<String, dynamic>>()
+      .singleWhere((r) => r['lessonId'] == lesson.lessonId)['capabilities']
+      as Map<String, dynamic>;
   caps['answerFormats'] = [...caps['answerFormats'] as List, 'fraction'];
   return {_pack: jsonEncode(pack), _index: jsonEncode(index)};
 }
@@ -77,7 +79,9 @@ Map<String, String> _unsupportedFormat() {
 /// The committed content with no capability declaration.
 Map<String, String> _missingDeclaration() {
   final index = _readJson(_index);
-  ((index['lessons'] as List).single as Map<String, dynamic>)
+  (index['lessons'] as List)
+      .cast<Map<String, dynamic>>()
+      .singleWhere((r) => r['lessonId'] == lesson.lessonId)
       .remove('capabilities');
   return {_index: jsonEncode(index)};
 }

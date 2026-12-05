@@ -41,11 +41,11 @@ void main() {
       final progress = LessonProgressService.instance;
       await progress.init();
       // LC-1 history (policy 1 met) plus one unreadable acknowledgement.
-      for (final item in lesson.practice.items) {
+      for (final item in lesson.practice!.items) {
         await progress.recordQuestionAnswered(
           lessonId: lessonId,
           contentVersion: 1,
-          objectiveId: lesson.practice.objectiveId,
+          objectiveId: lesson.practice!.objectiveId,
           contentRef: item.contentRef,
           sourceQuestionId: item.sourceQuestionId,
           correct: true,

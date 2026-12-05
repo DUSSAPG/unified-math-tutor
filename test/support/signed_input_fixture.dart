@@ -164,6 +164,13 @@ class SignedFixtureBundle extends AssetBundle {
                 'lessonId': signedLessonId,
                 'topicId': 'fixture_topic',
                 'stage': 'KS3',
+                // GCSE-F1A: every index row declares its capabilities. The
+                // pack has no evidencePolicy block, so it binds as policy 2.
+                'capabilities': {
+                  'inputContractVersion': 2,
+                  'answerFormats': ['signed_integer', 'integer'],
+                  'evidencePolicyVersion': 2,
+                },
                 'structureAsset': 'fixture/lesson.json',
                 'textAssets': {'en-GB': 'fixture/lesson.en-GB.json'},
                 'assessment': {

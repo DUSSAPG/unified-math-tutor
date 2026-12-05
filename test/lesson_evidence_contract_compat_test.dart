@@ -128,7 +128,7 @@ void main() {
 
   group('policies 1 and 2 (recalculation-notice history)', () {
     test('policy 1 skips unsupported bank answers, keeps legacy ones', () {
-      expect(lesson.practice.items.length, greaterThanOrEqualTo(5));
+      expect(lesson.practice!.items.length, greaterThanOrEqualTo(5));
       final r = EvidenceRecords(lesson);
       for (var i = 0; i < 5; i++) {
         r.bankAnswer(i, true);
@@ -137,7 +137,7 @@ void main() {
           r.records.where((x) => x['type'] == 'question_answered').toList();
       ObjectiveEvidenceState p1() => LessonEvidencePolicy1.evaluate(
           lesson: lesson,
-          objectiveId: lesson.practice.objectiveId,
+          objectiveId: lesson.practice!.objectiveId,
           records: r.records);
       expect(p1(), ObjectiveEvidenceState.thresholdMet);
       answers().first['inputContractVersion'] = 3;

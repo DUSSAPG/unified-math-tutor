@@ -48,7 +48,9 @@ Map<String, dynamic> _readJson(String path) =>
 /// ([remove] drops it).
 String _indexWith(Object? capabilities, {bool remove = false}) {
   final index = _readJson(_index);
-  final row = (index['lessons'] as List).single as Map<String, dynamic>;
+  final row = (index['lessons'] as List)
+      .cast<Map<String, dynamic>>()
+      .singleWhere((r) => r['lessonId'] == _lessonId);
   if (remove) {
     row.remove('capabilities');
   } else {
@@ -96,7 +98,8 @@ void main() {
       expect(c.answerFormats, {
         for (final f in LessonAnswerFormat.values) f.wireValue,
       });
-      expect(c.answerFormats, {'mcq', 'integer', 'ratio'});
+      // LC-3.1 adds signed_integer (F1C integration).
+      expect(c.answerFormats, {'mcq', 'integer', 'ratio', 'signed_integer'});
       expect(c.evidencePolicyVersions, {1, 2, 3});
       expect(c.evidencePolicyVersions, isNot(contains(4)));
     });
@@ -135,7 +138,9 @@ void main() {
         checkLessonCapabilities(declaration: d, packStructure: p);
 
     test('the committed Ratio declaration is accepted', () {
-      final row = (_readJson(_index)['lessons'] as List).single as Map;
+      final row = (_readJson(_index)['lessons'] as List)
+          .cast<Map<String, dynamic>>()
+          .singleWhere((r) => r['lessonId'] == _lessonId);
       expect(check(row['capabilities'], pack), isNull);
     });
 

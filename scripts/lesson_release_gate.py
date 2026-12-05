@@ -55,7 +55,7 @@ HASH = re.compile(r"^[0-9a-f]{64}$")
 # LessonBuildCapabilities.current in lib/models/lesson/lesson_capabilities.dart;
 # test/lesson_capabilities_test.dart fails if the two drift apart.
 SUPPORTED_INPUT_CONTRACT = 2
-SUPPORTED_ANSWER_FORMATS = {"mcq", "integer", "ratio"}
+SUPPORTED_ANSWER_FORMATS = {"mcq", "integer", "ratio", "signed_integer"}
 SUPPORTED_EVIDENCE_POLICIES = {1, 2, 3}
 CAPABILITY_KEYS = {"inputContractVersion", "answerFormats", "evidencePolicyVersion"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
