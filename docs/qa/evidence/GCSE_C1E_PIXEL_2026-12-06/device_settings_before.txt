@@ -1,0 +1,15 @@
+font_scale=1.0
+display_density_forced=
+wm_density=Physical density: 420 
+wm_size=Physical size: 1080x2400 
+night=Night mode: no
+a11y_enabled=0
+a11y_services=
+rotation_lock=1
+user_rotation=0
+screen_off_timeout=1800000
+stay_on=2
+com.quantumlab.mathtutor.gb     lastUpdateTime=2026-11-28 23:05:12
+com.quantumlab.mathtutor.gb.f1euat     lastUpdateTime=2026-12-05 16:41:22
+c1duat_installed=
+airplane_mode_on=1
