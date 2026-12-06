@@ -41,3 +41,19 @@ class LessonMathText extends StatelessWidget {
     );
   }
 }
+
+/// Announces [spoken] instead of [child]'s own text when it is given
+/// (`workingSpoken`, `paragraphsSpoken` and the other spoken forms).
+class LessonSpoken extends StatelessWidget {
+  const LessonSpoken({super.key, required this.spoken, required this.child});
+
+  final String? spoken;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = spoken;
+    if (label == null) return child;
+    return Semantics(label: label, excludeSemantics: true, child: child);
+  }
+}

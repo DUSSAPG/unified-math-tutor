@@ -6,6 +6,7 @@ import '../../models/lesson/lesson.dart';
 import '../../services/lesson_progress_service.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
+import 'lesson_diagrams.dart';
 import 'lesson_math_text.dart';
 import 'lesson_widgets.dart';
 
@@ -39,6 +40,12 @@ class _ExamplesView extends StatelessWidget {
   final Lesson lesson;
 
   Future<void> _finish(BuildContext context) async {
+    // GCSE-C1C: a teaching-only lesson with a recap goes there first; the
+    // recap's own Finish lesson button records completion.
+    if (lesson.usesRecap) {
+      context.push(lessonRecapPath(lesson.lessonId));
+      return;
+    }
     final progress = LessonProgressService.instance;
     await progress.init();
     await progress.recordLessonCompleted(
@@ -76,11 +83,13 @@ class _ExamplesView extends StatelessWidget {
             LessonPrimaryButton(
               key: Key(lesson.hasQuestions
                   ? 'lessonFinishAndPractiseButton'
-                  : 'lessonFinishButton'),
+                  : lesson.usesRecap
+                      ? 'lessonContinueToRecapButton'
+                      : 'lessonFinishButton'),
               label: lesson.hasQuestions
                   ? l10n.lessonFinishAndPractise
-                  : l10n.lessonFinishLesson,
-              icon: Icons.check,
+                  : lesson.recap?.continueLabel ?? l10n.lessonFinishLesson,
+              icon: lesson.usesRecap ? Icons.arrow_forward : Icons.check,
               onPressed: () => _finish(context),
             ),
           ],
@@ -106,7 +115,7 @@ class _ExampleCard extends StatelessWidget {
         children: [
           LessonHeading(example.title, size: 16),
           const SizedBox(height: 8),
-          _Spoken(
+          LessonSpoken(
             spoken: example.problemSpoken,
             child: LessonMathText(
               example.problem,
@@ -120,7 +129,7 @@ class _ExampleCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          for (var i = 0; i < example.steps.length; i++)
+          for (var i = 0; i < example.steps.length; i++) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: MergeSemantics(
@@ -136,16 +145,19 @@ class _ExampleCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    LessonMathText(
-                      example.steps[i].explanation,
-                      style: TextStyle(
-                        color: colors.primaryText,
-                        fontSize: 15,
-                        height: 1.4,
+                    LessonSpoken(
+                      spoken: example.steps[i].explanationSpoken,
+                      child: LessonMathText(
+                        example.steps[i].explanation,
+                        style: TextStyle(
+                          color: colors.primaryText,
+                          fontSize: 15,
+                          height: 1.4,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
-                    _Spoken(
+                    LessonSpoken(
                       spoken: example.steps[i].workingSpoken,
                       child: LessonMathText(
                         example.steps[i].working,
@@ -160,6 +172,15 @@ class _ExampleCard extends StatelessWidget {
                 ),
               ),
             ),
+            for (final (d, diagram) in example.diagrams.indexed)
+              if (diagram.afterStep == i + 1) ...[
+                LessonDiagramView(
+                  key: ValueKey('lessonDiagram-${example.id}-${d + 1}'),
+                  diagram: diagram,
+                ),
+                const SizedBox(height: 12),
+              ],
+          ],
           MergeSemantics(
             child: Container(
               width: double.infinity,
@@ -180,7 +201,7 @@ class _ExampleCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  _Spoken(
+                  LessonSpoken(
                     spoken: example.answerSpoken,
                     child: LessonMathText(
                       example.answer,
@@ -198,20 +219,5 @@ class _ExampleCard extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Announces [spoken] instead of [child]'s own text when it is given.
-class _Spoken extends StatelessWidget {
-  const _Spoken({required this.spoken, required this.child});
-
-  final String? spoken;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = spoken;
-    if (label == null) return child;
-    return Semantics(label: label, excludeSemantics: true, child: child);
   }
 }
