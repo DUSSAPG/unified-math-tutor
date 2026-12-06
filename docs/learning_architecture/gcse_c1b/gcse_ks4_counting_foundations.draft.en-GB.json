@@ -3,13 +3,13 @@
   "locale": "en-GB",
   "contentVersion": 1,
   "title": "Counting outcomes",
-  "summary": "List outcomes in a fixed order, organise them in tables, two-circle diagrams and tree diagrams, build sample spaces, and use them to find probabilities by counting.",
+  "summary": "List outcomes in a fixed order, organise them in tables, Venn diagrams and tree diagrams, build possibility spaces (sample spaces), and use them to find probabilities by counting.",
   "objectives": {
     "gcse_counting.systematic_listing": "List every outcome of two choices in a fixed order, so that none is missed or written twice.",
-    "gcse_counting.lists_and_tables": "Organise outcomes in a table or a two-circle diagram and count them.",
+    "gcse_counting.lists_and_tables": "Organise outcomes in a table or a Venn diagram (a two-circle diagram) and count them.",
     "gcse_counting.tree_diagrams": "Draw a tree diagram for two or three choices and count its leaves.",
-    "gcse_counting.sample_spaces": "Build a sample space of ordered pairs for two separate experiments.",
-    "gcse_counting.counting_probability": "Find a probability by counting equally likely outcomes in a sample space."
+    "gcse_counting.sample_spaces": "Build a possibility space (a sample space) of ordered pairs for two separate experiments.",
+    "gcse_counting.counting_probability": "Find a probability by counting equally likely outcomes in a possibility space."
   },
   "prerequisites": {
     "c1b_draft.prereq.listing_outcomes": "Listing the possible outcomes of one simple experiment, such as one spin of a spinner.",
@@ -30,7 +30,7 @@
       "paragraphs": [
         "A table does the same job as a systematic list, with the order built in. Write the first choices down the side as row headings and the second choices along the top as column headings. Each cell is where one row meets one column, so each cell names exactly one outcome.",
         "To count the outcomes, count the cells. Every row has one cell for each column, so you can count row by row and add the rows together.",
-        "When two groups of people or things overlap, a two-circle diagram helps. Each circle stands for one group. The overlap holds the members who are in both groups, and the space outside both circles holds the members who are in neither. Fill in the overlap first, so that nobody is counted twice."
+        "When two groups of people or things overlap, a Venn diagram helps. It is also called a two-circle diagram. Each circle stands for one group. The overlap holds the members who are in both groups, and the space outside both circles holds the members who are in neither. Fill in the overlap first, so that nobody is counted twice."
       ],
       "keyPoint": "Putting two choices on the two sides of a grid turns listing into counting cells."
     },
@@ -39,25 +39,25 @@
       "paragraphs": [
         "A tree diagram shows choices made one after another. From a starting point, draw one branch for each first choice. From the end of each of those branches, draw one branch for each second choice.",
         "Each path from the start to an end point is one outcome, read as first this, then that. The end points are called leaves. Number the leaves in reading order; the last number is the number of outcomes.",
-        "A tree can grow another level for a third choice: every leaf branches again. This is where trees are most useful, because a table has only two sides."
+        "A tree diagram can grow another level for a third choice: every leaf branches again. This is where tree diagrams are most useful, because a table has only two sides."
       ],
       "keyPoint": "Count the leaves (the ends of the branches), not the branches themselves."
     },
     "s4_sample_spaces": {
-      "heading": "Sample spaces",
+      "heading": "Possibility spaces",
       "paragraphs": [
-        "A sample space is a list of every possible outcome of an experiment, such as spinning two spinners. A sample-space grid is a table of outcomes: the first spinner's results label the rows and the second spinner's results label the columns.",
+        "A possibility space, also called a sample space, is a list of every possible outcome of an experiment, such as spinning two spinners. Its outcomes are mutually exclusive: no two of them can happen at the same time. A possibility-space grid is a table of outcomes: the first spinner's results label the rows and the second spinner's results label the columns.",
         "Write each outcome as a pair in brackets, first result then second. The pair (3,\u00a02) means the first spinner shows 3 and the second spinner shows 2. It is read aloud as 3 then 2.",
-        "Order matters when the two things can be told apart. The pairs (3,\u00a02) and (2,\u00a03) are different outcomes, in different cells of the grid."
+        "The order in a pair matters. The pairs (3,\u00a02) and (2,\u00a03) are different outcomes, in different cells of the grid. Keep the first and the second apart even when the two things look exactly the same, such as two identical coins or two identical dice: call one the first and the other the second. If (3,\u00a02) and (2,\u00a03) were joined into one outcome, the outcomes would no longer be equally likely, and a probability found by counting them would be wrong."
       ],
       "keyPoint": "Label the first thing and the second thing separately, then every outcome is a labelled pair."
     },
     "s5_counting_probability": {
       "heading": "Probability by counting",
       "paragraphs": [
-        "When every outcome in a sample space is equally likely, the probability of an event is the number of outcomes that match the event, out of the total number of outcomes.",
+        "When every outcome in a possibility space is equally likely, the theoretical probability of an event is the number of outcomes that match the event, out of the total number of outcomes. For two spinners, every cell of the grid is equally likely only when two things are both true. Each spinner is fair, so each of its sections is equally likely. The two spins are independent, so the result of one spin does not change the result of the other.",
         "Say it in words first, for example 3 out of 12. Then write it as a fraction, with the number of matching outcomes on top and the total number of outcomes underneath: 3/12.",
-        "Count outcomes, not results. Two spinners can give the same total in several different ways, so the totals are not equally likely, even when every cell of the grid is."
+        "Count outcomes, not results. Two spinners can make some totals in more ways than others, so the totals are not equally likely, even when every cell of the grid is."
       ],
       "keyPoint": "Probability from a sample space is outcomes that match, over all outcomes: counted, not guessed."
     }
@@ -66,22 +66,22 @@
   "workedExamples": {
     "we1_systematic_listing": {
       "title": "Example 1: Listing plantings in a fixed order",
-      "problem": "A community garden will plant one tree and one hedge in a new bed. The tree can be apple, birch or cherry. The hedge can be holly or laurel. List every possible planting and count them.",
+      "problem": "A community garden will plant one kind of flower and one kind of hedge in a new bed. The flower can be aster, bluebell or crocus. The hedge can be holly or laurel. List every possible planting and count them.",
       "steps": [
         {
-          "explanation": "Give each choice a one-letter code. The trees are A, B and C; the hedges are H and L.",
-          "working": "Trees: A, B, C\nHedges: H, L",
-          "workingSpoken": "Trees: A for apple, B for birch, C for cherry. Hedges: H for holly, L for laurel."
+          "explanation": "Give each choice a one-letter code. The flowers are A, B and C; the hedges are H and L.",
+          "working": "Flowers: A, B, C\nHedges: H, L",
+          "workingSpoken": "Flowers: A for aster, B for bluebell, C for crocus. Hedges: H for holly, L for laurel."
         },
         {
-          "explanation": "Fix the first tree, apple, and write it with every hedge in turn. That completes block A.",
+          "explanation": "Fix the first flower, aster, and write it with every hedge in turn. That completes block A.",
           "working": "Block A: AH, AL",
-          "workingSpoken": "Block A: apple with holly, apple with laurel."
+          "workingSpoken": "Block A: aster with holly, aster with laurel."
         },
         {
-          "explanation": "Move on to the next tree and repeat with the same hedges in the same order. Then do the last tree.",
+          "explanation": "Move on to the next flower and repeat with the same hedges in the same order. Then do the last flower.",
           "working": "Block B: BH, BL\nBlock C: CH, CL",
-          "workingSpoken": "Block B: birch with holly, birch with laurel. Block C: cherry with holly, cherry with laurel."
+          "workingSpoken": "Block B: bluebell with holly, bluebell with laurel. Block C: crocus with holly, crocus with laurel."
         },
         {
           "explanation": "Count the finished list block by block. Each block has one entry for each hedge, and no code appears twice.",
@@ -90,21 +90,21 @@
         }
       ],
       "answer": "6 plantings: AH, AL, BH, BL, CH, CL",
-      "answerSpoken": "6 plantings: apple with holly, apple with laurel, birch with holly, birch with laurel, cherry with holly, cherry with laurel."
+      "answerSpoken": "6 plantings: aster with holly, aster with laurel, bluebell with holly, bluebell with laurel, crocus with holly, crocus with laurel."
     },
     "we2_lists_and_tables": {
       "title": "Example 2: The same plantings in a table",
-      "problem": "Put the garden choices from Example 1 into a table, with the trees as rows and the hedges as columns. Count the cells and check them against the list.",
+      "problem": "Put the garden choices from Example 1 into a table, with the flowers as rows and the hedges as columns. Count the cells and check them against the list.",
       "steps": [
         {
-          "explanation": "Write the trees as row headings and the hedges as column headings.",
+          "explanation": "Write the flowers as row headings and the hedges as column headings.",
           "working": "Rows: A, B, C\nColumns: H, L",
-          "workingSpoken": "Rows: apple, birch, cherry. Columns: holly, laurel."
+          "workingSpoken": "Rows: aster, bluebell, crocus. Columns: holly, laurel."
         },
         {
           "explanation": "Fill each cell with its row code and then its column code, one row at a time.",
           "working": "Row A: AH, AL\nRow B: BH, BL\nRow C: CH, CL",
-          "workingSpoken": "Row A: apple with holly, apple with laurel. Row B: birch with holly, birch with laurel. Row C: cherry with holly, cherry with laurel."
+          "workingSpoken": "Row A: aster with holly, aster with laurel. Row B: bluebell with holly, bluebell with laurel. Row C: crocus with holly, crocus with laurel."
         },
         {
           "explanation": "Count the cells row by row. Every row has one cell for each column.",
@@ -123,7 +123,7 @@
       "problem": "A climbing club has 18 members. 11 members climb indoors, 9 members climb outdoors, and 4 of them climb both indoors and outdoors. How many members climb indoors only, outdoors only, and neither?",
       "steps": [
         {
-          "explanation": "Draw a box for the whole club with two overlapping circles inside it: one circle for indoors and one for outdoors. Start with the overlap, the members in both groups.",
+          "explanation": "Draw a Venn diagram: a box for the whole club with two overlapping circles inside it, one circle for indoors and one for outdoors. Start with the overlap, the members in both groups.",
           "working": "In both: 4"
         },
         {
@@ -150,23 +150,23 @@
       "answer": "Indoors only: 7. Outdoors only: 5. Both: 4. Neither: 2."
     },
     "we3_tree_diagrams": {
-      "title": "Example 4: A tree for the garden",
-      "problem": "Draw a tree diagram for the garden choices from Example 1: first a tree, then a hedge. Then add a third choice, a bench made of wood or stone, and count the outcomes again.",
+      "title": "Example 4: A tree diagram for the garden",
+      "problem": "Draw a tree diagram for the garden choices from Example 1: first a flower, then a hedge. Then add a third choice, a bench made of wood or stone, and count the outcomes again.",
       "steps": [
         {
-          "explanation": "Level 1 is the first choice. From the start, draw one branch for each tree.",
+          "explanation": "Level 1 is the first choice. From the start, draw one branch for each flower.",
           "working": "Level 1: A, B, C",
-          "workingSpoken": "Level 1: apple, birch, cherry."
+          "workingSpoken": "Level 1: aster, bluebell, crocus."
         },
         {
           "explanation": "Level 2 is the second choice. From the end of every level 1 branch, draw one branch for each hedge.",
           "working": "From A: H, L\nFrom B: H, L\nFrom C: H, L",
-          "workingSpoken": "From apple: holly, laurel. From birch: holly, laurel. From cherry: holly, laurel."
+          "workingSpoken": "From aster: holly, laurel. From bluebell: holly, laurel. From crocus: holly, laurel."
         },
         {
-          "explanation": "Number the leaves, the ends of the level 2 branches, in reading order. Each leaf is one path: first a tree, then a hedge.",
+          "explanation": "Number the leaves, the ends of the level 2 branches, in reading order. Each leaf is one path: first a flower, then a hedge.",
           "working": "Leaves: 1 AH, 2 AL, 3 BH, 4 BL, 5 CH, 6 CL",
-          "workingSpoken": "Leaf 1: apple then holly. Leaf 2: apple then laurel. Leaf 3: birch then holly. Leaf 4: birch then laurel. Leaf 5: cherry then holly. Leaf 6: cherry then laurel."
+          "workingSpoken": "Leaf 1: aster then holly. Leaf 2: aster then laurel. Leaf 3: bluebell then holly. Leaf 4: bluebell then laurel. Leaf 5: crocus then holly. Leaf 6: crocus then laurel."
         },
         {
           "explanation": "Count leaves, not branches. Counting every branch would give 9, but there are only 6 outcomes. The 6 leaves match the 6 cells of the table in Example 2.",
@@ -181,14 +181,14 @@
         {
           "explanation": "Number the new leaves in reading order. They match a fix-and-vary list in which each planting code gets a W ending and then an S ending. Count them in twos.",
           "working": "AHW, AHS, ALW, ALS, BHW, BHS, BLW, BLS, CHW, CHS, CLW, CLS\nIn twos: 2, 4, 6, 8, 10, 12",
-          "workingSpoken": "apple holly wood, apple holly stone, apple laurel wood, apple laurel stone, birch holly wood, birch holly stone, birch laurel wood, birch laurel stone, cherry holly wood, cherry holly stone, cherry laurel wood, cherry laurel stone. Counting in twos: 2, 4, 6, 8, 10, 12."
+          "workingSpoken": "aster holly wood, aster holly stone, aster laurel wood, aster laurel stone, bluebell holly wood, bluebell holly stone, bluebell laurel wood, bluebell laurel stone, crocus holly wood, crocus holly stone, crocus laurel wood, crocus laurel stone. Counting in twos: 2, 4, 6, 8, 10, 12."
         }
       ],
-      "answer": "6 outcomes for a tree and a hedge; 12 outcomes once the bench is added."
+      "answer": "6 outcomes for a flower and a hedge; 12 outcomes once the bench is added."
     },
     "we4_sample_spaces": {
-      "title": "Example 5: A sample space for two spinners",
-      "problem": "A games club is testing two fair spinners. The first spinner has 3 equal sections numbered 1 to 3. The second spinner has 4 equal sections numbered 1 to 4. Build the sample space for spinning the first spinner and then the second.",
+      "title": "Example 5: A possibility space for two spinners",
+      "problem": "A games club is testing two fair spinners. The first spinner has 3 equal sections numbered 1 to 3. The second spinner has 4 equal sections numbered 1 to 4. The spinners are spun separately, so the result of one does not affect the other. Build the possibility space for spinning the first spinner and then the second.",
       "steps": [
         {
           "explanation": "Label the rows with the first spinner's results and the columns with the second spinner's results.",
@@ -210,15 +210,15 @@
           "workingSpoken": "3 then 2: row 3, column 2. 2 then 3: row 2, column 3. 4 then 1: not possible."
         }
       ],
-      "answer": "12 equally likely outcomes, each an ordered pair such as (3, 2).",
-      "answerSpoken": "12 equally likely outcomes, each an ordered pair such as 3 then 2."
+      "answer": "12 equally likely outcomes, each an ordered pair such as (3, 2). They are equally likely because each spinner is fair and one spin does not change the other.",
+      "answerSpoken": "12 equally likely outcomes, each an ordered pair such as 3 then 2. They are equally likely because each spinner is fair and one spin does not change the other."
     },
     "we5_counting_probability": {
       "title": "Example 6: Probability from the spinner grid",
-      "problem": "Use the sample space from Example 5. What is the probability that the two numbers add up to 5?",
+      "problem": "Use the possibility space from Example 5. What is the probability that the two numbers add up to 5?",
       "steps": [
         {
-          "explanation": "Both spinners are fair, so every cell of the grid is equally likely. Count all the cells.",
+          "explanation": "Each spinner is fair, so each of its sections is equally likely. The two spins are independent: the result of one does not change the other. Fair spinners and independent spins together make every cell of the grid equally likely. Count all the cells.",
           "working": "All outcomes: 12"
         },
         {

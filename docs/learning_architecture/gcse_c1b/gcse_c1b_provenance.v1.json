@@ -27,11 +27,14 @@
     "accessibleDescriptions": "The blueprint accessible descriptions are reused verbatim in the diagram specs, as required by the C1A contract.",
     "nothingElse": "Every explanation, setting, number set and worked example is new."
   },
-  "originalityStatement": "Every setting (a community garden choosing a tree, a hedge and a bench; a climbing club; a games club testing a 3-section and a 4-section spinner), every number set and every sentence was written for this draft. None is copied or adapted from a specification, board example, past paper, mark scheme or textbook. Small whole numbers and everyday settings can coincide with published material by chance; an educator similarity check is requested (review item R-7) and no claim of approval is made.",
+  "originalityStatement": "Every setting (a community garden choosing a flower, a hedge and a bench; a climbing club; a games club testing a 3-section and a 4-section spinner), every number set and every sentence was written for this draft. None is copied or adapted from a specification, board example, past paper, mark scheme or textbook. Small whole numbers and everyday settings can coincide with published material by chance; an educator similarity check is requested (review item R-7) and no claim of approval is made.",
   "contexts": [
-    {"id": "garden", "used": ["we1_systematic_listing", "we2_lists_and_tables", "we3_tree_diagrams"], "numbers": "3 trees (apple, birch, cherry), 2 hedges (holly, laurel), 2 bench materials (wood, stone)"},
+    {"id": "garden", "used": ["we1_systematic_listing", "we2_lists_and_tables", "we3_tree_diagrams"], "numbers": "3 flowers (aster, bluebell, crocus), 2 hedges (holly, laurel), 2 bench materials (wood, stone)"},
     {"id": "climbing_club", "used": ["we2b_two_circle_counting"], "numbers": "18 members, 11 indoors, 9 outdoors, 4 both"},
-    {"id": "spinners", "used": ["we4_sample_spaces", "we5_counting_probability", "we5b_unequal_totals"], "numbers": "fair spinners with 3 and 4 equal sections numbered from 1; events: total of 5, total of 4"}
+    {"id": "spinners", "used": ["we4_sample_spaces", "we5_counting_probability", "we5b_unequal_totals"], "numbers": "fair spinners with 3 and 4 equal sections numbered from 1, spun independently; events: total of 5, total of 4"}
+  ],
+  "revisions": [
+    {"id": "gcse_c1g_teaching_accuracy", "date": "2026-12-06", "author": "Claude (AI draft), as for the original draft", "basis": "MI-P6C audit (lab commit 5faa424): findings C-1, C-2, A-4, TQ-1, TQ-10", "summary": "Corrected the order-versus-probability explanation (identical-looking objects are still labelled first and second); stated that equally likely grid cells need fair spinners and independent spins; aligned terms with DOC-0003/DOC-0002 (possibility space, Venn diagram, mutually exclusive, theoretical probability) while keeping sample space and two-circle diagram as synonyms; renamed the garden first choice from a tree (apple, birch, cherry) to a flower (aster, bluebell, crocus) so that tree means only a tree diagram; made the reason the totals are not equally likely exact. Every number, code, answer and structure field is unchanged.", "original": true}
   ],
   "workedExamples": [
     {"id": "we1_systematic_listing", "objectiveId": "gcse_counting.systematic_listing", "blueprintRef": "4.1", "concept": "fix-and-vary listing", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true},

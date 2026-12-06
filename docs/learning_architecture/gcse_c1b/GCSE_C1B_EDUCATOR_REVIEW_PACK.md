@@ -18,11 +18,19 @@ Each SHA-256 is computed over the file with LF line endings.
 | File | SHA-256 |
 |---|---|
 | `gcse_ks4_counting_foundations.draft.json` (structure) | `991919806b4737e1aa94d4837771344c3de9f3a3bf76644458f9f1d9b9edae4d` |
-| `gcse_ks4_counting_foundations.draft.en-GB.json` (text) | `5cbbcd6f24b2b6c5bbcaf0329b5e4d6fde3a6fcacc0b30d2df36ca7617a413e3` |
-| `gcse_c1b_diagram_specs.draft.v1.json` | `e0c0a317c9db7cb77029a24aee70c1ca0f6ac70b499755f1348e8b85e139a385` |
-| `gcse_c1b_provenance.v1.json` | `b527cedf8c9ab12da52e313383f530bfc1cb61d7a52f657c95bc611d805e4ce1` |
+| `gcse_ks4_counting_foundations.draft.en-GB.json` (text) | `2826b5b763d44066affac716ac303f5407054d4718a61d6129eec8e9129f98bf` |
+| `gcse_c1b_diagram_specs.draft.v1.json` | `b2ad0622e2a8733ddd700b6bf5eee6db3e3fdb4d65ba512e23cbd35b890accac` |
+| `gcse_c1b_provenance.v1.json` | `3a60b1fedfec91c618b192d2d68dc6dc12cab5b1a2feccf4fe5e3272a5847dde` |
 
-The app's lesson content hash for this draft is `50d1fb83a24d0f71c7c74270964c949f90545d61fd1b881bb517e14d0faf5033`. An approval record would have to name this hash.
+The app's lesson content hash for this draft is `e8f9fddb422ebf2a82d946e475776dca7ff017e2e597057ec5974582316c2459`. An approval record would have to name this hash.
+
+**Revised by GCSE-C1G (2026-12-06).** The text, diagram specs and provenance were corrected for MI-P6C findings C-1 and C-2, with terminology and the garden setting aligned. The structure file is unchanged, and so is every number, code and answer. The before-and-after wording is in `../GCSE_C1G_TEACHING_ACCURACY_CORRECTIONS.md`. The superseded C1B hashes, kept so that no review is matched to the wrong text, are:
+- text `5cbbcd6f24b2b6c5bbcaf0329b5e4d6fde3a6fcacc0b30d2df36ca7617a413e3`;
+- diagram specs `e0c0a317c9db7cb77029a24aee70c1ca0f6ac70b499755f1348e8b85e139a385`;
+- provenance `b527cedf8c9ab12da52e313383f530bfc1cb61d7a52f657c95bc611d805e4ce1`;
+- lesson content hash `50d1fb83a24d0f71c7c74270964c949f90545d61fd1b881bb517e14d0faf5033`.
+
+No review had been recorded against them: every checklist field below was blank before this revision and is still blank.
 
 There is a readable copy of every section and example in `../GCSE_C1B_COUNTING_LESSON_CONTENT.md`.
 
@@ -30,10 +38,10 @@ There is a readable copy of every section and example in `../GCSE_C1B_COUNTING_L
 
 | Learn section | Worked examples | Misconceptions addressed |
 |---|---|---|
-| 1. Listing outcomes systematically | Example 1: listing plantings in a fixed order (3 trees, 2 hedges, 6 outcomes) | MC-MISS, MC-DOUBLE |
+| 1. Listing outcomes systematically | Example 1: listing plantings in a fixed order (3 flowers, 2 hedges, 6 outcomes) | MC-MISS, MC-DOUBLE |
 | 2. Organised lists and tables | Example 2: the same plantings in a table (6 cells, matched to the list); Example 3: two overlapping groups (climbing club: 18, 11, 9, 4 → 7, 5, 4, 2) | MC-DOUBLE |
-| 3. Tree diagrams | Example 4: a tree for the garden (6 leaves, not 9 branches); a third level for a bench (12 leaves) | MC-TREE-LEAF |
-| 4. Sample spaces | Example 5: two fair spinners with 3 and 4 sections (12 ordered pairs; 3 then 2 and 2 then 3 are different; 4 then 1 is impossible) | MC-ORDER |
+| 3. Tree diagrams | Example 4: a tree diagram for the garden (6 leaves, not 9 branches); a third level for a bench (12 leaves) | MC-TREE-LEAF |
+| 4. Possibility spaces (sample spaces) | Example 5: two fair, independently spun spinners with 3 and 4 sections (12 ordered pairs; 3 then 2 and 2 then 3 are different; 4 then 1 is impossible) | MC-ORDER |
 | 5. Probability by counting | Example 6: P(total of 5) = 3 out of 12 = 3/12 = 1/4; Example 7: the claim "6 totals, so 1 out of 6" checked by counting (total of 4: 3/12, not 2/12) | MC-ORDER, MC-EQLIKELY |
 
 ## 3. Educator checklist (blueprint section 7)
@@ -57,7 +65,7 @@ There is a readable copy of every section and example in `../GCSE_C1B_COUNTING_L
 | R-5 | Fraction simplification | Examples 6 and 7 simplify 3/12 to 1/4. Keep it, or stop at 3/12? |
 | R-6 | Implicit product rule | Example 4 says "each old leaf becomes 2 new leaves" and counts the 12 leaves in twos. Example 5 counts cells as 4 + 4 + 4. Do these stay clear of teaching the product rule (E-1)? |
 | R-7 | Originality | The settings and numbers were written for this draft. Please flag any example that closely resembles a textbook, specification or past-paper item you know. |
-| R-8 | Spoken forms | Planting codes are spoken with "with" (apple with holly). Ordered pairs and tree paths are spoken with "then". Is this distinction right? |
+| R-8 | Spoken forms | Planting codes are spoken with "with" (aster with holly). Ordered pairs and tree paths are spoken with "then". Is this distinction right? |
 | R-9 | Prerequisites | The two prerequisite statements are draft wording and are not linked to curriculum IDs. |
 | R-10 | Accessibility | See `GCSE_C1B_ACCESSIBILITY_NOTES.md`, especially gap G-5 and the device checks not yet done. |
 

@@ -45,17 +45,17 @@ Draft curriculum fields:
 | `s1_systematic_listing` | Listing outcomes systematically | A fixed order means nothing is missed and nothing is counted twice. |
 | `s2_lists_and_tables` | Organised lists and tables | Putting two choices on the two sides of a grid turns listing into counting cells. |
 | `s3_tree_diagrams` | Tree diagrams | Count the leaves (the ends of the branches), not the branches themselves. |
-| `s4_sample_spaces` | Sample spaces | Label the first thing and the second thing separately, then every outcome is a labelled pair. |
+| `s4_sample_spaces` | Possibility spaces | Label the first thing and the second thing separately, then every outcome is a labelled pair. |
 | `s5_counting_probability` | Probability by counting | Probability from a sample space is outcomes that match, over all outcomes: counted, not guessed. |
 
 Each section has three short paragraphs. Each section moves from a concrete situation to the representation:
 - making two choices, then the fixed-order rule;
 - a table with built-in order, then counting cells, then two circles for overlapping groups;
 - branches one after another, then leaves, then a third level;
-- spinning two spinners, then ordered pairs, then order mattering;
-- equally likely outcomes, then words before fractions, then totals not being equally likely.
+- spinning two spinners, then ordered pairs, then order mattering (even for identical-looking objects);
+- equally likely outcomes (fair spinners, independent spins), then words before fractions, then totals not being equally likely.
 
-The full text is in the en-GB asset.
+The full text is in the en-GB asset. GCSE-C1G revised the wording for MI-P6C findings C-1 and C-2 and aligned the terms (see `GCSE_C1G_TEACHING_ACCURACY_CORRECTIONS.md`); every number below is unchanged.
 
 ## 3. Worked-example specifications
 
@@ -64,11 +64,11 @@ All counts below are recomputed from first principles by `test/gcse_c1b_counting
 
 | Id | Objective | Setting and numbers | Steps | Result | Check data (`kind`) |
 |---|---|---|---|---|---|
-| `we1_systematic_listing` (Example 1) | systematic_listing | Garden: tree A/B/C (apple, birch, cherry), hedge H/L (holly, laurel) | codes → block A → blocks B, C → 2 + 2 + 2 = 6 | 6: AH, AL, BH, BL, CH, CL | `fix_and_vary_list` |
-| `we2_lists_and_tables` (Example 2) | lists_and_tables | Same garden, trees as rows, hedges as columns | headings → cells row by row → 2 + 2 + 2 = 6 cells → match with list | 6, the same as the list | `table_cells` |
+| `we1_systematic_listing` (Example 1) | systematic_listing | Garden: flower A/B/C (aster, bluebell, crocus), hedge H/L (holly, laurel) | codes → block A → blocks B, C → 2 + 2 + 2 = 6 | 6: AH, AL, BH, BL, CH, CL | `fix_and_vary_list` |
+| `we2_lists_and_tables` (Example 2) | lists_and_tables | Same garden, flowers as rows, hedges as columns | headings → cells row by row → 2 + 2 + 2 = 6 cells → match with list | 6, the same as the list | `table_cells` |
 | `we2b_two_circle_counting` (Example 3) | lists_and_tables | Climbing club: 18 members, 11 indoors, 9 outdoors, 4 both | overlap 4 → 11 − 4 = 7 → 9 − 4 = 5 → either 16, neither 2 → check 18 (11 + 9 = 20 double-counts) | 7 / 5 / 4 / 2 | `two_circle_regions` |
 | `we3_tree_diagrams` (Example 4) | tree_diagrams | Same garden, then a bench W/S (wood, stone) | level 1 → level 2 → leaves 1–6 → 9 branches is not the count → level 3 → 12 leaves, counted in twos | 6, then 12 | `tree_leaves` |
-| `we4_sample_spaces` (Example 5) | sample_spaces | Two fair spinners, 1–3 and 1–4 | headings → 12 pairs row by row → 4 + 4 + 4 = 12 → (3, 2) and (2, 3) differ; (4, 1) is impossible | 12 ordered pairs | `sample_space` |
+| `we4_sample_spaces` (Example 5) | sample_spaces | Two fair spinners, 1–3 and 1–4, spun independently | headings → 12 pairs row by row → 4 + 4 + 4 = 12 → (3, 2) and (2, 3) differ; (4, 1) is impossible | 12 ordered pairs | `sample_space` |
 | `we5_counting_probability` (Example 6) | counting_probability | Example 5 space; event: total of 5 | 12 cells → mark (1, 4), (2, 3), (3, 2) → 3 → "3 out of 12", P(event) = 3/12 → 1/4 | 3/12 = 1/4 | `probability_by_counting` |
 | `we5b_unequal_totals` (Example 7) | counting_probability | Example 5 space; the claim "6 totals so 1 out of 6" | totals 2–7 → cells per total 1, 2, 3, 3, 2, 1 → sum 12 → total 4: 3/12 = 1/4 → claim 1/6 = 2/12 | the claim is wrong | `unequal_totals` |
 

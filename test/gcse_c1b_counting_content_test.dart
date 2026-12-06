@@ -443,15 +443,27 @@ void main() {
         'npr',
         'complement',
         'without replacement',
-        'independent',
+        'dependent events',
         'higher tier',
         'foundation tier',
         'grade ',
       ];
+      // GCSE-C1G (MI-P6C C-2): "independent" may appear only where the lesson
+      // states the assumption behind equally likely grid cells, and always
+      // with its plain-language meaning. Combined-event probability (P8)
+      // stays out: the multiplication and "product" bans above still apply.
+      const independenceAllowed = {
+        's5_counting_probability paragraph',
+        'we5_counting_probability step explanation',
+      };
       for (final (where, text) in learnerStrings()) {
         final lower = text.toLowerCase();
         for (final b in banned) {
           expect(lower.contains(b), isFalse, reason: '"$b" in $where');
+        }
+        if (lower.contains('independent')) {
+          expect(independenceAllowed, contains(where), reason: where);
+          expect(lower, contains('does not change'), reason: where);
         }
         expect(RegExp(r'\d!').hasMatch(text), isFalse, reason: where);
         expect(RegExp(r"\b[A-Z]'").hasMatch(text), isFalse,

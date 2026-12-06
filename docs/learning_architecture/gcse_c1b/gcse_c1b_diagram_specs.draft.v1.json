@@ -17,7 +17,7 @@
       "kind": "ordered_list_blocks",
       "blueprintRef": "4.1",
       "blueprintDescription": "a list grouped into blocks; each block starts a new first choice and lists every second choice once.",
-      "instanceDescription": "Three blocks. Block A: apple with holly, apple with laurel. Block B: birch with holly, birch with laurel. Block C: cherry with holly, cherry with laurel. 6 plantings in all.",
+      "instanceDescription": "Three blocks. Block A: aster with holly, aster with laurel. Block B: bluebell with holly, bluebell with laurel. Block C: crocus with holly, crocus with laurel. 6 plantings in all.",
       "readingOrder": ["block A", "block B", "block C", "count"],
       "linearTextIn": ["step 2 working", "step 3 working"]
     },
@@ -27,7 +27,7 @@
       "kind": "grid",
       "blueprintRef": "4.2",
       "blueprintDescription": "a table; the row and column headings are the two choices; each cell names one outcome.",
-      "instanceDescription": "A table with 3 rows, apple, birch and cherry, and 2 columns, holly and laurel. Row by row, the cells are: AH, AL; BH, BL; CH, CL. 6 cells.",
+      "instanceDescription": "A table with 3 rows, aster, bluebell and crocus, and 2 columns, holly and laurel. Row by row, the cells are: AH, AL; BH, BL; CH, CL. 6 cells.",
       "readingOrder": ["column headings", "row A", "row B", "row C"],
       "linearTextIn": ["step 1 working", "step 2 working"]
     },
@@ -48,8 +48,8 @@
       "kind": "tree",
       "blueprintRef": "4.3",
       "blueprintDescription": "a tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches.",
-      "instanceDescription": "A tree with 2 levels. Level 1, tree: apple, birch, cherry. Level 2, hedge: holly and laurel from each tree. Leaves in reading order: 1 apple then holly, 2 apple then laurel, 3 birch then holly, 4 birch then laurel, 5 cherry then holly, 6 cherry then laurel.",
-      "readingOrder": ["level 1", "level 2 from apple", "level 2 from birch", "level 2 from cherry", "leaves 1 to 6"],
+      "instanceDescription": "A tree with 2 levels. Level 1, flower: aster, bluebell, crocus. Level 2, hedge: holly and laurel from each flower. Leaves in reading order: 1 aster then holly, 2 aster then laurel, 3 bluebell then holly, 4 bluebell then laurel, 5 crocus then holly, 6 crocus then laurel.",
+      "readingOrder": ["level 1", "level 2 from aster", "level 2 from bluebell", "level 2 from crocus", "leaves 1 to 6"],
       "linearTextIn": ["step 1 working", "step 2 working", "step 3 working"]
     },
     {
@@ -58,7 +58,7 @@
       "kind": "tree",
       "blueprintRef": "4.3",
       "blueprintDescription": "a tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches.",
-      "instanceDescription": "The same tree with a third level, bench: wood and stone from each of the 6 leaves. 12 leaves in reading order, from apple holly wood to cherry laurel stone.",
+      "instanceDescription": "The same tree with a third level, bench: wood and stone from each of the 6 leaves. 12 leaves in reading order, from aster holly wood to crocus laurel stone.",
       "readingOrder": ["level 1", "level 2", "level 3", "leaves 1 to 12"],
       "linearTextIn": ["step 5 working", "step 6 working"]
     },

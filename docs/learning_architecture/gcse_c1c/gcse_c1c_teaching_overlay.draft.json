@@ -7,7 +7,7 @@
     "structure": "docs/learning_architecture/gcse_c1b/gcse_ks4_counting_foundations.draft.json",
     "structureSha256": "991919806b4737e1aa94d4837771344c3de9f3a3bf76644458f9f1d9b9edae4d",
     "text": "docs/learning_architecture/gcse_c1b/gcse_ks4_counting_foundations.draft.en-GB.json",
-    "textSha256": "5cbbcd6f24b2b6c5bbcaf0329b5e4d6fde3a6fcacc0b30d2df36ca7617a413e3"
+    "textSha256": "2826b5b763d44066affac716ac303f5407054d4718a61d6129eec8e9129f98bf"
   },
   "structure": {
     "finish": {"kind": "recap"},
@@ -31,7 +31,7 @@
         "paragraphsSpoken": [
           null,
           "Write each outcome as a pair in brackets, first result then second. The pair 3 then 2 means the first spinner shows 3 and the second spinner shows 2. It is read aloud as 3 then 2.",
-          "Order matters when the two things can be told apart. The pairs 3 then 2 and 2 then 3 are different outcomes, in different cells of the grid."
+          "The order in a pair matters. The pairs 3 then 2 and 2 then 3 are different outcomes, in different cells of the grid. Keep the first and the second apart even when the two things look exactly the same, such as two identical coins or two identical dice: call one the first and the other the second. If 3 then 2 and 2 then 3 were joined into one outcome, the outcomes would no longer be equally likely, and a probability found by counting them would be wrong."
         ]
       },
       "s5_counting_probability": {
@@ -48,18 +48,18 @@
           {
             "kind": "outcome_grid",
             "title": "Table of plantings",
-            "description": "A table; the row and column headings are the two choices; each cell names one outcome. 3 rows for the trees and 2 columns for the hedges: 6 cells.",
-            "rowHeading": "Tree",
+            "description": "A table; the row and column headings are the two choices; each cell names one outcome. 3 rows for the flowers and 2 columns for the hedges: 6 cells.",
+            "rowHeading": "Flower",
             "columnHeading": "Hedge",
             "rows": ["A", "B", "C"],
-            "rowsSpoken": ["apple", "birch", "cherry"],
+            "rowsSpoken": ["aster", "bluebell", "crocus"],
             "columns": ["H", "L"],
             "columnsSpoken": ["holly", "laurel"],
             "cells": [["AH", "AL"], ["BH", "BL"], ["CH", "CL"]],
             "cellsSpoken": [
-              ["apple with holly", "apple with laurel"],
-              ["birch with holly", "birch with laurel"],
-              ["cherry with holly", "cherry with laurel"]
+              ["aster with holly", "aster with laurel"],
+              ["bluebell with holly", "bluebell with laurel"],
+              ["crocus with holly", "crocus with laurel"]
             ]
           }
         ]
@@ -68,7 +68,7 @@
         "diagrams": [
           {
             "kind": "two_circle",
-            "title": "Climbing club in two circles",
+            "title": "Climbing club Venn diagram",
             "description": "Two overlapping circles; outside, each circle's part, then the overlap. A box for the whole club holds a circle for indoors on the left and a circle for outdoors on the right.",
             "wholeLabel": "Whole club",
             "firstLabel": "Left circle: climbs indoors",
@@ -90,10 +90,10 @@
         "diagrams": [
           {
             "kind": "tree",
-            "title": "Tree for a tree and a hedge",
+            "title": "Tree diagram for a flower and a hedge",
             "description": "A tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches. 6 leaves.",
             "levels": [
-              {"name": "Tree", "options": ["A", "B", "C"], "optionsSpoken": ["apple", "birch", "cherry"]},
+              {"name": "Flower", "options": ["A", "B", "C"], "optionsSpoken": ["aster", "bluebell", "crocus"]},
               {"name": "Hedge", "options": ["H", "L"], "optionsSpoken": ["holly", "laurel"]}
             ],
             "leafLabel": "Leaf",
@@ -101,10 +101,10 @@
           },
           {
             "kind": "tree",
-            "title": "Tree with a bench added",
+            "title": "Tree diagram with a bench added",
             "description": "A tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches. A third level for the bench gives 12 leaves.",
             "levels": [
-              {"name": "Tree", "options": ["A", "B", "C"], "optionsSpoken": ["apple", "birch", "cherry"]},
+              {"name": "Flower", "options": ["A", "B", "C"], "optionsSpoken": ["aster", "bluebell", "crocus"]},
               {"name": "Hedge", "options": ["H", "L"], "optionsSpoken": ["holly", "laurel"]},
               {"name": "Bench", "options": ["W", "S"], "optionsSpoken": ["wood", "stone"]}
             ],
@@ -117,7 +117,7 @@
         "diagrams": [
           {
             "kind": "outcome_grid",
-            "title": "Sample space for two spinners",
+            "title": "Possibility space for two spinners",
             "description": "A grid of outcome pairs; the row value is read first, then the column value. 3 rows for the first spinner and 4 columns for the second: 12 cells.",
             "rowHeading": "First spinner",
             "columnHeading": "Second spinner",

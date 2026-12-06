@@ -263,9 +263,11 @@ void main() {
           .firstWhere((e) => e.id == 'we3_tree_diagrams')
           .diagrams
           .first as LessonTree;
-      expect(t.reading, contains('1. Tree: apple, birch, cherry.'));
-      expect(t.reading, contains('Leaf 1: apple then holly.'));
-      expect(t.reading, endsWith('Leaf 6: cherry then laurel.'));
+      // GCSE-C1G: the garden's first choice is a flower, so "tree" only
+      // ever names the diagram.
+      expect(t.reading, contains('1. Flower: aster, bluebell, crocus.'));
+      expect(t.reading, contains('Leaf 1: aster then holly.'));
+      expect(t.reading, endsWith('Leaf 6: crocus then laurel.'));
     });
 
     test('two circles: outside, each circle, then the overlap', () {
