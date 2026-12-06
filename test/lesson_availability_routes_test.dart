@@ -212,6 +212,12 @@ void main() {
         openers.add(p);
       }
     }
-    expect(openers, ['lib/screens/topics/topic_learning_hub_screen.dart']);
+    // GCSE-C1D: the isolated UAT launcher also opens a lesson route (still
+    // through the gated LessonLoader). It is unreachable from lib/main.dart;
+    // test/gcse_c1d_isolated_uat_test.dart enforces that.
+    expect(openers..sort(), [
+      'lib/screens/topics/topic_learning_hub_screen.dart',
+      'lib/uat/gcse_c1d/gcse_c1d_uat_app.dart',
+    ]);
   });
 }
