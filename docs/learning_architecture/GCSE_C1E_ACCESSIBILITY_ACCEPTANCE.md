@@ -3,7 +3,12 @@
 **Status:**
 - The primary-button contrast defect (F-C1D-1) is fixed with a shared theme-token change.
 - Host accessibility of the isolated GCSE Counting UAT journey is verified for both review alternatives.
-- Pixel: **NOT TESTED**. Another session was using the device (section 5).
+- Pixel: at first **NOT TESTED**, because another session was using the device (section 5). The later physical-device
+  pass on 2026-12-06 is recorded in `GCSE_C1E_DEVICE_ACCEPTANCE_APPENDIX.md`:
+  - every adb-driven check passed;
+  - TalkBack T1 to T3 passed, as reported by the owner;
+  - TalkBack T4 and T5 are NOT CONFIRMED;
+  - Switch Access is NOT TESTED.
 - Educational acceptance: **NO-GO**. Public release: **NO-GO**.
 
 GCSE-C1E builds on C1D (`23d3489`) → C1C (`ba05744`) → C1B (`9e5e217`) → C1A (`39e2898`), from the shared baseline
@@ -124,7 +129,10 @@ The C1D journey test also now asserts `textContrastGuideline` on the launcher, L
 
 ## 5. Physical device
 
-**NOT TESTED.**
+> **Update, 2026-12-06:** the Pixel pass this section was waiting for has been done. See
+> `GCSE_C1E_DEVICE_ACCEPTANCE_APPENDIX.md`. The text below records the original session.
+
+**NOT TESTED** (original session).
 - 15:05: another session ran an inventory of `illicitwhispers` app builds and a model file. My C1D device testing stopped
   at that point.
 - 15:34: the device was quiet.
@@ -192,6 +200,6 @@ New design-owner items:
 - **Further UAT: GO**, for the isolated `.c1duat` build on the Pixel once it is free. Host accessibility, contrast and
   isolation are verified, so the next useful evidence is the physical journey and a genuine TalkBack and Switch Access
   pass.
-- **Merge into shared branches: NOT YET.** It waits for the device pass and the design owner's confirmation of the
+- **Merge into shared branches: NOT YET.** It waits for a confirmed Finish under TalkBack (appendix T4 and T5) and the design owner's confirmation of the
   token change, which affects every primary button in the app.
 - **Educational acceptance: NO-GO. Public release: NO-GO.**
