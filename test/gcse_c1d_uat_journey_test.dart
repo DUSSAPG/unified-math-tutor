@@ -107,9 +107,8 @@ void main() {
         tester, find.text('Viewed: 0. Completed: 0. Other records: 0.'));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    // textContrastGuideline is not asserted: the app-wide primary button
-    // (brand blue on white, 3.73:1) fails it in every lesson screen. That
-    // is a pre-existing theme finding, reported in the C1D document.
+    // GCSE-C1E: restored after the primary-button token fix (was 3.73:1).
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
@@ -129,6 +128,7 @@ void main() {
       expect(find.byType(LessonScreen), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
       expect(recordTypes(), ['lesson_viewed']);
 
       // Worked examples: exactly the profile's examples, in order.
@@ -155,6 +155,7 @@ void main() {
       }
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
 
       // Back from Worked examples returns to Learn, and forward again.
       await lesson.tapAndSettle(tester, find.byTooltip('Back').first);
@@ -169,6 +170,7 @@ void main() {
       expect(recordTypes(), ['lesson_viewed']);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
 
       // Finish records completion and returns to Learn.
       await tapKey(tester, 'lessonFinishButton');

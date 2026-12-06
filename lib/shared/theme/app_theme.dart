@@ -204,6 +204,16 @@ extension AppThemeContext on BuildContext {
       Theme.of(this).extension<AppLabColors>() ?? AppTheme._darkLabColors;
 }
 
+/// GCSE-C1E: a 3 dp ring in the primary text colour while a primary button
+/// has keyboard or Switch Access focus (WCAG 2.4.7), in addition to the
+/// focus overlay. Null (no border) otherwise, as before.
+WidgetStateProperty<BorderSide?> _primaryFocusRing(AppSemanticColors s) =>
+    WidgetStateProperty.resolveWith((states) =>
+        states.contains(WidgetState.focused) &&
+                !states.contains(WidgetState.disabled)
+            ? BorderSide(color: s.primaryText, width: 3)
+            : null);
+
 class AppTheme {
   AppTheme._();
 
@@ -230,7 +240,11 @@ class AppTheme {
     tertiaryText: _darkDim,
     divider: _darkDivider,
     primaryAction: _brandBlue,
-    onPrimaryAction: Colors.white,
+    // GCSE-C1E: white on the brand blue is 3.73:1; the brand navy is 5.05:1
+    // (Material 3's dark-scheme convention: dark text on a light primary).
+    // The blue itself is kept, so its use as text/icon on the dark
+    // surfaces stays at 5.05:1 rather than dropping below 4.5:1.
+    onPrimaryAction: _darkBackground,
     accent: _darkAccent,
     success: _darkSuccess,
     warning: _darkWarning,
@@ -266,6 +280,12 @@ class AppTheme {
   // Darker than the dark theme's 0xFF5B8EFF — that value's contrast against
   // a pale background is too low for text/icon use (contrast-tested).
   static const _lightAccent = Color(0xFF2A56C4);
+  // GCSE-C1E: the brand blue (0xFF3D7EFF) under white text is 3.73:1, below
+  // WCAG 1.4.3's 4.5:1 for normal text. Same hue (220°) and saturation,
+  // lower lightness: white text 5.80:1 (4.94:1 under the pressed overlay),
+  // and as text on the light surfaces 4.62–5.13:1 (contrast-tested in
+  // test/primary_action_contrast_test.dart).
+  static const _lightPrimaryAction = Color(0xFF0053FA);
   static const _lightSuccess = Color(0xFF1E8E3E);
   static const _lightWarning = Color(0xFFAD5700);
   static const _lightError = Color(0xFFC62828);
@@ -286,7 +306,7 @@ class AppTheme {
           secondaryText: _lightSecondaryText,
           tertiaryText: _lightDim,
           divider: _lightDivider,
-          primaryAction: _brandBlue,
+          primaryAction: _lightPrimaryAction,
           onPrimaryAction: Colors.white,
           accent: _lightAccent,
           success: _lightSuccess,
@@ -401,6 +421,10 @@ class AppTheme {
           foregroundColor: semantic.onPrimaryAction,
           disabledBackgroundColor: disabledBg,
           disabledForegroundColor: dim,
+          // GCSE-C1E: pressed/hovered/focused overlays lighten the fill in
+          // both themes, so text contrast never drops below 4.5:1 in any
+          // interactive state.
+          overlayColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -409,7 +433,7 @@ class AppTheme {
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
-        ),
+        ).copyWith(side: _primaryFocusRing(semantic)),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -417,6 +441,10 @@ class AppTheme {
           foregroundColor: semantic.onPrimaryAction,
           disabledBackgroundColor: disabledBg,
           disabledForegroundColor: dim,
+          // GCSE-C1E: pressed/hovered/focused overlays lighten the fill in
+          // both themes, so text contrast never drops below 4.5:1 in any
+          // interactive state.
+          overlayColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -425,7 +453,7 @@ class AppTheme {
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
-        ),
+        ).copyWith(side: _primaryFocusRing(semantic)),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: semantic.primaryAction),
