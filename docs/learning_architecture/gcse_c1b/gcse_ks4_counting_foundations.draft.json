@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "gcse_ks4_counting_foundations",
+  "contentVersion": 1,
+  "reviewStatus": "pending_educational_review",
+  "curriculumMapping": "england_national_curriculum",
+  "topicId": "statistics_probability",
+  "stage": "KS4",
+  "curriculumObjectiveIds": ["c1b_draft.not_a_curriculum_mapping"],
+  "curriculumObjectiveIdAuthority": "app_internal",
+  "curriculumCoverage": {"c1b_draft.not_a_curriculum_mapping": "partial"},
+  "provenance": {
+    "authorship": "original_draft_pending_educational_review",
+    "sources": [],
+    "note": "GCSE-C1B draft. Original wording, numbers and settings written for this lesson from the concepts in lab blueprint GCSE-C0 (sha256 2ec274fc…). Not copied or adapted from any textbook, specification, board example, past paper or mark scheme. The single curriculum ID is a draft marker, not a curriculum mapping (gap G-2). Not shipped; not educationally approved."
+  },
+  "objectives": [
+    {"id": "gcse_counting.systematic_listing", "curriculumObjectiveId": "c1b_draft.not_a_curriculum_mapping"},
+    {"id": "gcse_counting.lists_and_tables", "curriculumObjectiveId": "c1b_draft.not_a_curriculum_mapping"},
+    {"id": "gcse_counting.tree_diagrams", "curriculumObjectiveId": "c1b_draft.not_a_curriculum_mapping"},
+    {"id": "gcse_counting.sample_spaces", "curriculumObjectiveId": "c1b_draft.not_a_curriculum_mapping"},
+    {"id": "gcse_counting.counting_probability", "curriculumObjectiveId": "c1b_draft.not_a_curriculum_mapping"}
+  ],
+  "prerequisites": [
+    {"id": "c1b_draft.prereq.listing_outcomes"},
+    {"id": "c1b_draft.prereq.equally_likely_probability"}
+  ],
+  "sections": [
+    {"id": "s1_systematic_listing", "objectiveIds": ["gcse_counting.systematic_listing"]},
+    {"id": "s2_lists_and_tables", "objectiveIds": ["gcse_counting.lists_and_tables"]},
+    {"id": "s3_tree_diagrams", "objectiveIds": ["gcse_counting.tree_diagrams"]},
+    {"id": "s4_sample_spaces", "objectiveIds": ["gcse_counting.sample_spaces"]},
+    {"id": "s5_counting_probability", "objectiveIds": ["gcse_counting.counting_probability"]}
+  ],
+  "workedExamples": [
+    {
+      "id": "we1_systematic_listing",
+      "objectiveIds": ["gcse_counting.systematic_listing"],
+      "representation": "text_context",
+      "check": {
+        "kind": "fix_and_vary_list",
+        "first": ["A", "B", "C"],
+        "second": ["H", "L"],
+        "outcomesInOrder": ["AH", "AL", "BH", "BL", "CH", "CL"],
+        "count": 6
+      }
+    },
+    {
+      "id": "we2_lists_and_tables",
+      "objectiveIds": ["gcse_counting.lists_and_tables"],
+      "representation": "diagram",
+      "check": {
+        "kind": "table_cells",
+        "rows": ["A", "B", "C"],
+        "columns": ["H", "L"],
+        "cellsByRow": [["AH", "AL"], ["BH", "BL"], ["CH", "CL"]],
+        "count": 6,
+        "matchesExample": "we1_systematic_listing"
+      }
+    },
+    {
+      "id": "we2b_two_circle_counting",
+      "objectiveIds": ["gcse_counting.lists_and_tables"],
+      "representation": "diagram",
+      "check": {
+        "kind": "two_circle_regions",
+        "whole": 18,
+        "first": 11,
+        "second": 9,
+        "both": 4,
+        "firstOnly": 7,
+        "secondOnly": 5,
+        "either": 16,
+        "neither": 2
+      }
+    },
+    {
+      "id": "we3_tree_diagrams",
+      "objectiveIds": ["gcse_counting.tree_diagrams"],
+      "representation": "diagram",
+      "check": {
+        "kind": "tree_leaves",
+        "levels": [["A", "B", "C"], ["H", "L"], ["W", "S"]],
+        "twoLevelLeaves": ["AH", "AL", "BH", "BL", "CH", "CL"],
+        "twoLevelBranches": 9,
+        "threeLevelLeaves": ["AHW", "AHS", "ALW", "ALS", "BHW", "BHS", "BLW", "BLS", "CHW", "CHS", "CLW", "CLS"],
+        "threeLevelBranches": 21
+      }
+    },
+    {
+      "id": "we4_sample_spaces",
+      "objectiveIds": ["gcse_counting.sample_spaces"],
+      "representation": "diagram",
+      "check": {
+        "kind": "sample_space",
+        "first": [1, 2, 3],
+        "second": [1, 2, 3, 4],
+        "count": 12,
+        "orderContrast": [[3, 2], [2, 3]],
+        "impossiblePair": [4, 1]
+      }
+    },
+    {
+      "id": "we5_counting_probability",
+      "objectiveIds": ["gcse_counting.counting_probability"],
+      "representation": "diagram",
+      "check": {
+        "kind": "probability_by_counting",
+        "space": "we4_sample_spaces",
+        "event": "total_equals",
+        "eventValue": 5,
+        "favourable": [[1, 4], [2, 3], [3, 2]],
+        "total": 12,
+        "asFraction": "3/12",
+        "simplest": "1/4"
+      }
+    },
+    {
+      "id": "we5b_unequal_totals",
+      "objectiveIds": ["gcse_counting.counting_probability"],
+      "representation": "diagram",
+      "check": {
+        "kind": "unequal_totals",
+        "space": "we4_sample_spaces",
+        "cellsPerTotal": {"2": 1, "3": 2, "4": 3, "5": 3, "6": 2, "7": 1},
+        "eventValue": 4,
+        "favourable": [[1, 3], [2, 2], [3, 1]],
+        "total": 12,
+        "claimedProbability": "1/6",
+        "claimedAsTwelfths": "2/12",
+        "asFraction": "3/12",
+        "simplest": "1/4"
+      }
+    }
+  ],
+  "studioLinks": []
+}

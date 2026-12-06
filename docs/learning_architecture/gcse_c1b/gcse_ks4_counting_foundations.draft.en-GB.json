@@ -1,0 +1,279 @@
+{
+  "lessonId": "gcse_ks4_counting_foundations",
+  "locale": "en-GB",
+  "contentVersion": 1,
+  "title": "Counting outcomes",
+  "summary": "List outcomes in a fixed order, organise them in tables, two-circle diagrams and tree diagrams, build sample spaces, and use them to find probabilities by counting.",
+  "objectives": {
+    "gcse_counting.systematic_listing": "List every outcome of two choices in a fixed order, so that none is missed or written twice.",
+    "gcse_counting.lists_and_tables": "Organise outcomes in a table or a two-circle diagram and count them.",
+    "gcse_counting.tree_diagrams": "Draw a tree diagram for two or three choices and count its leaves.",
+    "gcse_counting.sample_spaces": "Build a sample space of ordered pairs for two separate experiments.",
+    "gcse_counting.counting_probability": "Find a probability by counting equally likely outcomes in a sample space."
+  },
+  "prerequisites": {
+    "c1b_draft.prereq.listing_outcomes": "Listing the possible outcomes of one simple experiment, such as one spin of a spinner.",
+    "c1b_draft.prereq.equally_likely_probability": "Writing the probability of an outcome as a fraction when all the outcomes are equally likely."
+  },
+  "sections": {
+    "s1_systematic_listing": {
+      "heading": "Listing outcomes systematically",
+      "paragraphs": [
+        "When you make two choices, one from each of two groups, each finished pair of choices is called an outcome. If you write outcomes down in whatever order they come to mind, it is easy to miss one or to write one twice.",
+        "A systematic list uses a fixed order. Hold your first choice fixed and write it with every second choice in turn. When that block is complete, move on to the next first choice and repeat, keeping the second choices in the same order.",
+        "Short codes help. Give each choice a letter, so that every outcome becomes a short code and the list can be checked block by block."
+      ],
+      "keyPoint": "A fixed order means nothing is missed and nothing is counted twice."
+    },
+    "s2_lists_and_tables": {
+      "heading": "Organised lists and tables",
+      "paragraphs": [
+        "A table does the same job as a systematic list, with the order built in. Write the first choices down the side as row headings and the second choices along the top as column headings. Each cell is where one row meets one column, so each cell names exactly one outcome.",
+        "To count the outcomes, count the cells. Every row has one cell for each column, so you can count row by row and add the rows together.",
+        "When two groups of people or things overlap, a two-circle diagram helps. Each circle stands for one group. The overlap holds the members who are in both groups, and the space outside both circles holds the members who are in neither. Fill in the overlap first, so that nobody is counted twice."
+      ],
+      "keyPoint": "Putting two choices on the two sides of a grid turns listing into counting cells."
+    },
+    "s3_tree_diagrams": {
+      "heading": "Tree diagrams",
+      "paragraphs": [
+        "A tree diagram shows choices made one after another. From a starting point, draw one branch for each first choice. From the end of each of those branches, draw one branch for each second choice.",
+        "Each path from the start to an end point is one outcome, read as first this, then that. The end points are called leaves. Number the leaves in reading order; the last number is the number of outcomes.",
+        "A tree can grow another level for a third choice: every leaf branches again. This is where trees are most useful, because a table has only two sides."
+      ],
+      "keyPoint": "Count the leaves (the ends of the branches), not the branches themselves."
+    },
+    "s4_sample_spaces": {
+      "heading": "Sample spaces",
+      "paragraphs": [
+        "A sample space is a list of every possible outcome of an experiment, such as spinning two spinners. A sample-space grid is a table of outcomes: the first spinner's results label the rows and the second spinner's results label the columns.",
+        "Write each outcome as a pair in brackets, first result then second. The pair (3,\u00a02) means the first spinner shows 3 and the second spinner shows 2. It is read aloud as 3 then 2.",
+        "Order matters when the two things can be told apart. The pairs (3,\u00a02) and (2,\u00a03) are different outcomes, in different cells of the grid."
+      ],
+      "keyPoint": "Label the first thing and the second thing separately, then every outcome is a labelled pair."
+    },
+    "s5_counting_probability": {
+      "heading": "Probability by counting",
+      "paragraphs": [
+        "When every outcome in a sample space is equally likely, the probability of an event is the number of outcomes that match the event, out of the total number of outcomes.",
+        "Say it in words first, for example 3 out of 12. Then write it as a fraction, with the number of matching outcomes on top and the total number of outcomes underneath: 3/12.",
+        "Count outcomes, not results. Two spinners can give the same total in several different ways, so the totals are not equally likely, even when every cell of the grid is."
+      ],
+      "keyPoint": "Probability from a sample space is outcomes that match, over all outcomes: counted, not guessed."
+    }
+  },
+  "studioLinks": {},
+  "workedExamples": {
+    "we1_systematic_listing": {
+      "title": "Example 1: Listing plantings in a fixed order",
+      "problem": "A community garden will plant one tree and one hedge in a new bed. The tree can be apple, birch or cherry. The hedge can be holly or laurel. List every possible planting and count them.",
+      "steps": [
+        {
+          "explanation": "Give each choice a one-letter code. The trees are A, B and C; the hedges are H and L.",
+          "working": "Trees: A, B, C\nHedges: H, L",
+          "workingSpoken": "Trees: A for apple, B for birch, C for cherry. Hedges: H for holly, L for laurel."
+        },
+        {
+          "explanation": "Fix the first tree, apple, and write it with every hedge in turn. That completes block A.",
+          "working": "Block A: AH, AL",
+          "workingSpoken": "Block A: apple with holly, apple with laurel."
+        },
+        {
+          "explanation": "Move on to the next tree and repeat with the same hedges in the same order. Then do the last tree.",
+          "working": "Block B: BH, BL\nBlock C: CH, CL",
+          "workingSpoken": "Block B: birch with holly, birch with laurel. Block C: cherry with holly, cherry with laurel."
+        },
+        {
+          "explanation": "Count the finished list block by block. Each block has one entry for each hedge, and no code appears twice.",
+          "working": "2 + 2 + 2 = 6",
+          "workingSpoken": "2 plus 2 plus 2 equals 6."
+        }
+      ],
+      "answer": "6 plantings: AH, AL, BH, BL, CH, CL",
+      "answerSpoken": "6 plantings: apple with holly, apple with laurel, birch with holly, birch with laurel, cherry with holly, cherry with laurel."
+    },
+    "we2_lists_and_tables": {
+      "title": "Example 2: The same plantings in a table",
+      "problem": "Put the garden choices from Example 1 into a table, with the trees as rows and the hedges as columns. Count the cells and check them against the list.",
+      "steps": [
+        {
+          "explanation": "Write the trees as row headings and the hedges as column headings.",
+          "working": "Rows: A, B, C\nColumns: H, L",
+          "workingSpoken": "Rows: apple, birch, cherry. Columns: holly, laurel."
+        },
+        {
+          "explanation": "Fill each cell with its row code and then its column code, one row at a time.",
+          "working": "Row A: AH, AL\nRow B: BH, BL\nRow C: CH, CL",
+          "workingSpoken": "Row A: apple with holly, apple with laurel. Row B: birch with holly, birch with laurel. Row C: cherry with holly, cherry with laurel."
+        },
+        {
+          "explanation": "Count the cells row by row. Every row has one cell for each column.",
+          "working": "2 + 2 + 2 = 6 cells",
+          "workingSpoken": "2 plus 2 plus 2 equals 6 cells."
+        },
+        {
+          "explanation": "Match each cell with one entry in the list from Example 1. Every cell has exactly one partner and every list entry is used once, so the list, the table and the row count all agree.",
+          "working": "Table: 6 cells\nList: 6 plantings"
+        }
+      ],
+      "answer": "6 plantings, the same 6 as in the list."
+    },
+    "we2b_two_circle_counting": {
+      "title": "Example 3: Two overlapping groups",
+      "problem": "A climbing club has 18 members. 11 members climb indoors, 9 members climb outdoors, and 4 of them climb both indoors and outdoors. How many members climb indoors only, outdoors only, and neither?",
+      "steps": [
+        {
+          "explanation": "Draw a box for the whole club with two overlapping circles inside it: one circle for indoors and one for outdoors. Start with the overlap, the members in both groups.",
+          "working": "In both: 4"
+        },
+        {
+          "explanation": "The indoors circle holds 11 members, and 4 of them are already in the overlap. The rest go in the indoors-only part.",
+          "working": "Indoors only: 11 − 4 = 7",
+          "workingSpoken": "Indoors only: 11 minus 4 equals 7."
+        },
+        {
+          "explanation": "Do the same for the outdoors circle.",
+          "working": "Outdoors only: 9 − 4 = 5",
+          "workingSpoken": "Outdoors only: 9 minus 4 equals 5."
+        },
+        {
+          "explanation": "Add the three parts inside the circles to find the members in either group. The rest of the club is outside both circles.",
+          "working": "In either: 7 + 4 + 5 = 16\nIn neither: 18 − 16 = 2",
+          "workingSpoken": "In either: 7 plus 4 plus 5 equals 16. In neither: 18 minus 16 equals 2."
+        },
+        {
+          "explanation": "Check that the four parts hold every member exactly once. Adding 11 and 9 would give 20, because that counts the 4 members in both groups twice.",
+          "working": "7 + 4 + 5 = 16\n16 + 2 = 18",
+          "workingSpoken": "7 plus 4 plus 5 equals 16. 16 plus 2 equals 18, the whole club."
+        }
+      ],
+      "answer": "Indoors only: 7. Outdoors only: 5. Both: 4. Neither: 2."
+    },
+    "we3_tree_diagrams": {
+      "title": "Example 4: A tree for the garden",
+      "problem": "Draw a tree diagram for the garden choices from Example 1: first a tree, then a hedge. Then add a third choice, a bench made of wood or stone, and count the outcomes again.",
+      "steps": [
+        {
+          "explanation": "Level 1 is the first choice. From the start, draw one branch for each tree.",
+          "working": "Level 1: A, B, C",
+          "workingSpoken": "Level 1: apple, birch, cherry."
+        },
+        {
+          "explanation": "Level 2 is the second choice. From the end of every level 1 branch, draw one branch for each hedge.",
+          "working": "From A: H, L\nFrom B: H, L\nFrom C: H, L",
+          "workingSpoken": "From apple: holly, laurel. From birch: holly, laurel. From cherry: holly, laurel."
+        },
+        {
+          "explanation": "Number the leaves, the ends of the level 2 branches, in reading order. Each leaf is one path: first a tree, then a hedge.",
+          "working": "Leaves: 1 AH, 2 AL, 3 BH, 4 BL, 5 CH, 6 CL",
+          "workingSpoken": "Leaf 1: apple then holly. Leaf 2: apple then laurel. Leaf 3: birch then holly. Leaf 4: birch then laurel. Leaf 5: cherry then holly. Leaf 6: cherry then laurel."
+        },
+        {
+          "explanation": "Count leaves, not branches. Counting every branch would give 9, but there are only 6 outcomes. The 6 leaves match the 6 cells of the table in Example 2.",
+          "working": "Leaves: 6\nBranches: 3 + 6 = 9, not the count",
+          "workingSpoken": "Leaves: 6. Branches: 3 plus 6 equals 9, which is not the count."
+        },
+        {
+          "explanation": "Add level 3 for the bench. From every leaf, draw one branch for wood, W, and one for stone, S. Each old leaf becomes 2 new leaves.",
+          "working": "Level 3, from each of the 6 leaves: W, S",
+          "workingSpoken": "Level 3, from each of the 6 leaves: wood, stone."
+        },
+        {
+          "explanation": "Number the new leaves in reading order. They match a fix-and-vary list in which each planting code gets a W ending and then an S ending. Count them in twos.",
+          "working": "AHW, AHS, ALW, ALS, BHW, BHS, BLW, BLS, CHW, CHS, CLW, CLS\nIn twos: 2, 4, 6, 8, 10, 12",
+          "workingSpoken": "apple holly wood, apple holly stone, apple laurel wood, apple laurel stone, birch holly wood, birch holly stone, birch laurel wood, birch laurel stone, cherry holly wood, cherry holly stone, cherry laurel wood, cherry laurel stone. Counting in twos: 2, 4, 6, 8, 10, 12."
+        }
+      ],
+      "answer": "6 outcomes for a tree and a hedge; 12 outcomes once the bench is added."
+    },
+    "we4_sample_spaces": {
+      "title": "Example 5: A sample space for two spinners",
+      "problem": "A games club is testing two fair spinners. The first spinner has 3 equal sections numbered 1 to 3. The second spinner has 4 equal sections numbered 1 to 4. Build the sample space for spinning the first spinner and then the second.",
+      "steps": [
+        {
+          "explanation": "Label the rows with the first spinner's results and the columns with the second spinner's results.",
+          "working": "Rows, first spinner: 1, 2, 3\nColumns, second spinner: 1, 2, 3, 4"
+        },
+        {
+          "explanation": "Fill each cell with a pair: the row value first, then the column value. Work along one row at a time.",
+          "working": "Row 1: (1, 1), (1, 2), (1, 3), (1, 4)\nRow 2: (2, 1), (2, 2), (2, 3), (2, 4)\nRow 3: (3, 1), (3, 2), (3, 3), (3, 4)",
+          "workingSpoken": "Row 1: 1 then 1, 1 then 2, 1 then 3, 1 then 4. Row 2: 2 then 1, 2 then 2, 2 then 3, 2 then 4. Row 3: 3 then 1, 3 then 2, 3 then 3, 3 then 4."
+        },
+        {
+          "explanation": "Count the cells row by row.",
+          "working": "4 + 4 + 4 = 12 outcomes",
+          "workingSpoken": "4 plus 4 plus 4 equals 12 outcomes."
+        },
+        {
+          "explanation": "Compare 3 then 2 with 2 then 3. The first means the first spinner shows 3 and the second shows 2; the second is the other way round. They are in different cells, so both are counted. Some pairs cannot happen at all: 4 then 1 would need a 4 on the first spinner, which has no 4.",
+          "working": "(3, 2): row 3, column 2\n(2, 3): row 2, column 3\n(4, 1): not possible",
+          "workingSpoken": "3 then 2: row 3, column 2. 2 then 3: row 2, column 3. 4 then 1: not possible."
+        }
+      ],
+      "answer": "12 equally likely outcomes, each an ordered pair such as (3, 2).",
+      "answerSpoken": "12 equally likely outcomes, each an ordered pair such as 3 then 2."
+    },
+    "we5_counting_probability": {
+      "title": "Example 6: Probability from the spinner grid",
+      "problem": "Use the sample space from Example 5. What is the probability that the two numbers add up to 5?",
+      "steps": [
+        {
+          "explanation": "Both spinners are fair, so every cell of the grid is equally likely. Count all the cells.",
+          "working": "All outcomes: 12"
+        },
+        {
+          "explanation": "Go through the grid row by row and mark each cell whose two numbers add up to 5.",
+          "working": "Row 1: (1, 4)\nRow 2: (2, 3)\nRow 3: (3, 2)",
+          "workingSpoken": "Row 1: 1 then 4. Row 2: 2 then 3. Row 3: 3 then 2."
+        },
+        {
+          "explanation": "Count the marked cells. 2 then 3 and 3 then 2 are different cells, so both are counted.",
+          "working": "Matching outcomes: 3"
+        },
+        {
+          "explanation": "Say the probability in words, then write it as a fraction: marked cells over all cells.",
+          "working": "Event: a total of 5\n3 out of 12\nP(event) = 3/12",
+          "workingSpoken": "Event: a total of 5. 3 out of 12. The probability of a total of 5 is 3 out of 12."
+        },
+        {
+          "explanation": "The fraction can be simplified by dividing the top and the bottom by 3.",
+          "working": "3/12 = 1/4",
+          "workingSpoken": "3 twelfths equals 1 quarter."
+        }
+      ],
+      "answer": "The probability of a total of 5 is 3 out of 12, which is 3/12 or 1/4.",
+      "answerSpoken": "The probability of a total of 5 is 3 out of 12, which is 3 twelfths or 1 quarter."
+    },
+    "we5b_unequal_totals": {
+      "title": "Example 7: Totals are not equally likely",
+      "problem": "Using the same two spinners, someone says: “There are 6 possible totals, from 2 to 7, so the chance of a total of 4 is 1 out of 6.” Check the claim by counting cells.",
+      "steps": [
+        {
+          "explanation": "List the possible totals. The smallest is 1 + 1 and the largest is 3 + 4.",
+          "working": "Totals: 2, 3, 4, 5, 6, 7"
+        },
+        {
+          "explanation": "Count how many cells of the grid give each total.",
+          "working": "Total 2: 1 cell\nTotal 3: 2 cells\nTotal 4: 3 cells\nTotal 5: 3 cells\nTotal 6: 2 cells\nTotal 7: 1 cell"
+        },
+        {
+          "explanation": "Check that every cell has been counted exactly once.",
+          "working": "1 + 2 + 3 = 6\n3 + 2 + 1 = 6\n6 + 6 = 12",
+          "workingSpoken": "1 plus 2 plus 3 equals 6. 3 plus 2 plus 1 equals 6. 6 plus 6 equals 12, every cell."
+        },
+        {
+          "explanation": "A total of 4 comes from 3 cells. Some totals can be made in more ways than others, so the 6 totals are not equally likely, and counting totals instead of cells gives the wrong answer.",
+          "working": "Total 4: (1, 3), (2, 2), (3, 1)\nEvent: a total of 4\nP(event) = 3/12 = 1/4",
+          "workingSpoken": "Total 4: 1 then 3, 2 then 2, 3 then 1. The probability of a total of 4 is 3 out of 12, which is 1 quarter."
+        },
+        {
+          "explanation": "Compare with the claim by writing it out of 12 as well.",
+          "working": "Claim: 1/6 = 2/12\nCount: 3/12",
+          "workingSpoken": "The claim, 1 out of 6, is the same as 2 out of 12. The count gives 3 out of 12."
+        }
+      ],
+      "answer": "The claim is wrong. The probability of a total of 4 is 3 out of 12, which is 1/4, not 1 out of 6.",
+      "answerSpoken": "The claim is wrong. The probability of a total of 4 is 3 out of 12, which is 1 quarter, not 1 out of 6."
+    }
+  }
+}
