@@ -7,7 +7,8 @@
   pass on 2026-12-06 is recorded in `GCSE_C1E_DEVICE_ACCEPTANCE_APPENDIX.md`:
   - every adb-driven check passed;
   - TalkBack T1 to T3 passed, as reported by the owner;
-  - TalkBack T4 and T5 are NOT CONFIRMED;
+  - TalkBack T4 and T5 are NOT CONFIRMED, because a guided re-walk found **F-DEV-2**: TalkBack swipe navigation cannot
+    reach the content below the first screen of Learn (TalkBack journey FAIL);
   - Switch Access is NOT TESTED.
 - Educational acceptance: **NO-GO**. Public release: **NO-GO**.
 

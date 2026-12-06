@@ -1,0 +1,6 @@
+17:36:48 records viewed=8 completed=3
+17:36:48 foreground u0 com.quantumlab.mathtutor.gb.c1duat
+17:41:21 foreground u0 com.google.android.apps.nexuslauncher
+17:41:55 foreground u0 com.quantumlab.mathtutor.gb
+
+[killed]

@@ -63,6 +63,62 @@ completed the lesson.
 - A further TalkBack attempt should double-tap "Finish lesson, button" (after the fifth key point) and then check that
   the records line on the launcher changes.
 
+## TalkBack re-walk of Learn (17:36–17:41)
+
+The owner reported that TalkBack works but that it is hard to navigate away from a page, and offered a guided walk. The
+Learn page was chosen because both earlier attempts ended on it.
+
+**Setup:**
+- The app was on Learn, scrolled to the top, with TalkBack on.
+- A watcher logged the stored records and the foreground app, with a screenshot every 6 s (36 frames).
+- The task: swipe right from the top until "Worked examples, button", then double-tap.
+
+**What the device recorded:**
+- **The page never scrolled.** In all 36 frames the first screen of Learn is unchanged.
+- TalkBack focus moved only among the items on screen: Back at 17:39:00, the summary at 17:40:29 and 17:41:06, the
+  fourth objective at 17:40:36–17:40:59, and finally "Before you start: Listing the possible outcomes…" at 17:41:14,
+  which is the last item visible.
+- At 17:41:21 the app gave way to the home screen. At 17:41:55 the production app (`com.quantumlab.mathtutor.gb`) was
+  opened.
+- The stored records stayed at Viewed 8, Completed 3. The UAT app never reached Worked examples.
+- The owner's account ("reached Worked examples after many swipes") therefore refers to something other than this app's
+  Learn → Worked examples step. The production app is the likely candidate.
+
+**Structure:**
+- Learn is one long `SingleChildScrollView` of about seven screens.
+- The only control that moves forward is the "Worked examples" button at the very end.
+- The uiautomator tree ends at the bottom edge of the screen (y = 2337). Content below the fold is not exposed to
+  accessibility services until the page is scrolled.
+
+**F-DEV-2 (accessibility, blocks merge):**
+- Under TalkBack, swiping right on Learn does not reach the content below the first screen, and focus leaves the app
+  instead of scrolling the page.
+- So Learn → Worked examples, and with it Recap and Finish, cannot be completed by TalkBack linear navigation in this
+  build.
+- Keyboard Tab traversal does reach every step (row 12), so this is specific to screen-reader navigation.
+- Not observed: whether a two-finger scroll followed by exploring by touch would have reached the button.
+- Likely area, not confirmed and not changed here: how the lesson pages' scroll view exposes off-screen children and
+  scroll actions to TalkBack. It probably affects Worked examples and Recap too, and any other long page built the
+  same way.
+- Fixing it needs its own engineering brief.
+
+**Updated TalkBack results:**
+
+| # | Check | Result |
+|---|---|---|
+| T1–T3 | As above | PASS, as reported by the owner, for the content on the first screen of each page |
+| T6 | Learn → Worked examples by TalkBack swipe navigation | **FAIL** (F-DEV-2) |
+| T4, T5 | Finish and the records update under TalkBack | **NOT CONFIRMED**: blocked by T6, which also explains the earlier attempts |
+
+Evidence:
+- screenshots `40_tb_learn_start_173648.png`, `41_tb_focus_back_173900.png`, `42_tb_focus_midlist_174044.png` and
+  `43_tb_last_visible_174114.png`;
+- the watcher log `44_tb_watcher_log.txt`.
+
+**Restoration:** TalkBack was switched off afterwards and the accessibility settings are back to baseline (`Enabled
+services:{}`). Font scale, density, size, rotation and night mode are unchanged. The production app was left in the
+foreground as the owner opened it; it was not touched.
+
 ## Findings
 
 - **F-DEV-1 (content, for the educator):** in Alternative A the example titles read "Example 1, 2, 4, 5, 6". The titles
@@ -87,9 +143,10 @@ Evidence is in `docs/qa/evidence/GCSE_C1E_PIXEL_2026-12-06/`: 14 screenshots, th
 ## Recommendation
 
 - **Further UAT: GO.**
-- **TalkBack acceptance:** partially evidenced. T1 to T3 rest on the owner's report; T4 and T5 still need one confirmed
-  Finish under TalkBack.
+- **TalkBack acceptance: FAIL** (F-DEV-2). Content below the first screen of Learn cannot be reached by swipe
+  navigation, so the journey cannot be completed with TalkBack.
 - **Switch Access:** not tested.
-- **Merge:** still waits for a confirmed TalkBack Finish and the design owner's confirmation of the C1E token change.
+- **Merge: NO.** It waits for an engineering fix for F-DEV-2 (separate brief), a TalkBack re-test through to Finish,
+  and the design owner's confirmation of the C1E token change.
 - **Remaining educator decisions:** unchanged, plus F-DEV-1.
 - Educational acceptance: **NO-GO**. Public release: **NO-GO**.
