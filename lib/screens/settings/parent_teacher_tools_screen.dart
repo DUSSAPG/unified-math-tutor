@@ -187,6 +187,10 @@ class _InfoCard extends StatelessWidget {
         border: Border.all(color: colors.divider),
       ),
       child: Column(
+        // Size to the text. In the locked state this card is the screen
+        // body itself (bounded height), where the default
+        // MainAxisSize.max stretched it to fill the whole screen.
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
