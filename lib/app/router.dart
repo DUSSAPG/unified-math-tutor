@@ -87,6 +87,7 @@ import '../screens/labs/fraction_builder_screen.dart';
 import '../screens/labs/algebra_balance_screen.dart';
 import '../screens/labs/number_line_explorer_screen.dart';
 import '../screens/labs/flight_path_lab_screen.dart';
+import '../features/flight_path_3d/flight_path_lab_3d_screen.dart';
 import '../screens/labs/football_precision_lab_screen.dart';
 import '../screens/labs/maze_driver_lab_screen.dart';
 import '../screens/labs/data_detective_screen.dart';
@@ -501,6 +502,13 @@ final GoRouter appRouter = GoRouter(
               path: 'flight-path-lab',
               builder: (context, state) => const FlightPathLabScreen(),
             ),
+            // Prototype only: registered solely when built with
+            // --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true. No hub tile.
+            if (BuildFlags.flightPath3dPrototype)
+              GoRoute(
+                path: 'flight-path-lab-3d',
+                builder: (context, state) => const FlightPathLab3DScreen(),
+              ),
             GoRoute(
               path: 'football-precision',
               builder: (context, state) => const FootballPrecisionLabScreen(),

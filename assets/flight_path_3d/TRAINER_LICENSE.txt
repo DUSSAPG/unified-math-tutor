@@ -1,0 +1,18 @@
+Original Generic Trainer V1
+SPDX-License-Identifier: CC0-1.0
+
+The original mesh geometry, materials and authoring source in
+tools/aircraft_visual/generate_trainer.py were created for Cockpit Intelligence
+in this isolated development sprint. No third-party model, texture, aircraft
+branding, simulator artwork or textbook illustration was incorporated.
+
+To the extent possible under law, the authors dedicate this original asset
+and its authoring source to the public domain under CC0 1.0 Universal.
+Commercial distribution and modification are permitted under that dedication.
+No trademark rights, aircraft certification, or operational accuracy are claimed.
+
+Full legal terms:
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+This file applies to trainer.glb and its original generator, not to Flutter,
+Flutter Scene, dependencies, or the historical high.glb asset.
