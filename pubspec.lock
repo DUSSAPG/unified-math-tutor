@@ -90,7 +90,7 @@ packages:
     source: hosted
     version: "1.1.2"
   coachsuite_exam_engine:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: "../../../packages/coachsuite_exam_engine"
       relative: true
@@ -257,7 +257,7 @@ packages:
     source: git
     version: "0.24.3"
   flutter_shared_models:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: "../../../packages/flutter_shared_models"
       relative: true
@@ -271,7 +271,7 @@ packages:
     source: path
     version: "1.0.0"
   flutter_shared_ui:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: "../../../packages/flutter_shared_ui"
       relative: true
@@ -814,5 +814,5 @@ packages:
     source: hosted
     version: "2.2.4"
 sdks:
-  dart: ">=3.11.0-0 <4.0.0"
+  dart: ">=3.11.0 <4.0.0"
   flutter: ">=3.47.0"

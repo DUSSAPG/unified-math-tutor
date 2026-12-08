@@ -1,0 +1,387 @@
+diff --git a/lib/models/family_studio_section.dart b/lib/models/family_studio_section.dart
+index 3100c4d..0abf4e7 100644
+--- a/lib/models/family_studio_section.dart
++++ b/lib/models/family_studio_section.dart
+@@ -1,5 +1,5 @@
+ import 'package:flutter/material.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ 
+ /// The 10 sections of the Family Studio hub. Mirrors
+ /// [MathStudioPillarMeta]'s shape/registry pattern exactly, for the parent
+diff --git a/lib/models/math_studio_pillar.dart b/lib/models/math_studio_pillar.dart
+index fdea24e..6c509d4 100644
+--- a/lib/models/math_studio_pillar.dart
++++ b/lib/models/math_studio_pillar.dart
+@@ -1,5 +1,5 @@
+ import 'package:flutter/material.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ 
+ enum MathStudioPillarId {
+   buildConfidence,
+diff --git a/lib/screens/discovery/discovery_library_screen.dart b/lib/screens/discovery/discovery_library_screen.dart
+index 714e3ad..2cab281 100644
+--- a/lib/screens/discovery/discovery_library_screen.dart
++++ b/lib/screens/discovery/discovery_library_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/entrance_exam/entrance_exam_labels.dart b/lib/screens/entrance_exam/entrance_exam_labels.dart
+index fc3682a..46e220a 100644
+--- a/lib/screens/entrance_exam/entrance_exam_labels.dart
++++ b/lib/screens/entrance_exam/entrance_exam_labels.dart
+@@ -1,5 +1,5 @@
+ import 'package:flutter/material.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../models/entrance_exam_pack.dart';
+diff --git a/lib/screens/explore/explore_math_intelligence_screen.dart b/lib/screens/explore/explore_math_intelligence_screen.dart
+index 5aa7e02..3a8729a 100644
+--- a/lib/screens/explore/explore_math_intelligence_screen.dart
++++ b/lib/screens/explore/explore_math_intelligence_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/family_maths/family_activity_detail_screen.dart b/lib/screens/family_maths/family_activity_detail_screen.dart
+index d663294..c0d7524 100644
+--- a/lib/screens/family_maths/family_activity_detail_screen.dart
++++ b/lib/screens/family_maths/family_activity_detail_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/home/home_shell.dart b/lib/screens/home/home_shell.dart
+index e5603e9..eeadde8 100644
+--- a/lib/screens/home/home_shell.dart
++++ b/lib/screens/home/home_shell.dart
+@@ -1,5 +1,5 @@
+ import 'package:flutter/material.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ import 'package:go_router/go_router.dart';
+ 
+diff --git a/lib/screens/labs/aircraft_landing_lab_hub_screen.dart b/lib/screens/labs/aircraft_landing_lab_hub_screen.dart
+index 219bd6a..8e93833 100644
+--- a/lib/screens/labs/aircraft_landing_lab_hub_screen.dart
++++ b/lib/screens/labs/aircraft_landing_lab_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/labs/applied_maths_studio_hub_screen.dart b/lib/screens/labs/applied_maths_studio_hub_screen.dart
+index 1a7671d..97ac0c8 100644
+--- a/lib/screens/labs/applied_maths_studio_hub_screen.dart
++++ b/lib/screens/labs/applied_maths_studio_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/labs/early_maths_playground_hub_screen.dart b/lib/screens/labs/early_maths_playground_hub_screen.dart
+index e19d657..5a217f5 100644
+--- a/lib/screens/labs/early_maths_playground_hub_screen.dart
++++ b/lib/screens/labs/early_maths_playground_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/labs/interactive_labs_hub_screen.dart b/lib/screens/labs/interactive_labs_hub_screen.dart
+index fad42b3..a6b627a 100644
+--- a/lib/screens/labs/interactive_labs_hub_screen.dart
++++ b/lib/screens/labs/interactive_labs_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/labs/panda_portions/panda_portions_screen.dart b/lib/screens/labs/panda_portions/panda_portions_screen.dart
+index 356cf0d..8ffec30 100644
+--- a/lib/screens/labs/panda_portions/panda_portions_screen.dart
++++ b/lib/screens/labs/panda_portions/panda_portions_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../../app/safe_navigation.dart';
+diff --git a/lib/screens/labs/spatial_cube_lab_hub_screen.dart b/lib/screens/labs/spatial_cube_lab_hub_screen.dart
+index 8101a1c..d68e3ed 100644
+--- a/lib/screens/labs/spatial_cube_lab_hub_screen.dart
++++ b/lib/screens/labs/spatial_cube_lab_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/math_magic/math_magic_screen.dart b/lib/screens/math_magic/math_magic_screen.dart
+index 2fcb9c7..66ca175 100644
+--- a/lib/screens/math_magic/math_magic_screen.dart
++++ b/lib/screens/math_magic/math_magic_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/mental_maths/mental_maths_hub_screen.dart b/lib/screens/mental_maths/mental_maths_hub_screen.dart
+index def518f..f5d9761 100644
+--- a/lib/screens/mental_maths/mental_maths_hub_screen.dart
++++ b/lib/screens/mental_maths/mental_maths_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/practice/practice_screen.dart b/lib/screens/practice/practice_screen.dart
+index 00f09c6..f0940a6 100644
+--- a/lib/screens/practice/practice_screen.dart
++++ b/lib/screens/practice/practice_screen.dart
+@@ -3,7 +3,7 @@ import 'dart:async';
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+ 
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:flutter_shared_models/question_item.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+diff --git a/lib/screens/recall/recall_cards_hub_screen.dart b/lib/screens/recall/recall_cards_hub_screen.dart
+index 6b034de..23cd44a 100644
+--- a/lib/screens/recall/recall_cards_hub_screen.dart
++++ b/lib/screens/recall/recall_cards_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/settings/help_screen.dart b/lib/screens/settings/help_screen.dart
+index 10aa08b..f4cc66f 100644
+--- a/lib/screens/settings/help_screen.dart
++++ b/lib/screens/settings/help_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../shared/theme/app_spacing.dart';
+diff --git a/lib/screens/settings/profile_screen.dart b/lib/screens/settings/profile_screen.dart
+index 69d55f3..09329e7 100644
+--- a/lib/screens/settings/profile_screen.dart
++++ b/lib/screens/settings/profile_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:package_info_plus/package_info_plus.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+diff --git a/lib/screens/settings/settings_screen.dart b/lib/screens/settings/settings_screen.dart
+index 4716c3c..1ec3cb2 100644
+--- a/lib/screens/settings/settings_screen.dart
++++ b/lib/screens/settings/settings_screen.dart
+@@ -84,20 +84,23 @@ class _ToggleTile extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final colors = context.appColors;
+-    return Container(
+-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+-      decoration: BoxDecoration(
+-        color: colors.cardSurface,
++    return Material(
++      color: colors.cardSurface,
++      shape: RoundedRectangleBorder(
+         borderRadius: BorderRadius.circular(14),
+-        border: Border.all(color: colors.divider),
++        side: BorderSide(color: colors.divider),
+       ),
+-      child: SwitchListTile(
+-        contentPadding: EdgeInsets.zero,
+-        secondary: Icon(icon, color: colors.accent),
+-        title: Text(title, style: TextStyle(color: colors.primaryText)),
+-        subtitle: Text(subtitle, style: TextStyle(color: colors.secondaryText)),
+-        value: value,
+-        onChanged: onChanged,
++      clipBehavior: Clip.antiAlias,
++      child: Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
++        child: SwitchListTile(
++          contentPadding: EdgeInsets.zero,
++          secondary: Icon(icon, color: colors.accent),
++          title: Text(title, style: TextStyle(color: colors.primaryText)),
++          subtitle: Text(subtitle, style: TextStyle(color: colors.secondaryText)),
++          value: value,
++          onChanged: onChanged,
++        ),
+       ),
+     );
+   }
+diff --git a/lib/screens/spatial_intelligence/spatial_intelligence_screen.dart b/lib/screens/spatial_intelligence/spatial_intelligence_screen.dart
+index 82abd76..8cd97cb 100644
+--- a/lib/screens/spatial_intelligence/spatial_intelligence_screen.dart
++++ b/lib/screens/spatial_intelligence/spatial_intelligence_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/topics/topic_learning_hub_screen.dart b/lib/screens/topics/topic_learning_hub_screen.dart
+index 2ead3aa..1a68aab 100644
+--- a/lib/screens/topics/topic_learning_hub_screen.dart
++++ b/lib/screens/topics/topic_learning_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/screens/tutor/tutor_screen.dart b/lib/screens/tutor/tutor_screen.dart
+index 01cde99..209beb6 100644
+--- a/lib/screens/tutor/tutor_screen.dart
++++ b/lib/screens/tutor/tutor_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../models/practice_context.dart';
+diff --git a/lib/screens/visual_maths/visual_maths_hub_screen.dart b/lib/screens/visual_maths/visual_maths_hub_screen.dart
+index 9da326e..47b0e9c 100644
+--- a/lib/screens/visual_maths/visual_maths_hub_screen.dart
++++ b/lib/screens/visual_maths/visual_maths_hub_screen.dart
+@@ -1,6 +1,6 @@
+ import 'package:flutter/material.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+ 
+ import '../../app/safe_navigation.dart';
+diff --git a/lib/widgets/navigation/compact_landscape_nav_bar.dart b/lib/widgets/navigation/compact_landscape_nav_bar.dart
+index 843e2da..d8c0093 100644
+--- a/lib/widgets/navigation/compact_landscape_nav_bar.dart
++++ b/lib/widgets/navigation/compact_landscape_nav_bar.dart
+@@ -1,5 +1,5 @@
+ import 'package:flutter/material.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ 
+ import '../../l10n/app_localizations.dart';
+ import '../../shared/theme/app_theme.dart';
+diff --git a/lib/widgets/recall/recall_illustration.dart b/lib/widgets/recall/recall_illustration.dart
+index ac4cf16..2937758 100644
+--- a/lib/widgets/recall/recall_illustration.dart
++++ b/lib/widgets/recall/recall_illustration.dart
+@@ -1,5 +1,5 @@
+ import 'package:flutter/material.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ 
+ import '../../models/recall_card.dart';
+ 
+diff --git a/pubspec.yaml b/pubspec.yaml
+index c794316..327e9e2 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -18,7 +18,7 @@ dependencies:
+   go_router: ^14.8.1
+   shared_preferences: ^2.5.3
+   crypto: ^3.0.6
+-  lucide_icons: any
++  lucide_icons_flutter: 3.1.24
+   fl_chart: ^1.1.1
+   flutter_math_fork: ^0.7.4
+   flutter_svg: ^2.2.3
+diff --git a/test/fractions_of_a_set_navigation_test.dart b/test/fractions_of_a_set_navigation_test.dart
+index 1978a11..54b46c6 100644
+--- a/test/fractions_of_a_set_navigation_test.dart
++++ b/test/fractions_of_a_set_navigation_test.dart
+@@ -1,7 +1,7 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_localizations/flutter_localizations.dart';
+ import 'package:flutter_test/flutter_test.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:shared_preferences/shared_preferences.dart';
+ import 'package:unified_math_tutor/app/router.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+diff --git a/test/interactive_studios_navigation_test.dart b/test/interactive_studios_navigation_test.dart
+index 8374100..a28bea0 100644
+--- a/test/interactive_studios_navigation_test.dart
++++ b/test/interactive_studios_navigation_test.dart
+@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ import 'package:flutter_localizations/flutter_localizations.dart';
+ import 'package:flutter_test/flutter_test.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:shared_preferences/shared_preferences.dart';
+ import 'package:unified_math_tutor/app/router.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';
+diff --git a/test/pitch_coordinates_navigation_test.dart b/test/pitch_coordinates_navigation_test.dart
+index 3902364..c812375 100644
+--- a/test/pitch_coordinates_navigation_test.dart
++++ b/test/pitch_coordinates_navigation_test.dart
+@@ -1,7 +1,7 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_localizations/flutter_localizations.dart';
+ import 'package:flutter_test/flutter_test.dart';
+-import 'package:lucide_icons/lucide_icons.dart';
++import 'package:lucide_icons_flutter/lucide_icons.dart';
+ import 'package:shared_preferences/shared_preferences.dart';
+ import 'package:unified_math_tutor/app/router.dart';
+ import 'package:unified_math_tutor/l10n/app_localizations.dart';

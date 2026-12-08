@@ -285,9 +285,9 @@ The prototype's 53 tests do not import `lucide_icons` and pass on 3.47.7 (sectio
 | Scope | SDK | Result |
 |---|---|---|
 | Prototype files, router and build flags | Flutter 3.47.7 | **No issues.** Two `unnecessary_import` infos were found and removed. |
-| Whole project | Flutter 3.47.7 | **16 issues: all `info`, all `depend_on_referenced_packages`, in existing test files** (for example `test/practice_topic_drill_heading_test.dart` importing `flutter_shared_models`). **0 errors, 0 warnings.** |
+| Whole project | Flutter 3.47.7 | At `ba705fe`: 16 `info` issues (`depend_on_referenced_packages`). **Corrected in the follow-up commit:** they were caused by the prototype's own pubspec edit, which put the three path packages under `dependency_overrides`. With that fixed: **No issues found**, also with the original `analysis_options.yaml`. |
 
-The analyzer does not report the `lucide_icons` failure, because it is inside a dependency. The whole-project infos come from the 3.47.7 analyzer's stricter lint set, not from the prototype.
+The analyzer does not report the `lucide_icons` failure, because it is inside a dependency. An earlier version of this section blamed the 16 infos on the 3.47.7 analyzer; that was wrong (see `FLUTTER_3_47_7_COMPATIBILITY_GATE.md`).
 
 **Assets.**
 - `assets/flight_path_3d/trainer.glb` is byte-identical to Cockpit's tested asset (SHA-256 above).
