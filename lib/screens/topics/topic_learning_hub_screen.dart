@@ -47,6 +47,29 @@ String _labTitle(AppLocalizations l10n, InteractiveLabId labId) =>
         l10n.labsEarlyMathsPlaygroundTitle,
     };
 
+/// O-4: the learner-facing line under a lab card. Same subtitles the
+/// Interactive Labs catalog shows (footballPrecision/mazeDriver hardcoded
+/// English there too, matched as [_labTitle] does). The resolver's `reason`
+/// names the lab by its internal id and is diagnostic text, not copy.
+String _labSubtitle(AppLocalizations l10n, InteractiveLabId labId) =>
+    switch (labId) {
+      InteractiveLabId.fractionBuilder => l10n.labsFractionBuilderSubtitle,
+      InteractiveLabId.algebraBalance => l10n.labsAlgebraBalanceSubtitle,
+      InteractiveLabId.numberLineExplorer =>
+        l10n.labsNumberLineExplorerSubtitle,
+      InteractiveLabId.flightPathLab => l10n.labsFlightPathLabSubtitle,
+      InteractiveLabId.footballPrecision =>
+        'Choose angle and power, then compare score, accuracy and average result.',
+      InteractiveLabId.mazeDriver =>
+        'Guide the robot car through one LDtk-authored proof-of-concept maze.',
+      InteractiveLabId.dataDetective => l10n.labsDataDetectiveSubtitle,
+      InteractiveLabId.spatialCubeLab => l10n.labsSpatialCubeLabSubtitle,
+      InteractiveLabId.aircraftLandingLab =>
+        l10n.labsAircraftLandingLabSubtitle,
+      InteractiveLabId.earlyMathsPlayground =>
+        l10n.labsEarlyMathsPlaygroundSubtitle,
+    };
+
 /// D3 — "what can a learner genuinely do with this topic?" Replaces the
 /// old direct Topics -> Practice jump: tapping a topic now lands here
 /// first, showing only activities [TopicCapabilityResolver] has actually
@@ -487,7 +510,11 @@ class _ActivityCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      capability.reason,
+                      capability.activityType ==
+                              TopicActivityType.interactiveLab
+                          ? _labSubtitle(l10n,
+                              InteractiveLabId.fromId(capability.supportingId!))
+                          : capability.reason,
                       style:
                           TextStyle(color: colors.secondaryText, fontSize: 12),
                     ),

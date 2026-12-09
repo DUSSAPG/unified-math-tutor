@@ -188,7 +188,13 @@ void main() {
       await tester.runAsync(() async {
         await pumpRoute(
             tester, '/math-studio/interactive-labs/algebra-balance');
-        await tapText(tester, 'algebra');
+        // The chip now reads the topic's title (MI-INT-01E O-2), not the
+        // raw id 'algebra'; find it by its key.
+        final chip = find.byKey(const Key('labRelatedPractice-algebra'));
+        await tester.ensureVisible(chip);
+        await tester.pumpAndSettle();
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
         expect(find.byType(TopicsScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
       });

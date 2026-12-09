@@ -102,69 +102,74 @@ class _ParentTeacherToolsScreenState extends State<ParentTeacherToolsScreen> {
         ),
         title: Text(l10n.parentTeacherTools),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ValueListenableBuilder<bool>(
-          valueListenable: prefs.parentToolsEnabled,
-          builder: (context, enabled, _) {
-            if (!enabled) {
-              return _InfoCard(
-                title: l10n.unlockParentTools,
-                body: '${l10n.enableParentTools} · ${l10n.settingsTitle}',
+      // SafeArea: keep the body clear of the camera cut-out and system bars
+      // in landscape, as the other Settings screens do (O-5). It only
+      // insets; the locked card still sizes to its content.
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: prefs.parentToolsEnabled,
+            builder: (context, enabled, _) {
+              if (!enabled) {
+                return _InfoCard(
+                  title: l10n.unlockParentTools,
+                  body: '${l10n.enableParentTools} · ${l10n.settingsTitle}',
+                );
+              }
+              return ListView(
+                children: [
+                  _InfoCard(
+                    title: prefs.hasParentPin
+                        ? l10n.enterParentPin
+                        : l10n.createParentPin,
+                    body: l10n.parentPinStorageNotice,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _pinController,
+                    keyboardType: TextInputType.number,
+                    obscureText: true,
+                    maxLength: 4,
+                    decoration: InputDecoration(
+                      labelText: l10n.fourDigitPin,
+                      errorText: _error,
+                    ),
+                  ),
+                  FilledButton(
+                    key: const Key('parentToolsPrimaryActionButton'),
+                    onPressed: () => _openDestination(
+                        '/help/parent-teacher-tools/cheat-sheet'),
+                    // The first tap when no PIN exists yet actually creates
+                    // and saves it (see _openDestination) before opening the
+                    // Cheat Sheet — "Open Cheat Sheet" would misdescribe
+                    // that action, so the label matches whichever the tap
+                    // is really about to do, same convention the info card
+                    // above already uses.
+                    child: Text(prefs.hasParentPin
+                        ? l10n.openCheatSheet
+                        : l10n.createParentPin),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => _openDestination(
+                        '/help/parent-teacher-tools/family-maths'),
+                    child: Text(l10n.familyMathsEntryTitle),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => _openDestination('/family-studio'),
+                    child: Text(l10n.familyStudioHubTitle),
+                  ),
+                  if (prefs.hasParentPin)
+                    TextButton(
+                      onPressed: _resetPin,
+                      child: Text(l10n.resetParentPin),
+                    ),
+                ],
               );
-            }
-            return ListView(
-              children: [
-                _InfoCard(
-                  title: prefs.hasParentPin
-                      ? l10n.enterParentPin
-                      : l10n.createParentPin,
-                  body: l10n.parentPinStorageNotice,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _pinController,
-                  keyboardType: TextInputType.number,
-                  obscureText: true,
-                  maxLength: 4,
-                  decoration: InputDecoration(
-                    labelText: l10n.fourDigitPin,
-                    errorText: _error,
-                  ),
-                ),
-                FilledButton(
-                  key: const Key('parentToolsPrimaryActionButton'),
-                  onPressed: () => _openDestination(
-                      '/help/parent-teacher-tools/cheat-sheet'),
-                  // The first tap when no PIN exists yet actually creates
-                  // and saves it (see _openDestination) before opening the
-                  // Cheat Sheet — "Open Cheat Sheet" would misdescribe
-                  // that action, so the label matches whichever the tap
-                  // is really about to do, same convention the info card
-                  // above already uses.
-                  child: Text(prefs.hasParentPin
-                      ? l10n.openCheatSheet
-                      : l10n.createParentPin),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: () => _openDestination(
-                      '/help/parent-teacher-tools/family-maths'),
-                  child: Text(l10n.familyMathsEntryTitle),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: () => _openDestination('/family-studio'),
-                  child: Text(l10n.familyStudioHubTitle),
-                ),
-                if (prefs.hasParentPin)
-                  TextButton(
-                    onPressed: _resetPin,
-                    child: Text(l10n.resetParentPin),
-                  ),
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );
