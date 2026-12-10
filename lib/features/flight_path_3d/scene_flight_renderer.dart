@@ -7,6 +7,8 @@
 // - staged warm-up across frame boundaries (staged_scene_warmup.dart);
 // - disposal deferred until SceneView has unmounted.
 // All positions come from FlightSceneLayout; this file computes no maths.
+// Every node lives under [worldRoot], which converts the right-handed
+// layout to flutter_scene's left-handed engine space (see scene_axes.dart).
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -18,6 +20,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 import 'flight_path_math.dart';
 import 'flight_scene_layout.dart';
 import 'flight_scene_renderer.dart';
+import 'scene_axes.dart';
 
 class SceneFlightRenderer implements FlightSceneRenderer {
   SceneFlightRenderer({this.aircraftAsset = defaultAircraftAsset});
@@ -33,6 +36,13 @@ class SceneFlightRenderer implements FlightSceneRenderer {
   final scene = fs.Scene();
   final _unit = fs.CuboidGeometry(vm.Vector3.all(1));
   final _dashes = <fs.Node>[];
+
+  /// Root of all scene content: layout space to engine space.
+  final worldRoot = createWorldRoot();
+
+  /// The aircraft's pose (layout position and yaw). The model or the
+  /// placeholder is its child.
+  final aircraftHolder = fs.Node(name: 'aircraft');
   late fs.Node _aircraft, _target, _targetTop, _landing, _landingTop, _start;
   bool _disposed = false;
 
@@ -55,13 +65,16 @@ class SceneFlightRenderer implements FlightSceneRenderer {
     final n = fs.Node(mesh: mesh)
       ..position = pos
       ..scale = scale;
-    (parent ?? scene.root).add(n);
+    (parent ?? worldRoot).add(n);
     return n;
   }
 
   static vm.Vector3 _v(WorldPoint p) => vm.Vector3(p.x, p.y, p.z);
 
-  static void _segment(fs.Node n, SceneSegment s) {
+  /// Places a unit cuboid along [s] in layout space (+Z of the cuboid runs
+  /// from s.a to s.b). Static so host tests check the real transform.
+  @visibleForTesting
+  static void placeSegment(fs.Node n, SceneSegment s) {
     final a = _v(s.a), b = _v(s.b), d = b - a;
     n.position = (a + b) * .5;
     n.scale = vm.Vector3(s.width, s.width * .5, math.max(.001, d.length));
@@ -76,6 +89,7 @@ class SceneFlightRenderer implements FlightSceneRenderer {
     final model = await probe.phase('aircraft_asset', _loadAircraft(probe));
     if (_disposed) return;
     await probe.phase('scene_construction', () async {
+      scene.add(worldRoot);
       final kinds = {
         TerrainKind.grass: _mesh(.36, .62, .32),
         TerrainKind.field: _mesh(.70, .74, .38),
@@ -87,12 +101,12 @@ class SceneFlightRenderer implements FlightSceneRenderer {
       }
       final ring = _mesh(.95, .95, .95);
       for (final s in FlightSceneLayout.compassRing()) {
-        _segment(_node(ring, vm.Vector3.zero(), vm.Vector3.all(1)), s);
+        placeSegment(_node(ring, vm.Vector3.zero(), vm.Vector3.all(1)), s);
       }
       final north = _mesh(.85, .15, .12), tick = _mesh(.15, .18, .22);
       final ticks = FlightSceneLayout.cardinalTicks();
       for (var i = 0; i < ticks.length; i++) {
-        _segment(_node(i == 0 ? north : tick, vm.Vector3.zero(),
+        placeSegment(_node(i == 0 ? north : tick, vm.Vector3.zero(),
             vm.Vector3.all(1)), ticks[i]);
       }
       final yellow = _mesh(1, .82, .1, rough: .6);
@@ -110,13 +124,17 @@ class SceneFlightRenderer implements FlightSceneRenderer {
         _dashes.add(_node(yellow, vm.Vector3.zero(), vm.Vector3.all(.001))
           ..visible = false);
       }
+      worldRoot.add(aircraftHolder);
       _aircraft = model ?? _placeholderAircraft();
       if (model != null) {
-        _aircraft.scale = vm.Vector3.all(aircraftScale);
-        scene.add(_aircraft);
+        // Replaces the importer's diag(1, 1, -1) root: the model stays in
+        // glTF's right-handed axes, like the layout, and worldRoot converts
+        // both together.
+        _aircraft.localTransform = modelTransform();
       }
+      aircraftHolder.add(_aircraft);
       scene.directionalLight = fs.DirectionalLight(
-        direction: vm.Vector3(-.4, -1, -.6),
+        direction: SceneAxes.toEngine(lightDirection),
         color: vm.Vector3(1, .97, .92),
         intensity: 2.2,
         castsShadow: false,
@@ -146,7 +164,6 @@ class SceneFlightRenderer implements FlightSceneRenderer {
   /// Low-poly stand-in: fuselage, wing and tail, nose along -Z like the GLB.
   fs.Node _placeholderAircraft() {
     final root = fs.Node();
-    scene.add(root);
     final body = _mesh(.95, .95, .97, rough: .5), trim = _mesh(.85, .2, .15);
     _node(body, vm.Vector3.zero(), vm.Vector3(.16, .16, .9), root);
     _node(body, vm.Vector3(0, 0, -.05), vm.Vector3(1.0, .04, .22), root);
@@ -170,19 +187,35 @@ class SceneFlightRenderer implements FlightSceneRenderer {
         includeOffscreen: true, sliceBudget: const Duration(microseconds: 1));
   }
 
-  /// Fixed isometric-style camera. Frames a 12-unit radius (the longest
-  /// possible flight, 600 km) and widens for portrait screens.
-  static fs.PerspectiveCamera camera(double aspect) {
+  /// The scene root that converts layout space to engine space.
+  static fs.Node createWorldRoot() =>
+      fs.Node(name: 'world', localTransform: SceneAxes.layoutToEngine());
+
+  /// The aircraft model's transform under [aircraftHolder]: uniform scale.
+  static vm.Matrix4 modelTransform() =>
+      vm.Matrix4.diagonal3Values(aircraftScale, aircraftScale, aircraftScale);
+
+  /// Sun direction in layout space: from high in the south-east, over the
+  /// viewer's right shoulder (the R2 light, mirrored with the camera).
+  static final lightDirection = vm.Vector3(-.4, -1, -.6);
+
+  /// Camera eye in layout space: south-south-east of the start, looking
+  /// north-west and down, so north is away from the viewer.
+  static vm.Vector3 cameraEye(double aspect) {
     const yaw = .62, pitch = .78;
     const radius = 12.6, fov = 45 * math.pi / 180;
     final d = radius / math.sin(fov / 2) * .78 * math.max(1, 1 / aspect);
-    return fs.PerspectiveCamera(
-      fovRadiansY: fov,
-      position: vm.Vector3(d * math.sin(yaw) * math.cos(pitch),
-          d * math.sin(pitch), d * math.cos(yaw) * math.cos(pitch)),
-      target: vm.Vector3(0, 0, 0),
-    );
+    return vm.Vector3(d * math.sin(yaw) * math.cos(pitch),
+        d * math.sin(pitch), d * math.cos(yaw) * math.cos(pitch));
   }
+
+  /// Fixed isometric-style camera. Frames a 12-unit radius (the longest
+  /// possible flight, 600 km) and widens for portrait screens. Engine space.
+  static fs.PerspectiveCamera camera(double aspect) => fs.PerspectiveCamera(
+        fovRadiansY: 45 * math.pi / 180,
+        position: SceneAxes.toEngine(cameraEye(aspect)),
+        target: vm.Vector3(0, 0, 0),
+      );
 
   @override
   void apply(FlightSceneLayout layout) {
@@ -190,7 +223,7 @@ class SceneFlightRenderer implements FlightSceneRenderer {
     for (var i = 0; i < _dashes.length; i++) {
       final show = i < layout.dashes.length;
       _dashes[i].visible = show;
-      if (show) _segment(_dashes[i], layout.dashes[i]);
+      if (show) placeSegment(_dashes[i], layout.dashes[i]);
     }
     _start.position = _v(layout.start) + vm.Vector3(0, .03, 0);
     _target.position = _v(layout.target) + vm.Vector3(0, .35, 0);
@@ -201,7 +234,7 @@ class SceneFlightRenderer implements FlightSceneRenderer {
     _landingTop
       ..visible = layout.showLanding
       ..position = _v(layout.predictedEnd) + vm.Vector3(0, .56, 0);
-    _aircraft
+    aircraftHolder
       ..position = _v(layout.aircraft)
       ..rotation = vm.Quaternion.axisAngle(
           vm.Vector3(0, 1, 0), layout.aircraftYawRadians);

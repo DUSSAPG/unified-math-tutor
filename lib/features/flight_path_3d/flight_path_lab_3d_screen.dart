@@ -307,11 +307,18 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
           ),
         ),
       ),
+      // At large text the card wraps to four lines and hid about 40% of a
+      // portrait scene (MI-INT-02E-R2 O-2). The panel's first explanation
+      // line carries the same formula at the reader's size, so the overlay
+      // steps aside.
+      if (MediaQuery.textScalerOf(context).scale(10) / 10 <
+          formulaCardMaxTextScale)
       Positioned(
         left: 8,
         top: 8,
         right: 108,
         child: Card(
+          key: const ValueKey('flight3d-formula-card'),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Text(
@@ -354,8 +361,26 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
     ]);
   }
 
+  /// Text scale from which the formula overlay is hidden (see _view).
+  static const formulaCardMaxTextScale = 1.5;
+
+  /// Label colour for a selected level chip, picked against the chip's
+  /// actual fill. The app's dark scheme fills selected chips with its
+  /// light secondary tone (0xFF8A9DC0) under white text: 2.7:1 on the
+  /// Pixel (MI-INT-02E-R2 O-1). A dark label on that fill gives 6.9:1.
+  static Color selectedChipLabel(ColorScheme scheme) {
+    const dark = Color(0xFF0B1120);
+    final fill = scheme.secondaryContainer.computeLuminance();
+    // WCAG contrast of each candidate on the fill; keep the higher.
+    final onWhite = 1.05 / (fill + .05);
+    final onDark = (fill + .05) / (dark.computeLuminance() + .05);
+    return onDark > onWhite ? dark : Colors.white;
+  }
+
   Widget _panel(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final onSelected = selectedChipLabel(scheme);
     final p = model.prediction;
     final r = model.result;
     final heading = FlightPathMath.threeFigureBearing(model.heading);
@@ -370,6 +395,10 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
           ChoiceChip(
             label: Text(label),
             selected: model.level == level,
+            selectedColor: scheme.secondaryContainer,
+            checkmarkColor: onSelected,
+            labelStyle:
+                model.level == level ? TextStyle(color: onSelected) : null,
             onSelected: (_) => setState(() => model.level = level),
           ),
       ]),
