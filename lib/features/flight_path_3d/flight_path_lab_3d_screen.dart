@@ -1,17 +1,27 @@
 // Flight Path Lab 3D prototype screen.
 //
-// UAT prototype behind --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true. It does
-// not replace the existing Flight Path Lab. English only (see the assessment
+// Prototype behind --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true, reachable
+// only in debug or profile builds through the developer entry in the
+// Interactive Labs hub (BuildFlags.flightPath3dDevEntry). It does not replace
+// the existing Flight Path Lab. English only (see the assessment
 // report, blockers).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'flight_path_lab_model.dart';
 import 'flight_path_math.dart';
 import 'flight_scene_layout.dart';
 import 'flight_scene_renderer.dart';
 import 'scene_flight_renderer.dart';
+
+/// Route segment under `/math-studio/interactive-labs`, registered only when
+/// `BuildFlags.flightPath3dDevEntry` is true.
+const flightPathLab3dSegment = 'flight-path-lab-3d';
+const flightPathLab3dLocation =
+    '/math-studio/interactive-labs/$flightPathLab3dSegment';
+const _labsHubLocation = '/math-studio/interactive-labs';
 
 class FlightPathLab3DScreen extends StatefulWidget {
   const FlightPathLab3DScreen({
@@ -137,13 +147,33 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
     super.dispose();
   }
 
+  /// Leaves the lab: back to the previous page, or to the Interactive Labs
+  /// hub when there is nothing to pop.
+  void _exit() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      GoRouter.maybeOf(context)?.go(_labsHubLocation);
+    }
+  }
+
   bool get _flying => _flight.isAnimating;
   bool get _landed => model.result != null && !_flying;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Flight Path Lab 3D (prototype)')),
+      appBar: AppBar(
+        // Explicit exit (MI-INT-02C): works even with nothing to pop.
+        leading: IconButton(
+          key: const Key('flightPath3dExit'),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _exit,
+        ),
+        title: const Text('Flight Path Lab 3D (prototype)'),
+      ),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, c) {
           final wide = c.maxWidth >= 840;

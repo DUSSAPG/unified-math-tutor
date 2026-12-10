@@ -502,11 +502,13 @@ final GoRouter appRouter = GoRouter(
               path: 'flight-path-lab',
               builder: (context, state) => const FlightPathLabScreen(),
             ),
-            // Prototype only: registered solely when built with
-            // --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true. No hub tile.
-            if (BuildFlags.flightPath3dPrototype)
+            // Prototype only: registered solely in a debug or profile build
+            // with --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true (never in
+            // release). Reached only from the developer entry in the
+            // Interactive Labs hub; no deep link.
+            if (BuildFlags.flightPath3dDevEntry)
               GoRoute(
-                path: 'flight-path-lab-3d',
+                path: flightPathLab3dSegment,
                 builder: (context, state) => const FlightPathLab3DScreen(),
               ),
             GoRoute(

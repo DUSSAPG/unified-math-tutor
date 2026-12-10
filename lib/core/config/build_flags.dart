@@ -12,6 +12,23 @@ class BuildFlags {
   static const bool flightPath3dPrototype =
       bool.fromEnvironment('FLIGHT_PATH_3D_PROTOTYPE', defaultValue: false);
 
+  /// Developer-only route and Interactive Labs entry for the 3D prototype
+  /// (MI-INT-02C). Needs the prototype flag AND a debug or profile build, so
+  /// a release build never has it, whatever the flag. Build mode is the
+  /// development/testing gate because ENV=dev and ENV=uat also enable
+  /// lessons pending review; device test builds keep ENV=prod. A compile-time
+  /// constant, so builds without it tree-shake the route, the entry and the
+  /// renderer.
+  static const bool flightPath3dDevEntry =
+      flightPath3dPrototype && !kReleaseMode;
+
+  /// The rule behind [flightPath3dDevEntry], for tests.
+  static bool flightPath3dDevEntryAllowed({
+    required bool prototypeFlag,
+    required bool releaseMode,
+  }) =>
+      prototypeFlag && !releaseMode;
+
   static bool get enableAllLocales => _enableAllLocales;
   static bool get enableUatLocales => Env.isUat && _enableAllLocales;
 }

@@ -170,7 +170,10 @@ void main() {
         '045');
   });
 
-  group('default build (no --dart-define)', () {
+  // Skipped in a --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true run, where the
+  // flagged behaviour is covered by flight_path_3d_dev_entry_test.dart.
+  group('default build (no --dart-define)', skip: BuildFlags.flightPath3dPrototype,
+      () {
     test('the 3D prototype flag is off', () {
       expect(BuildFlags.flightPath3dPrototype, isFalse);
     });
