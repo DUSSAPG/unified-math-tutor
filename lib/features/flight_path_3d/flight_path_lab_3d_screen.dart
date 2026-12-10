@@ -5,6 +5,7 @@
 // Interactive Labs hub (BuildFlags.flightPath3dDevEntry). It does not replace
 // the existing Flight Path Lab. English only (see the assessment
 // report, blockers).
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -29,7 +30,11 @@ class FlightPathLab3DScreen extends StatefulWidget {
     this.rendererFactory,
     this.enable3D = true,
     this.flightDuration = const Duration(milliseconds: 2400),
+    this.startTimeout = defaultStartTimeout,
   });
+
+  /// Longest wait for the 3D view before the 2D plan is shown instead.
+  static const defaultStartTimeout = Duration(seconds: 20);
 
   /// Null uses the flutter_scene renderer. Tests inject a fake.
   final FlightSceneRendererFactory? rendererFactory;
@@ -37,6 +42,10 @@ class FlightPathLab3DScreen extends StatefulWidget {
   /// False shows only the 2D plan (also the automatic fallback).
   final bool enable3D;
   final Duration flightDuration;
+
+  /// After this, a renderer that has not finished starting is abandoned and
+  /// the 2D plan is shown, so the loading indicator can never stay forever.
+  final Duration startTimeout;
 
   @override
   State<FlightPathLab3DScreen> createState() => FlightPathLab3DScreenState();
@@ -62,6 +71,19 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
   String? fallbackReason;
   int _generation = 0;
 
+  /// Renderers created by this screen. A failure never triggers another
+  /// attempt on its own; only the learner's "Try 3D again" does.
+  int rendererAttempts = 0;
+
+  /// True after 3D start-up failed in this screen.
+  bool get startFailed => fallbackReason == failureMessage;
+
+  /// Learner-facing failure text. No exception text or stack trace.
+  static const failureMessage =
+      'The 3D view could not start on this device, so the 2D plan is shown. '
+      'Your heading, speed and target are kept.';
+  static const offMessage = '3D view is off. Showing the 2D plan.';
+
   FlightSceneLayout get layout =>
       FlightSceneLayout.of(model, flightFraction: _flight.value);
 
@@ -71,31 +93,64 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
     if (widget.enable3D) {
       _initialize();
     } else {
-      fallbackReason = '3D view is off. Showing the 2D plan.';
+      fallbackReason = offMessage;
     }
   }
 
+  /// Starts the 3D view once. Every failure stage (construction, GPU context,
+  /// static resources, asset and scene loading, warm-up, first apply, or a
+  /// start that never finishes) ends in the 2D plan with [failureMessage].
   Future<void> _initialize() async {
     final token = ++_generation;
-    setState(() => loading = true);
-    final r = (widget.rendererFactory ?? SceneFlightRenderer.new)();
+    rendererAttempts++;
+    setState(() {
+      loading = true;
+      fallbackReason = null;
+    });
+    final FlightSceneRenderer r;
+    try {
+      // Construction can throw: SceneFlightRenderer creates its Scene, and so
+      // the Flutter GPU context, in a field initialiser (MI-INT-02D, D-2).
+      r = (widget.rendererFactory ?? SceneFlightRenderer.new)();
+    } catch (e) {
+      _startFailed('renderer_construction', e, token);
+      return;
+    }
     renderer = r;
     try {
-      await probe.phase('total_initialization', () => r.initialize(probe));
+      await probe
+          .phase('total_initialization', () => r.initialize(probe))
+          .timeout(widget.startTimeout);
       if (!mounted || token != _generation) {
         r.dispose();
         return;
       }
+      if (!r.ready) throw StateError('renderer not ready after initialize');
       r.apply(layout);
       probe.startFrameTimings();
       setState(() => loading = false);
       probe.report('initialized');
+    } on TimeoutException catch (e) {
+      _startFailed('renderer_start_timeout', e, token);
     } catch (e) {
-      probe.assetFailure('renderer', e);
-      probe.report('renderer_failure');
-      if (!mounted || token != _generation) return;
-      _use2D('3D view could not start. Showing the 2D plan.');
+      _startFailed('renderer_initialization', e, token);
     }
+  }
+
+  /// Records the failure for developers (debug log and perf probe only) and
+  /// shows the 2D plan. Ignored when this attempt is no longer current.
+  void _startFailed(String stage, Object error, int token) {
+    probe.assetFailure(stage, error);
+    probe.report('renderer_failure');
+    debugPrint('FLIGHT3D renderer failure at $stage: $error');
+    if (!mounted || token != _generation) return;
+    _use2D(failureMessage);
+  }
+
+  /// The learner asked to try the 3D view again (never automatic).
+  void retry3D() {
+    if (!widget.enable3D || loading) return;
+    _initialize();
   }
 
   void _use2D(String reason) {
@@ -111,7 +166,13 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
 
   void _applyScene() {
     final r = renderer;
-    if (r != null && r.ready) r.apply(layout);
+    if (r == null || !r.ready) return;
+    try {
+      r.apply(layout);
+    } catch (e) {
+      // A scene that breaks after starting also falls back to the 2D plan.
+      _startFailed('renderer_apply', e, _generation);
+    }
   }
 
   void _changed(VoidCallback change) {
@@ -268,9 +329,25 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
           right: 8,
           bottom: 8,
           child: Card(
+            key: const ValueKey('flight3d-fallback-banner'),
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Text(fallbackReason!),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(fallbackReason!),
+                  if (startFailed)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        key: const ValueKey('flight3d-retry-3d'),
+                        onPressed: retry3D,
+                        child: const Text('Try 3D again'),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

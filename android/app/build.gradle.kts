@@ -1,4 +1,5 @@
 import java.io.FileInputStream
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -75,4 +76,32 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// MI-INT-02E (D-1): Flutter GPU opt-in for the Flight Path Lab 3D prototype.
+// flutter_scene needs io.flutter.embedding.android.EnableFlutterGPU=true.
+// It is merged ONLY into debug/profile variants built with
+// --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true, mirroring
+// BuildFlags.flightPath3dDevEntry (flag && !kReleaseMode). Release variants
+// and every flag-off build keep the main manifest unchanged.
+val flutterGpuOverlayManifest = "src/flightPath3dGpu/AndroidManifest.xml"
+val flutterGpuBuildTypes = setOf("debug", "profile")
+
+fun decodedDartDefines(): Map<String, String> {
+    val raw = project.findProperty("dart-defines")?.toString() ?: return emptyMap()
+    return raw.split(",").filter { it.isNotBlank() }.mapNotNull { encoded ->
+        val define = String(Base64.getDecoder().decode(encoded), Charsets.UTF_8)
+        val eq = define.indexOf('=')
+        if (eq <= 0) null else define.substring(0, eq) to define.substring(eq + 1)
+    }.toMap()
+}
+
+val flightPath3dPrototype = decodedDartDefines()["FLIGHT_PATH_3D_PROTOTYPE"] == "true"
+
+androidComponents {
+    onVariants { variant ->
+        if (flightPath3dPrototype && variant.buildType in flutterGpuBuildTypes) {
+            variant.sources.manifests.addStaticManifestFile(flutterGpuOverlayManifest)
+        }
+    }
 }

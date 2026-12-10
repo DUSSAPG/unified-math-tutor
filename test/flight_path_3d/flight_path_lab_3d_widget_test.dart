@@ -163,7 +163,7 @@ void main() {
   testWidgets('renderer failure falls back to the 2D plan', (tester) async {
     await pump(tester, renderer: FakeRenderer(fail: true));
     expect(find.byKey(const ValueKey('flight3d-plan-2d')), findsOneWidget);
-    expect(find.text('3D view could not start. Showing the 2D plan.'), findsOneWidget);
+    expect(find.text(FlightPathLab3DScreenState.failureMessage), findsOneWidget);
     expect(fake.disposed, isTrue);
     await tester.tap(find.byKey(const ValueKey('flight3d-test-flight')));
     await tester.pumpAndSettle();
