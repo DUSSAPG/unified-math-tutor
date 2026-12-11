@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_scene/scene.dart' as fs;
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'compass_annotation.dart';
 import 'flight_path_math.dart';
 import 'flight_scene_layout.dart';
 import 'flight_scene_renderer.dart';
@@ -99,16 +100,9 @@ class SceneFlightRenderer implements FlightSceneRenderer {
       for (final t in FlightSceneLayout.terrain()) {
         _node(kinds[t.kind]!, _v(t.centre), vm.Vector3(t.size, t.height, t.size));
       }
-      final ring = _mesh(.95, .95, .95);
-      for (final s in FlightSceneLayout.compassRing()) {
-        placeSegment(_node(ring, vm.Vector3.zero(), vm.Vector3.all(1)), s);
-      }
-      final north = _mesh(.85, .15, .12), tick = _mesh(.15, .18, .22);
-      final ticks = FlightSceneLayout.cardinalTicks();
-      for (var i = 0; i < ticks.length; i++) {
-        placeSegment(_node(i == 0 ? north : tick, vm.Vector3.zero(),
-            vm.Vector3.all(1)), ticks[i]);
-      }
+      // The compass ring and ticks are drawn by the annotation layer over
+      // the view (see viewport and compass_annotation.dart), not as scene
+      // meshes: raised terrain buried them (MI-INT-02H O-4).
       final yellow = _mesh(1, .82, .1, rough: .6);
       final white = _mesh(1, 1, 1, rough: .6);
       _start = _node(_mesh(.12, .35, .9), vm.Vector3.zero(),
@@ -241,8 +235,27 @@ class SceneFlightRenderer implements FlightSceneRenderer {
   }
 
   @override
-  Widget viewport({required double aspect}) =>
-      fs.SceneView(scene, cameraBuilder: (_) => camera(aspect));
+  Widget viewport({required double aspect}) => withCompassLayer(
+      fs.SceneView(scene, cameraBuilder: (_) => camera(aspect)), aspect);
+
+  static const compassLayerKey = ValueKey('flight3d-compass-layer');
+
+  /// The 3D view with the compass annotation layer above it, projected by
+  /// the same [camera]. The layer ignores pointers and depth. Its own
+  /// repaint boundary keeps it out of the per-frame scene repaint: it paints
+  /// again only when the view's size or aspect changes.
+  static Widget withCompassLayer(Widget sceneView, double aspect) =>
+      Stack(fit: StackFit.expand, children: [
+        sceneView,
+        IgnorePointer(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              key: compassLayerKey,
+              painter: CompassAnnotationPainter(camera(aspect), aspect),
+            ),
+          ),
+        ),
+      ]);
 
   @override
   void dispose() {
