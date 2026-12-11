@@ -5,7 +5,7 @@
 | Date | 2026-12-11 |
 | Worktree / branch | `unified_math_tutor_int02` / `integration/mi-int-02-flutter-flight` |
 | Baseline | `974c59e` (MI-INT-02G report), on `1edf3af`, `b13de37`, `2ceb0f7`, `94c1390` |
-| Scope | O-4 compass visibility (repaired, host-verified); O-3 retained resources (investigated, not changed); resource acceptance protocol (prepared, not run) |
+| Scope | O-4 compass visibility (repaired, host-verified, `b0e6831`); O-5 start marker (repaired in the scene after owner decision, §11); O-3 retained resources (investigated, not changed); resource acceptance protocol (prepared; run in the separate device report) |
 | Device | **Not accessed.** This brief stops at hardware-test readiness. |
 | Educational acceptance | **NO-GO** (unchanged) |
 | Public release | **NO-GO** (unchanged) |
@@ -186,7 +186,7 @@ The source is flutter_scene at `855a0d5` (pub cache, read only), together with t
 | R9 | Stabilisation after leaving 3D: 60 s, 120 s, 300 s |
 | R10 | Responsiveness after extended use: hub scroll presentation, warm entry |
 | H1 (owner-optional, diagnostic only) | VM-service GC (`getAllocationProfile gc=true`) on the hub after exit. If GL mtrack falls, the retention is uncollected scene objects. Not product behaviour. |
-| H2 (owner-optional, diagnostic only) | `am send-trim-memory … RUNNING_CRITICAL`: exercises the platform memory-pressure path that flutter_scene already answers |
+| H2 (owner-optional, diagnostic only) | `am send-trim-memory … RUNNING_CRITICAL`: exercises the platform memory-pressure path that flutter_scene already answers. **NOT AUTHORISED** (owner decision, 2026-12-11) and removed from the protocol. |
 
 **Measurements, recorded separately:**
 
@@ -228,7 +228,7 @@ The owner should also decide how the O-3 retention is treated. One option is to 
 | R-3 | O-3 attribution unknown; GPU release depends on the Dart collector (flutter_scene TODO) | Protocol H1/H2; owner decision before learner exposure |
 | R-4 | Presentation timing never measured | Protocol R2/R3/R5/R10 |
 | R-5 | Only 6 entry/exit cycles evidenced | 20-cycle run in the protocol |
-| **O-5 (new)** | The blue start marker (y 0–0.06) is inside the hill tile at the start (top 0.10), so it is invisible in 3D, as in 02G `03_nose_zoom`. It has the same cause as O-4. The aircraft marks the start until a flight begins. **Not repaired** because it is outside the authorised O-4 scope. The same annotation approach would apply. | Owner decision |
+| **O-5** | The blue start marker (y 0–0.06) was inside the hill tile at the start (top 0.10), so it was invisible in 3D, as in 02G `03_nose_zoom`. Same cause as O-4. | **Repaired in the scene** after owner decision (§11); device check pending |
 | — | Cockpit Math mirrored navigation scene (`1edf3af`) | Owner decision on notification; Cockpit not modified |
 
 ## 9. Files changed
@@ -239,6 +239,8 @@ The owner should also decide how the O-3 retention is treated. One option is to 
 | `lib/features/flight_path_3d/scene_flight_renderer.dart` | Compass meshes removed from the scene; `viewport()` composes `withCompassLayer` |
 | `test/flight_path_3d/compass_annotation_test.dart` | New: 37 tests |
 | `docs/integration/MI_INT_02H_RESOURCE_LIFECYCLE_AND_RENDERING_CLOSURE.md` | This report |
+| `lib/features/flight_path_3d/scene_flight_renderer.dart` (O-5, §11) | Start marker height from the start tile's top; `startMarkerPosition`, `terrainTopAt` |
+| `test/flight_path_3d/start_marker_test.dart` (O-5, §11) | New: 8 tests |
 
 Not changed: camera, heading and yaw conventions, aircraft orientation, terrain, mission maths, screen, routes, build flags, manifests, dependencies, assets, l10n, educational content, Cockpit Math.
 
@@ -252,4 +254,45 @@ Not changed: camera, heading and yaw conventions, aircraft orientation, terrain,
 | Learner exposure of the 3D lab | **NO-GO** (O-3 decision, budget approval, device evidence pending) |
 | Educational acceptance / public release | **NO-GO** |
 
-Nothing has been committed, pushed, installed or deployed.
+The host-level work above was committed locally as `b0e6831` after the owner's GO (2026-12-11). Nothing has been pushed, installed or deployed.
+
+## 11. O-5 start marker (owner decision, 2026-12-11)
+
+**Overlay rejected on evidence.** The owner first authorised an overlay repair. Before implementing it, the marker and the waiting aircraft were projected through the live camera at the 02G Pixel view size (411.4 × 352.4):
+
+| | x (px) | y (px) |
+|---|---|---|
+| Start marker top face | 199.9–211.5 | 171.5–179.6 |
+| Aircraft fuselage (east–west extent) | 199.6–211.9 | 169.0–175.1 |
+| Aircraft wings (north–south extent) | 200.8–210.5 | 167.4–176.8 |
+
+The aircraft waits directly above the start and covers the marker on screen. An overlay ignores depth, so it would have painted the marker over the aircraft before every flight. The owner then approved the in-scene alternative.
+
+**Repair.** The marker stays native scene geometry with the same horizontal position, size (0.5 × 0.06 × 0.5) and colour. Its height now comes from the top of the terrain tile beneath the start, plus a 0.02 clearance: it spans y 0.12–0.18 on the start tile (top 0.10) instead of y 0–0.06. Flight mathematics, camera, aircraft geometry, terrain and flutter_scene are unchanged.
+
+**Why 0.02.** On the Pixel's Vulkan path flutter_scene uses a 24-bit depth buffer (D24S8). It fits the near plane to the nearest visible content, but in the worst case it keeps the authored 0.1. At 0.1, a 0.01 clearance separated the tile top and the marker's underside by only about 17 depth steps, so the clearance was raised to 0.02, which gives more than 32. The trainer model's lowest point (the wheels, model y −1.245, scaled 0.1, at flight height 0.35) is at y 0.2255, so 0.045 remains between the marker top and the aircraft. The aircraft is nearer the camera at the same screen position, so depth still hides the marker beneath it.
+
+**Tests** (`test/flight_path_3d/start_marker_test.dart`, 8):
+
+| Area | Test |
+|---|---|
+| Root cause | The start tile's top (0.10) is above the old marker top (0.06) |
+| Unchanged properties | Horizontal position equals the start; scale 0.5 × 0.06 × 0.5; colour (0.12, 0.35, 0.9); `apply` uses `startMarkerPosition` |
+| Not in the overlay | The overlay source has no start-marker reference |
+| Terrain clearance | Underside is exactly 0.02 above the start tile; footprint inside its tile; the same holds on all 225 tiles |
+| Aircraft occlusion | Trainer underside from the GLB's own accessor bounds is 0.2255; marker top is more than 0.04 below it, below the placeholder fuselage and below the path dashes; in all 3 views the two overlap on screen and the aircraft is nearer the camera |
+| Projection alignment | In all 3 views the marker projects within a quarter-radius of the compass ring's centre, with all four top corners inside the view |
+| No Z-fighting (where testable) | With the authored near plane (worst case), the depth gap is more than 32 steps of a 24-bit buffer in all 3 views. flutter_scene's GPU `probeDepthConflicts` cannot run on the host. |
+
+Mutation check: restoring the fixed 0.03 height fails 2 of the 8 tests (both clearance tests); the other properties are deliberately independent of the height.
+
+**Host regression after O-5:**
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | **No issues** |
+| `test/flight_path_3d/` | **157 passed, 1 skipped** (149 + 8 new) |
+| Full suite, default build | First run: 4,152 passed, **1 failed**, 1 skipped. The failure was a 30 s timeout in `percentages_content_integrity_test.dart` ("no selector or locale can serve any of the 538 audited inexact KS4 rows"), which loads the full KS4 packs. That file passed alone (13/13) and in the flagged run. **Re-run of the full default suite: 4,153 passed, 0 failed, 1 skipped.** |
+| Full suite, `FLIGHT_PATH_3D_PROTOTYPE=true` | **4,152 passed, 0 failed, 2 skipped** |
+| Script gates | **OK** |
+| Production lesson gate | **PASS**: 0 enabled, 0 approvals |

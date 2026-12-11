@@ -105,8 +105,8 @@ class SceneFlightRenderer implements FlightSceneRenderer {
       // meshes: raised terrain buried them (MI-INT-02H O-4).
       final yellow = _mesh(1, .82, .1, rough: .6);
       final white = _mesh(1, 1, 1, rough: .6);
-      _start = _node(_mesh(.12, .35, .9), vm.Vector3.zero(),
-          vm.Vector3(.5, .06, .5));
+      _start = _node(
+          _mesh(.12, .35, .9), vm.Vector3.zero(), startMarkerScale.clone());
       _target = _node(yellow, vm.Vector3.zero(), vm.Vector3(.08, .7, .08));
       _targetTop = _node(yellow, vm.Vector3.zero(), vm.Vector3.all(.26));
       _landing = _node(white, vm.Vector3.zero(), vm.Vector3(.06, .5, .06))
@@ -211,6 +211,39 @@ class SceneFlightRenderer implements FlightSceneRenderer {
         target: vm.Vector3(0, 0, 0),
       );
 
+  /// The blue start pad's size (unchanged since R1): a flat unit cuboid.
+  static final startMarkerScale = vm.Vector3(.5, .06, .5);
+
+  /// Gap between the start tile's top and the pad's underside, so the two
+  /// surfaces never share a depth: over 32 steps of a 24-bit depth buffer
+  /// even at the authored 0.1 near plane (flutter_scene fits a far larger
+  /// one), and still 0.045 below the waiting aircraft's wheels.
+  static const startMarkerClearance = .02;
+
+  static final _terrain = FlightSceneLayout.terrain();
+
+  /// Top of the terrain tile whose grid cell contains [p] (layout space);
+  /// 0 outside the terrain.
+  static double terrainTopAt(WorldPoint p) {
+    const size = FlightSceneConfig.tileSize;
+    final cx = (p.x / size).round() * size, cz = (p.z / size).round() * size;
+    for (final t in _terrain) {
+      if ((t.centre.x - cx).abs() < 1e-9 && (t.centre.z - cz).abs() < 1e-9) {
+        return t.centre.y + t.height / 2;
+      }
+    }
+    return 0;
+  }
+
+  /// The start pad's centre: the start's horizontal position, resting just
+  /// above the tile beneath it. At a fixed 0.03 it sat inside the raised
+  /// start tile and was never drawn (MI-INT-02H O-5). It stays scene
+  /// geometry so the aircraft waiting above it still hides it naturally.
+  static vm.Vector3 startMarkerPosition(WorldPoint start) => vm.Vector3(
+      start.x,
+      terrainTopAt(start) + startMarkerClearance + startMarkerScale.y / 2,
+      start.z);
+
   @override
   void apply(FlightSceneLayout layout) {
     if (!ready || _disposed) return;
@@ -219,7 +252,7 @@ class SceneFlightRenderer implements FlightSceneRenderer {
       _dashes[i].visible = show;
       if (show) placeSegment(_dashes[i], layout.dashes[i]);
     }
-    _start.position = _v(layout.start) + vm.Vector3(0, .03, 0);
+    _start.position = startMarkerPosition(layout.start);
     _target.position = _v(layout.target) + vm.Vector3(0, .35, 0);
     _targetTop.position = _v(layout.target) + vm.Vector3(0, .78, 0);
     _landing
