@@ -290,3 +290,98 @@ The active peaks therefore include carry-over.
 - Educational acceptance: NO-GO.
 - Public release: NO-GO.
 - Human TalkBack: outside this task.
+
+---
+
+# Addendum B — Session 2 retest 2 with protocol v2 (2026-12-12)
+
+*Added after the detector correction `c5942b1`. Sections 1–10 and Addendum A are preserved unchanged.*
+
+## B.1 Execution
+
+| Item | Value |
+|---|---|
+| Authorisation | Owner approval of the detector correction and a Session 2-only retest (portrait lock before cold start; B, then A). Session 1 not repeated. |
+| Protocol | v2 (`MI_INT_02I_PREP_V2`, `SHA256SUMS` verified before the run). The only changes are the PID-aware low-memory detector and the pidof check in `health()`. |
+| Portrait | Locked and **verified** at 11:20:23, before the cold start (accelerometer_rotation 0, user_rotation 0, display 1080×2400, ROTATION_0) |
+| Private evidence | `qa_evidence_private/MI_INT_02I_S2_RETEST2_2026-12-12/` (66 files, `SHA256SUMS` verified, no device serial) |
+| Preflight | One authorised device, one host adb server. No adbd requests between the previous restore (last command 10:14:54) and this preflight (11:18:25). R1 vc3 in the foreground, battery 100%, thermal 0. APK hashes match (vc7 `951e7a5d…`, R1 `bbdea951…`). The pre-snapshot is identical to the Addendum A post-restore state. |
+| vc7 install | `install -r` at 11:19:57, versionCode 7 |
+| Run | 11:20:23–11:34:41. **Completed** (`DONE`, protocol exit 0), no stop |
+| Detector | 3 health checks. Each found the window start at `Start proc 30198` (11:20:29.095) and ignored 1 stale line: the protocol's own force-stop of the previous process 29994 at 11:20:26.640, the same pattern that stopped Addendum A. No lmkd or lowmemorykiller lines at all; no other-app kills. |
+| Engine continuity | One process (30198) and one Dart main isolate at all 16 checkpoints (engine reused). 0 `E/flutter`, `FATAL EXCEPTION`, ANR or renderer-fallback lines. Thermal 0. |
+| Missing measurements | None. Every checkpoint, presentation capture and per-visit FrameTiming was recorded. |
+
+## B.2 Memory (MB above baseline)
+
+**Baseline:**
+- B0_hub_t60: PSS 235.6 MB, GL mtrack 21.5 MB;
+- t0 was 8.8 MB higher, still settling, as in session 1;
+- S2B_hub0: −0.1 PSS, +0.0 GL. S2B therefore started from a clean, fresh-process level.
+
+| Checkpoint | PSS | GL mtrack | Limit | Result |
+|---|---|---|---|---|
+| S2B_scene | +126.0 | +97.8 | 150 | within |
+| S2B_land | +125.8 | +109.6 | 150 | within |
+| S2B_port | **+147.4** | +130.3 | 150 | within (2.6 MB margin) |
+| **S2B_x015** | **+125.5** | +99.5 | 120 | **OVER** |
+| S2B 60 / 120 / 300 s | +125.4 / +125.5 / +116.3 | +99.5 / +99.5 / +99.4 | n/a | n/a |
+| S2A_hub0 | +114.5 | +99.4 | n/a | n/a |
+| S2A_scene | +144.3 | +126.6 | 150 | within |
+| **S2A_x015** | **+89.5** | +73.4 | 120 | within |
+| S2A 60 / 120 / 300 s | +83.6 / +83.7 / +83.7 | +73.4 / +73.4 / +73.4 | n/a | n/a |
+
+**Excess of S2B over S2A at 15 s:** +36.0 PSS / +26.0 GL mtrack. Session 1's B over A was +37.5 / +27.2.
+
+## B.3 Responsiveness
+
+| Capture | Missed vsync | Max interval |
+|---|---|---|
+| S2B rotation to landscape / back to portrait | 0.0% / 0.0% | 16.81 / 16.78 ms |
+| S2B exit | 3.2% | 33.35 ms |
+| S2A scene / exit | 0.0% / 0.0% | 16.86 / 16.91 ms |
+
+Per-visit FrameTiming:
+
+| Visit | Initialisation | Frames | Build p99 / max | Raster p99 / max | Asset failures |
+|---|---|---|---|---|---|
+| S2B | 480.4 ms (cold) | 2,814 | 12.43 / 24.89 ms | 9.91 / 27.93 ms | none |
+| S2A | 72.8 ms (warm) | 1,553 | 11.95 / 18.73 ms | 10.28 / 17.62 ms | none |
+
+**Within the plan's criteria:** steady state ≥ 96.8% on time, no interval > 100 ms, build p99 ≤ 14 ms, raster p99 ≤ 12 ms.
+
+## B.4 Order-effect finding
+
+| Question | Result |
+|---|---|
+| Does B's excess depend on what ran before? | **No.** Run first in a fresh process, from a clean hub level (−0.1 MB), S2B again retained **+125.5 MB at 15 s, over 120**. Its excess over A (+36.0 PSS / +26.0 GL) matches session 1's B (+37.5 / +27.2) closely. The excess after a rotation exit is not an artefact of sequential carry-over. |
+| Reproduction criterion (§6: B, B2 and S2B each > A + 5 MB GL) | **Mixed, 2 of 3.** B +27.2, S2B +26.0, B2 −2.8. B2 remains the exception. |
+| Does it fall over time? | **Graphics memory does not fall while idle.** S2B's GL mtrack was flat from 15 to 300 s (+99.5 → +99.4). PSS fell 9.2 MB (native heap) to +116.3 at 300 s. The next scene visit released it: S2A at 15 s had GL +73.4, about 26 MB less. |
+| Active limit | **Met in session 2:** peak +147.4 at S2B_port. Session 1's overruns (+152.5, +150.3) followed carry-over from earlier arms. |
+| Memory category (≥ 80% rule) | **Not met.** GL mtrack is 72% of S2B's excess over S2A, the same share as session 1's B. |
+| Caveat | Control S2A runs after S2B in the same process and starts from S2B's level (+114.5). The fresh-process comparison with session 1's A (+99.5 at 15 s, run first in its own process) uses a different process and baseline (222.9 vs 235.6 MB). It is consistent (+26 MB), but only indicative. |
+
+## B.5 Restore and preservation
+
+| Check | Result |
+|---|---|
+| Rotation | Protocol trap 0/0, then wrapper restore to **1/0** (verified, 11:34:47) |
+| Host logcat stream | Stopped by process id; one adb server remains |
+| R1 restore | `install -r -d` at 11:35:09: versionCode 3, `1.0.0-uat.mi02.daae342`, in the foreground |
+| App identities | 21 / 21. The only difference is the app's own `lastUpdateTime` from the reinstall. |
+| Packages, settings, reverse ports | Identical (font 1.0, rotation 1/0, night off, animations 1.0, accessibility off) |
+| Learner preferences | **Byte-identical** to the pre-snapshot |
+| Learner files | Unchanged, except the app-managed `res_timestamp` and ART `profileInstalled` marker |
+| Foreign adb activity | None in the streamed log (from 11:20:26) or the device buffer (from 11:24:39); only this run's protocol, snapshot and restore requests. The preflight log covered up to 11:18:25. The window from 11:18:25 to 11:20:26 (this operator's vc7 install and wrapper start) is not in any capture; the protocol verified the foreground after launch. |
+| Prohibited operations | None: no forced collection, no trim-memory, no uninstall, no data clearing, no PIN change, no Flutter source change, no rebuild, no renderer or budget change |
+
+## B.6 Status after Addendum B
+
+- Protocol verdict: **ESCALATED** (§7), unchanged.
+- Owner disposition: **OPEN WITH CHARACTERISATION** (A.1), unchanged.
+- **L-1 OPEN.** The retained limit was exceeded again (S2B +125.5) in a fresh process. The order question is now answered: the excess is not an order artefact.
+- Thresholds unchanged: 150 MB active, 120 MB retained, 2 MB growth, 250 MB safety.
+- Any fix or instrumentation (for example flutter_scene `takeMemoryReport()`) needs separate authorisation.
+- Educational acceptance: NO-GO.
+- Public release: NO-GO.
+- Human TalkBack: outside this task.
