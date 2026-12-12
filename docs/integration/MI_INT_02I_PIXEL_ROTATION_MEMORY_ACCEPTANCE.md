@@ -219,3 +219,74 @@ The active peaks therefore include carry-over.
 - The session 2 order check is missing.
 - GL mtrack is driver-level: no per-object GPU attribution.
 - No memory-pressure signal, so what the system would reclaim under pressure is unknown.
+
+---
+
+# Addendum A — Owner disposition and Session 2 retest (2026-12-12)
+
+*Added after report `8e674f3`. Sections 1–10 above are preserved unchanged, as are all historical measurements and their evidence.*
+
+## A.1 Owner disposition
+
+| Item | Record |
+|---|---|
+| Protocol verdict | **ESCALATED** (§7), preserved unchanged |
+| Owner management disposition | **OPEN WITH CHARACTERISATION** |
+| L-1 | **OPEN.** Not a PASS. |
+| Thresholds | Not waived and unchanged: active ≤ 150 MB, retained at 15 s ≤ 120 MB, growth ≤ 2 MB per round trip, safety stop > 250 MB |
+| Authorised next step | Session 2 only (B, then A, in one fresh process). The only protocol adjustment is to lock and verify portrait before the cold start. Session 1 is not repeated. |
+
+## A.2 Retest execution
+
+| Item | Value |
+|---|---|
+| Private evidence | `qa_evidence_private/MI_INT_02I_S2_RETEST_2026-12-12/` (32 files, `SHA256SUMS` verified, no device serial) |
+| Protocol | Sealed `MI_INT_02I_PREP` scripts, unchanged; integrity verified before the run |
+| Portrait adjustment | `mi02i_s2_portrait_wrapper.sh` (`b13b0705…`, kept with the evidence). It records the rotation state, locks portrait, and **verifies** it (accelerometer_rotation 0, user_rotation 0, display 1080×2400, ROTATION_0). Only then does it call the protocol with `session2`, and it restores the recorded state on exit. |
+| Preflight | One authorised device, one host adb server, no foreign adbd activity, R1 vc3 in the foreground, battery 100%, thermal 0. The pre-snapshot is identical to the 02I post-restore state. |
+| vc7 install | `install -r`, versionCode 7. The first attempt failed on the host path format before reaching the device; the retry succeeded. |
+| Wrapper attempt 1 (10:09:46) | **Aborted by the wrapper's own pre-check** before any device change. The script-integrity check was run outside the prep folder, so its relative paths did not resolve. No portrait lock and no cold start. The rotation state was re-verified at 1/0. Log kept as `wrapper_progress_attempt1_aborted_precheck.txt`. Fixed (check now runs inside the prep folder) and rerun. |
+| Attempt 2: portrait | **VERIFIED** at 10:10:21, before the cold start |
+| Attempt 2: hub navigation | **PASS.** This resolves the cause of the earlier Session 2 stop. |
+| Baseline | B0_hub_t0 PSS 256.0 MB, GL 21.4 MB. B0_hub_t60 PSS 239.1 MB, GL 21.4 MB. |
+
+## A.3 Stop: protocol detector false positive
+
+| Item | Value |
+|---|---|
+| Time | 10:12:29, at the first `health` check after the baseline, before arm S2B entered the scene |
+| Reported condition | `STOP: low-memory kill` |
+| Matched line | `10:10:24.659 ActivityManager: Killing 27048:com.quantumlab.mathtutor.gb … stop com.quantumlab.mathtutor.gb due to from pid …`, immediately after `Force stopping com.quantumlab.mathtutor.gb` |
+| Actual cause | **The protocol's own `am force-stop`**, which starts the fresh process. It killed the pre-existing process 27048. The detector's pattern `Kill.*com.quantumlab.mathtutor.gb` also matches Android's force-stop log line. |
+| Evidence that no low-memory kill occurred | No `lowmemorykiller` or `lmkd` line in the stream. The measured process (27372, started 10:10:27) was still alive after the stop. 0 `E/flutter`, `FATAL EXCEPTION` or ANR lines. Thermal 0. |
+| Why Session 1 did not trip it | In Session 1 the app was not running when the force-stop was issued: vc7 had just been installed, so no `Killing` line was logged. The earlier Session 2 attempt stopped at navigation, before the first `health` check. |
+| Action | Testing stopped, with **no retry**, per the owner's stop rule. Rotation restored (protocol trap 0/0, then wrapper 1/0, verified). R1 restored. |
+
+**Result:** S2B and S2A were **not measured**. No 15/60/120/300 s values, no graphics-memory changes beyond the baseline, no frame timing (0 `FLIGHT3D_PERF` lines; the scene was never entered). The order-effect question remains **unanswered**.
+
+**Fix required before another retest (needs owner authorisation, because it changes a stop detector):**
+- either restrict the kill pattern to `lowmemorykiller`, `lmkd` or a kill line that names the measured process id;
+- or start the logcat stream after the force-stop.
+
+## A.4 Restore and preservation (retest)
+
+| Check | Result |
+|---|---|
+| R1 restore | `install -r -d`: versionCode 3, `1.0.0-uat.mi02.daae342`, in the foreground |
+| App identities | 21 / 21. The only difference is the app's own `lastUpdateTime` from the reinstall. |
+| Packages, settings, reverse ports | Identical (accelerometer_rotation 1, user_rotation 0, font 1.0, night off, animations 1.0, accessibility off) |
+| Learner preferences | **Byte-identical** to the pre-snapshot |
+| Learner files | Unchanged, except the app-managed `res_timestamp` and ART `profileInstalled` marker |
+| Prohibited operations | None: no forced collection, no trim-memory, no uninstall, no data clearing, no PIN change, no renderer or budget change |
+| Foreign adb activity | None; only this run's requests |
+| Host logcat stream | Stopped by process id; none remain |
+
+## A.5 Status after the addendum
+
+- Protocol verdict: **ESCALATED** (unchanged).
+- Owner disposition: **OPEN WITH CHARACTERISATION**.
+- L-1 **OPEN**. Thresholds unchanged.
+- The Session 2 order check is **still missing**: the retest stopped on a detector false positive before any arm ran.
+- Educational acceptance: NO-GO.
+- Public release: NO-GO.
+- Human TalkBack: outside this task.
