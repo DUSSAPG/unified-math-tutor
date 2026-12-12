@@ -184,3 +184,63 @@ The two memory items were proposed from 6-cycle evidence. The 20-cycle run shows
 | Educational acceptance / public release | **NO-GO / NO-GO** |
 
 Nothing was pushed, merged or deployed.
+
+## 9. Owner decision (2026-12-12) and evaluation against provisional budgets
+
+**Decision recorded.**
+- The owner accepts the completed O-4 and O-5 work (`b0e6831`, `6809c82`) and the Pixel evidence in this report.
+- The owner approves **provisional, development-only** memory budgets, measured above the pre-entry hub baseline:
+  - active 3D scene: **≤ 150 MB**;
+  - retained 15 s after exit: **≤ 120 MB**.
+- These supersede the proposed 140 MB and 100 MB limits for **future development evaluation only**. The results against the original proposal in §6 stand unchanged, and they did not pass.
+- Retained memory is classified neither as a confirmed leak nor as proven harmless engine-lifetime caching.
+- Nothing was rebuilt, reinstalled or re-measured for this section. It re-reads the recorded run (`resource_run2/memory_table.txt`) against the new limits.
+
+**Re-evaluation of the recorded run** (PSS above the pre-entry hub, 243.1 MB):
+
+| Budget | Checkpoints | Result |
+|---|---|---|
+| Active scene ≤ 150 MB | First entry +123.3; cycles 5/10/15/20 +136.2/+139.5/+141.2/+122.2; warm re-entry +134.5; after resume +135.5; landscape +118.5; portrait after rotation **+141.9** (maximum); scene after the 2D lab +126.2 | **Within** at all 11 scene checkpoints. Smallest margin 8.1 MB. |
+| Retained 15 s after exit ≤ 120 MB | First exit +94.9; cycles 5/10/15/20 +104.6/+110.7/+110.8/+102.0; **exit after the rotation test +126.6** | **5 of 6 within; 1 over by 6.6 MB** (R6, the exit after the in-scene landscape/portrait rotation) |
+| Retained, later (not budgeted) | 60 s after the first exit +94.7; R9 60/120/300 s +108.6/+108.4/+108.5; Topics shortly after the R6 exit +126.1 | Stable once settled. No decay data for the post-rotation state: the next step (R8) recreated the engine. |
+
+**Measured.**
+- The scene budget is met everywhere it was measured.
+- The 20-cycle run shows no growth in the scene or after exit (cycle 20 below cycle 5).
+- Retention is flat 60, 120 and 300 s after exit.
+- A controlled Dart GC released 21.0 MB of GL mtrack, and recreating the engine in the same process released 70.4 MB.
+- After rotation, retained GL mtrack was +88.0 MB against +64.5 to +72.0 MB after ordinary exits. The rotation path holds about 16–24 MB more GPU memory.
+
+**Unknown or not established.**
+- **What makes up the retention.** The split into uncollected GPU wrappers and engine-lifetime caches (§5) is inferred. No per-object GPU accounting was taken.
+- **Whether the extra post-rotation retention settles below 120 MB, and when.** It was sampled only at 15 s, plus Topics at about 27 s (+126.1). The engine was then recreated.
+- **Repeated rotations.** Only one landscape/portrait round trip was tested, so it is not known whether the extra retention accumulates.
+- **Within-window variation.** Memory was sampled every 5th cycle, so cycles in between are unmeasured.
+- **Longer use.** No session went beyond 20 cycles or about 30 minutes.
+- **Other devices.** Only the Pixel 6a (6 GB) was tested. Lower-memory devices are unknown.
+- **Behaviour under real memory pressure.** Not tested; the simulated signal is not authorised.
+- **Presentation during entry and exit.** Not sampled; steady states only.
+
+**Recommendation: conditional development acceptance, with one memory limitation kept open.**
+- **Accept for continued development use** of the developer-only prototype:
+  - rendering (O-4, O-5, orientation, missions, Vulkan);
+  - lifecycle (20 cycles, background/foreground, rotation, 2D navigation);
+  - the active-scene budget;
+  - no measured growth;
+  - presentation in steady states.
+- **Limitation L-1 (open):** retained memory after the rotation path exceeded the provisional 120 MB budget once (+126.6 MB at 15 s), and its later behaviour and accumulation are unmeasured. Ordinary exits are within budget. Closing L-1 needs a separately authorised measurement: repeated rotation cycles with retention sampled at 15/60/120/300 s. Any renderer or memory change would need separate authorisation.
+- Learner exposure stays blocked by L-1, the unknowns above and the educational gate.
+
+| Area | Status |
+|---|---|
+| O-4 / O-5 engineering and Pixel evidence | **Accepted** (owner, 2026-12-12) |
+| Active memory ceiling (provisional 150 MB) | **PASS.** Measured peak +141.9 MB |
+| Retained memory ceiling (provisional 120 MB) | **FAIL** on the post-rotation exit, measured +126.6 MB |
+| L-1 | **OPEN** |
+| Growth | **None observed** across the tested 20-cycle protocol |
+| Retention classification | **No evidence** that the retained memory is either a confirmed leak or harmless caching |
+| Original proposed 140 / 100 MB results (§6) | **Unchanged** |
+| Developer-only 3D work | **Conditional GO** (owner, 2026-12-12) |
+| Educational acceptance / public release | **NO-GO / NO-GO** |
+
+The owner approved this section on 2026-12-12 as a documentation-only change. No source code, budget, Flutter GPU setting, renderer lifecycle or acceptance criterion was changed. No build, install, device access, test run, push, merge or deployment was made for this section.
