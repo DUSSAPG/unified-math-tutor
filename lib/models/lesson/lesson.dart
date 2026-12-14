@@ -17,7 +17,10 @@
 library;
 
 import 'lesson_assessment.dart';
+import 'lesson_teaching.dart';
 import 'reasoning_structure.dart';
+
+export 'lesson_teaching.dart';
 
 /// Whether newly authored content has been independently checked.
 enum LessonReviewStatus {
@@ -108,6 +111,8 @@ class LessonSection {
     required this.paragraphs,
     required this.keyPoint,
     this.studioLinkIds = const [],
+    this.paragraphsSpoken,
+    this.keyPointSpoken,
   });
 
   final String id;
@@ -116,6 +121,15 @@ class LessonSection {
   final List<String> paragraphs;
   final String keyPoint;
   final List<String> studioLinkIds;
+
+  /// Screen-reader forms of [paragraphs] (GCSE-C1C), one entry per
+  /// paragraph; a null entry, or a null list, means read as written.
+  final List<String?>? paragraphsSpoken;
+
+  /// Screen-reader form of [keyPoint]; null means read as written.
+  final String? keyPointSpoken;
+
+  String? paragraphSpoken(int i) => paragraphsSpoken?[i];
 }
 
 class WorkedExampleStep {
@@ -123,10 +137,15 @@ class WorkedExampleStep {
     required this.explanation,
     required this.working,
     this.workingSpoken,
+    this.explanationSpoken,
   });
 
   final String explanation;
   final String working;
+
+  /// Screen-reader form of [explanation] (GCSE-C1C); null means read as
+  /// written.
+  final String? explanationSpoken;
 
   /// How a screen reader should say [working] (LC-3.1, D-8), for maths
   /// whose symbols are not read reliably ("5x − 3 = 27" as "5 x minus 3
@@ -146,6 +165,7 @@ class WorkedExample {
     this.representation,
     this.problemSpoken,
     this.answerSpoken,
+    this.diagrams = const [],
   });
 
   final String id;
@@ -167,6 +187,10 @@ class WorkedExample {
   /// [WorkedExampleStep.workingSpoken]). Null means read as written.
   final String? problemSpoken;
   final String? answerSpoken;
+
+  /// Accessible diagrams, each shown after one of the steps (GCSE-C1C).
+  /// Empty for every lesson that does not declare any.
+  final List<LessonDiagram> diagrams;
 }
 
 /// One curated practice item: a stable lesson-owned reference to an
@@ -313,6 +337,7 @@ class Lesson {
     required this.practice,
     required this.studioLinks,
     this.assessment,
+    this.recap,
   });
 
   /// Whether the lesson offers any questions at all: referenced bank
@@ -360,6 +385,14 @@ class Lesson {
   /// The lesson's original objective-assessment pack (LC-2), when it has
   /// one. Attached by the catalogue after both are bound.
   final LessonAssessmentPack? assessment;
+
+  /// The teaching-only recap Finish screen (GCSE-C1C), for a lesson that
+  /// opts in. Null keeps the plain Finish lesson button.
+  final LessonRecap? recap;
+
+  /// Whether Worked examples leads to the recap screen instead of
+  /// finishing straight away. Only a lesson without questions uses it.
+  bool get usesRecap => recap != null && !hasQuestions;
 
   /// The objective-evidence policy in force for this lesson: the pack's
   /// declaration, or policy 1 (LC-1R) for a lesson without a pack.
@@ -413,7 +446,72 @@ class Lesson {
       practice: practice,
       studioLinks: studioLinks,
       assessment: pack,
+      recap: recap,
     );
+  }
+
+  /// This lesson showing only [examples] (a subset, in order).
+  Lesson withWorkedExamples(List<WorkedExample> examples) => Lesson(
+        lessonId: lessonId,
+        schemaVersion: schemaVersion,
+        contentVersion: contentVersion,
+        reviewStatus: reviewStatus,
+        curriculumMapping: curriculumMapping,
+        topicId: topicId,
+        stage: stage,
+        curriculumObjectiveIds: curriculumObjectiveIds,
+        curriculumObjectiveIdAuthority: curriculumObjectiveIdAuthority,
+        curriculumCoverage: curriculumCoverage,
+        provenance: provenance,
+        locale: locale,
+        title: title,
+        summary: summary,
+        objectives: objectives,
+        prerequisites: prerequisites,
+        sections: sections,
+        workedExamples: List.unmodifiable(examples),
+        practice: practice,
+        studioLinks: studioLinks,
+        assessment: assessment,
+        recap: recap,
+      );
+
+  /// Applies [profile] of [contract] (GCSE-C1C). Fails unless the contract
+  /// describes exactly this lesson's examples: every example in one slot,
+  /// slots in lesson order, and each slot's objectives matching its
+  /// examples'. The contract never chooses a profile itself.
+  Lesson selectWorkedExamples(
+      WorkedExampleSlotContract contract, String profile) {
+    Never fail(String why) => throw FormatException(
+        'Lesson $lessonId: slot contract $why.');
+    if (contract.lessonId != lessonId) fail('is for ${contract.lessonId}');
+    final byId = {for (final e in workedExamples) e.id: e};
+    final slotted = [for (final s in contract.slots) ...s.exampleIds];
+    if (slotted.length != workedExamples.length ||
+        !slotted.every(byId.containsKey)) {
+      fail('does not list exactly this lesson\'s examples');
+    }
+    if (!_sameOrder(slotted, [for (final e in workedExamples) e.id])) {
+      fail('orders the examples differently from the lesson');
+    }
+    for (final s in contract.slots) {
+      for (final id in s.exampleIds) {
+        if (!_sameOrder(byId[id]!.objectiveIds, s.objectiveIds)) {
+          fail('slot ${s.slotId} objectives do not match example $id');
+        }
+      }
+    }
+    final keep = contract.examplesFor(profile).toSet();
+    return withWorkedExamples(
+        [for (final e in workedExamples) if (keep.contains(e.id)) e]);
+  }
+
+  static bool _sameOrder(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   static const supportedSchemaVersion = 1;
@@ -514,6 +612,15 @@ class Lesson {
     ];
     final linkIds = {for (final l in studioLinks) l.id};
 
+    String? optionalTextOf(Map<String, dynamic> m, String key, String what) {
+      final value = m[key];
+      if (value == null) return null;
+      if (value is! String || value.trim().isEmpty) {
+        throw FormatException('Lesson $lessonId: empty $what.');
+      }
+      return value;
+    }
+
     final sections = <LessonSection>[];
     for (final s in _list(structure, 'sections')) {
       final id = _str(s, 'id');
@@ -531,6 +638,19 @@ class Lesson {
       if (paragraphs.isEmpty) {
         throw FormatException('Lesson $lessonId: section $id has no text.');
       }
+      List<String?>? paragraphsSpoken;
+      final rawSpoken = t['paragraphsSpoken'];
+      if (rawSpoken != null) {
+        if (rawSpoken is! List ||
+            rawSpoken.length != paragraphs.length ||
+            rawSpoken.any((p) =>
+                p != null && (p is! String || p.trim().isEmpty))) {
+          throw FormatException('Lesson $lessonId: section $id '
+              'paragraphsSpoken must have one entry (text or null) per '
+              'paragraph.');
+        }
+        paragraphsSpoken = List.unmodifiable(rawSpoken.cast<String?>());
+      }
       sections.add(LessonSection(
         id: id,
         objectiveIds: objectiveRefs(s, 'section $id'),
@@ -538,6 +658,9 @@ class Lesson {
         paragraphs: paragraphs,
         keyPoint: need(t, 'keyPoint', 'section $id key point'),
         studioLinkIds: links,
+        paragraphsSpoken: paragraphsSpoken,
+        keyPointSpoken: optionalTextOf(t, 'keyPointSpoken',
+            'section $id spoken key point'),
       ));
     }
 
@@ -561,6 +684,8 @@ class Lesson {
             working: need(step, 'working', 'example $id working'),
             workingSpoken:
                 optionalText(step, 'workingSpoken', 'example $id spoken'),
+            explanationSpoken: optionalText(step, 'explanationSpoken',
+                'example $id spoken explanation'),
           ),
       ];
       final representation = e['representation'];
@@ -585,6 +710,8 @@ class Lesson {
             optionalText(t, 'problemSpoken', 'example $id spoken problem'),
         answerSpoken:
             optionalText(t, 'answerSpoken', 'example $id spoken answer'),
+        diagrams: _diagrams(lessonId, id, e['diagrams'], t['diagrams'],
+            steps.length),
       ));
     }
 
@@ -709,6 +836,30 @@ class Lesson {
       }
     }
 
+    LessonRecap? recap;
+    final finish = structure['finish'];
+    if (finish != null) {
+      if (finish is! Map<String, dynamic> || finish['kind'] != 'recap') {
+        throw FormatException(
+            'Lesson $lessonId: finish must be {"kind": "recap"}.');
+      }
+      if (practice != null) {
+        throw FormatException(
+            'Lesson $lessonId: a recap finish is for teaching-only lessons.');
+      }
+      final r = text['recap'];
+      if (r is! Map<String, dynamic>) {
+        throw FormatException('Lesson $lessonId: missing recap text.');
+      }
+      recap = LessonRecap(
+        heading: need(r, 'heading', 'recap heading'),
+        intro: need(r, 'intro', 'recap introduction'),
+        continueLabel: need(r, 'continueLabel', 'recap button'),
+      );
+    } else if (text.containsKey('recap')) {
+      throw FormatException('Lesson $lessonId: recap text without finish.');
+    }
+
     final provenance = structure['provenance'] as Map<String, dynamic>;
     return Lesson(
       lessonId: lessonId,
@@ -742,7 +893,38 @@ class Lesson {
       workedExamples: List.unmodifiable(workedExamples),
       practice: practice,
       studioLinks: List.unmodifiable(studioLinks),
+      recap: recap,
     );
+  }
+
+  /// Binds a worked example's optional `diagrams` (GCSE-C1C): one
+  /// structure entry `{kind, afterStep}` and one text entry per diagram,
+  /// in the same order.
+  static List<LessonDiagram> _diagrams(String lessonId, String exampleId,
+      Object? structure, Object? text, int stepCount) {
+    final owner = 'Lesson $lessonId: example $exampleId';
+    if (structure == null && text == null) return const [];
+    if (structure is! List ||
+        text is! List ||
+        structure.isEmpty ||
+        structure.length != text.length) {
+      throw FormatException(
+          '$owner: diagrams need one text entry per structure entry.');
+    }
+    return List.unmodifiable([
+      for (var i = 0; i < structure.length; i++)
+        if (structure[i] is Map<String, dynamic>)
+          LessonDiagram.parse(
+            structure: structure[i] as Map<String, dynamic>,
+            text: text[i] is Map<String, dynamic>
+                ? text[i] as Map<String, dynamic>
+                : null,
+            stepCount: stepCount,
+            owner: '$owner diagram ${i + 1}',
+          )
+        else
+          throw FormatException('$owner: diagram ${i + 1} malformed.'),
+    ]);
   }
 
   static String _str(Map<String, dynamic> m, String key) {

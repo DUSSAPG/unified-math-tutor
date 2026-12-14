@@ -1,0 +1,24 @@
+{
+  "schema": "gcse-c1c-worked-example-slot-contract/v1",
+  "status": "proposed_selection_pending_educator_decision",
+  "shipped": false,
+  "description": "Engineering contract that reconciles the five worked-example slots of the C1A foundation with the seven worked examples drafted in C1B. Each C1A slot keeps its id and objective, and may now hold one or more examples. Two selection profiles are recorded. Both are valid, and the engine can show either (Lesson.selectWorkedExamples). selectedProfile stays null: choosing between them is educator review item R-3, not an engineering decision.",
+  "lessonId": "gcse_ks4_counting_foundations",
+  "slots": [
+    {"slotId": "we1_systematic_listing", "objectiveIds": ["gcse_counting.systematic_listing"], "exampleIds": ["we1_systematic_listing"]},
+    {"slotId": "we2_lists_and_tables", "objectiveIds": ["gcse_counting.lists_and_tables"], "exampleIds": ["we2_lists_and_tables", "we2b_two_circle_counting"]},
+    {"slotId": "we3_tree_diagrams", "objectiveIds": ["gcse_counting.tree_diagrams"], "exampleIds": ["we3_tree_diagrams"]},
+    {"slotId": "we4_sample_spaces", "objectiveIds": ["gcse_counting.sample_spaces"], "exampleIds": ["we4_sample_spaces"]},
+    {"slotId": "we5_counting_probability", "objectiveIds": ["gcse_counting.counting_probability"], "exampleIds": ["we5_counting_probability", "we5b_unequal_totals"]}
+  ],
+  "profiles": {
+    "c1a_five_slots": ["we1_systematic_listing", "we2_lists_and_tables", "we3_tree_diagrams", "we4_sample_spaces", "we5_counting_probability"],
+    "c1b_seven_examples": ["we1_systematic_listing", "we2_lists_and_tables", "we2b_two_circle_counting", "we3_tree_diagrams", "we4_sample_spaces", "we5_counting_probability", "we5b_unequal_totals"]
+  },
+  "selectedProfile": null,
+  "notes": [
+    "c1a_five_slots drops the two-circle example (blueprint 4.2, second example) and the unequal-totals example (blueprint 4.5, second example, misconception MC-EQLIKELY).",
+    "c1b_seven_examples keeps both.",
+    "A profile must keep at least one example in every slot and keep slot order; the binder-side check also requires each example's objectives to match its slot."
+  ]
+}

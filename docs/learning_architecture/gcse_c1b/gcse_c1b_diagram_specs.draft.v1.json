@@ -1,0 +1,96 @@
+{
+  "schema": "gcse-c1b-diagram-specs/v1",
+  "status": "draft_pending_educational_review",
+  "shipped": false,
+  "description": "Specifications for the diagrams the GCSE-C1B draft worked examples describe. There is no diagram renderer in the app (gap G-1), so in the draft every diagram is carried as linear text in the worked-example working lines, with a spoken form where the written form is symbolic. These specs are the brief for any future renderer: what it draws, the order a screen reader must read it in, the accessible description it must carry, and how it behaves at 200% text and in light and dark themes.",
+  "globalRules": {
+    "readingOrder": "A diagram is read after its step explanation and before the next step. Inside a diagram: title, then headings or level labels, then contents in reading order (row by row, left to right; or level by level, leaf by leaf).",
+    "semanticsLabel": "A rendered diagram carries one semantics label: its blueprintDescription, then its instanceDescription. The linear text form stays available to screen readers and is never removed.",
+    "largeText": "At 2.0x text, a grid or tree must reflow or scroll horizontally inside its own scroll view; it must never clip a label or shrink text below the user's chosen size. A tree drawn top-down switches to left-to-right on narrow screens (blueprint 4.3).",
+    "themes": "Use only theme colours (AppSemanticColors). No meaning is carried by colour alone: a marked cell also shows a tick symbol and the word 'marked' in its semantics label; the two circles are labelled by name, not only by colour.",
+    "mathText": "Ordered pairs are shown as (a, b) and never broken across lines; they are read as 'a then b'. Fractions are plain text n/m and read as 'n out of m'. No set notation."
+  },
+  "diagrams": [
+    {
+      "id": "d1_ordered_list_blocks",
+      "workedExampleId": "we1_systematic_listing",
+      "kind": "ordered_list_blocks",
+      "blueprintRef": "4.1",
+      "blueprintDescription": "a list grouped into blocks; each block starts a new first choice and lists every second choice once.",
+      "instanceDescription": "Three blocks. Block A: aster with holly, aster with laurel. Block B: bluebell with holly, bluebell with laurel. Block C: crocus with holly, crocus with laurel. 6 plantings in all.",
+      "readingOrder": ["block A", "block B", "block C", "count"],
+      "linearTextIn": ["step 2 working", "step 3 working"]
+    },
+    {
+      "id": "d2_planting_table",
+      "workedExampleId": "we2_lists_and_tables",
+      "kind": "grid",
+      "blueprintRef": "4.2",
+      "blueprintDescription": "a table; the row and column headings are the two choices; each cell names one outcome.",
+      "instanceDescription": "A table with 3 rows, aster, bluebell and crocus, and 2 columns, holly and laurel. Row by row, the cells are: AH, AL; BH, BL; CH, CL. 6 cells.",
+      "readingOrder": ["column headings", "row A", "row B", "row C"],
+      "linearTextIn": ["step 1 working", "step 2 working"]
+    },
+    {
+      "id": "d3_two_circles_climbing",
+      "workedExampleId": "we2b_two_circle_counting",
+      "kind": "two_circle",
+      "blueprintRef": "4.2",
+      "blueprintDescription": "two overlapping circles; outside, each circle's part, then the overlap.",
+      "instanceDescription": "A box for the 18 club members with two overlapping circles, indoors and outdoors. Outside both circles: 2. Indoors only: 7. Outdoors only: 5. In both, the overlap: 4.",
+      "readingOrder": ["outside both circles", "indoors only", "outdoors only", "overlap"],
+      "linearTextIn": ["step 1 working", "step 2 working", "step 3 working", "step 4 working"],
+      "reviewNote": "The blueprint reading order (outside, each circle's part, then the overlap) differs from the teaching order in the example (overlap first). Both are kept; see review item R-4."
+    },
+    {
+      "id": "d4_tree_two_levels",
+      "workedExampleId": "we3_tree_diagrams",
+      "kind": "tree",
+      "blueprintRef": "4.3",
+      "blueprintDescription": "a tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches.",
+      "instanceDescription": "A tree with 2 levels. Level 1, flower: aster, bluebell, crocus. Level 2, hedge: holly and laurel from each flower. Leaves in reading order: 1 aster then holly, 2 aster then laurel, 3 bluebell then holly, 4 bluebell then laurel, 5 crocus then holly, 6 crocus then laurel.",
+      "readingOrder": ["level 1", "level 2 from aster", "level 2 from bluebell", "level 2 from crocus", "leaves 1 to 6"],
+      "linearTextIn": ["step 1 working", "step 2 working", "step 3 working"]
+    },
+    {
+      "id": "d5_tree_three_levels",
+      "workedExampleId": "we3_tree_diagrams",
+      "kind": "tree",
+      "blueprintRef": "4.3",
+      "blueprintDescription": "a tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches.",
+      "instanceDescription": "The same tree with a third level, bench: wood and stone from each of the 6 leaves. 12 leaves in reading order, from aster holly wood to crocus laurel stone.",
+      "readingOrder": ["level 1", "level 2", "level 3", "leaves 1 to 12"],
+      "linearTextIn": ["step 5 working", "step 6 working"]
+    },
+    {
+      "id": "d6_spinner_sample_space",
+      "workedExampleId": "we4_sample_spaces",
+      "kind": "sample_space_grid",
+      "blueprintRef": "4.4",
+      "blueprintDescription": "a grid of outcome pairs; the row value is read first, then the column value.",
+      "instanceDescription": "A grid with 3 rows for the first spinner, 1 to 3, and 4 columns for the second spinner, 1 to 4. Each cell is a pair, row value then column value. 12 cells.",
+      "readingOrder": ["column headings", "row 1", "row 2", "row 3"],
+      "linearTextIn": ["step 1 working", "step 2 working"]
+    },
+    {
+      "id": "d7_spinner_grid_total_5",
+      "workedExampleId": "we5_counting_probability",
+      "kind": "sample_space_grid_marked",
+      "blueprintRef": "4.5",
+      "blueprintDescription": "the same outcome grid as before; marked cells are the favourable ones; the probability is marked cells over total cells.",
+      "instanceDescription": "The spinner grid with 3 marked cells: 1 then 4, 2 then 3, 3 then 2. 3 marked cells out of 12.",
+      "readingOrder": ["grid summary", "marked cells row by row", "count"],
+      "linearTextIn": ["step 2 working", "step 4 working"]
+    },
+    {
+      "id": "d8_spinner_grid_totals",
+      "workedExampleId": "we5b_unequal_totals",
+      "kind": "sample_space_grid_marked",
+      "blueprintRef": "4.5",
+      "blueprintDescription": "the same outcome grid as before; marked cells are the favourable ones; the probability is marked cells over total cells.",
+      "instanceDescription": "The spinner grid with each cell labelled by its total. Total 2: 1 cell. Total 3: 2 cells. Total 4: 3 cells, marked: 1 then 3, 2 then 2, 3 then 1. Total 5: 3 cells. Total 6: 2 cells. Total 7: 1 cell.",
+      "readingOrder": ["grid summary", "cells per total", "marked cells", "count"],
+      "linearTextIn": ["step 2 working", "step 4 working"]
+    }
+  ]
+}

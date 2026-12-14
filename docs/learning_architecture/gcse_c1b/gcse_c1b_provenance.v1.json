@@ -1,0 +1,48 @@
+{
+  "schema": "gcse-c1b-provenance/v1",
+  "status": "draft_pending_educational_review",
+  "shipped": false,
+  "blueprint": {
+    "repository": "WSL ~/math-intelligence-lab (local, no remote)",
+    "path": "docs/curriculum/GCSE_C0_COUNTING_LESSON_BLUEPRINT.md",
+    "commit": "92c697a575947572f5c11f732efb3da306ef81de",
+    "gitBlob": "b5ef4a2eb0ea606fbfb6c595eeddca30afab0c6c",
+    "sha256": "2ec274fc124217763e9281152c1b5b6e643e73f816f606c942cc74323e9516dd",
+    "exportMethod": "read-only: git show <commit>:<path> through wsl into a scratch file; the lab working tree, processing system, curriculum registry and owner sign-off records were not modified",
+    "sectionsUsed": ["2 scope", "4.1-4.5 concepts, key points, notation, accessible descriptions", "5 misconceptions", "6 provenance rules", "7 educator checklist"]
+  },
+  "foundation": {
+    "contract": "docs/learning_architecture/gcse_c1a/gcse_c1a_lesson_foundation.proposed.v1.json",
+    "commit": "39e2898",
+    "appBaseline": "5f21fa25568b4517b08e05b1a313bc40e7c848bb"
+  },
+  "authoring": {
+    "date": "2026-12-06",
+    "author": "Drafted by Claude (Anthropic AI assistant, model claude-opus-5-5) in a Claude Code session, at the request of the repository owner (DUSSAPG)",
+    "method": "Written directly from the blueprint's concepts. No book, specification, past paper, mark scheme, textbook or guarded-book collection was opened, searched or queried. No book-processing pipeline and no local model (Ollama) was used. No web source was consulted.",
+    "policyFlag": "Blueprint section 6 rule 3 says no model inference will be used to author the final content without a separate policy decision. This draft was written by an AI assistant, so it is a draft only: it cannot become final content until the owner makes that policy decision and a qualified educator reviews it (review blocker B-2)."
+  },
+  "reusedFromBlueprint": {
+    "keyPoints": "The five key points restate the blueprint section 4 key points (lab-authored, original, unapproved).",
+    "accessibleDescriptions": "The blueprint accessible descriptions are reused verbatim in the diagram specs, as required by the C1A contract.",
+    "nothingElse": "Every explanation, setting, number set and worked example is new."
+  },
+  "originalityStatement": "Every setting (a community garden choosing a flower, a hedge and a bench; a climbing club; a games club testing a 3-section and a 4-section spinner), every number set and every sentence was written for this draft. None is copied or adapted from a specification, board example, past paper, mark scheme or textbook. Small whole numbers and everyday settings can coincide with published material by chance; an educator similarity check is requested (review item R-7) and no claim of approval is made.",
+  "contexts": [
+    {"id": "garden", "used": ["we1_systematic_listing", "we2_lists_and_tables", "we3_tree_diagrams"], "numbers": "3 flowers (aster, bluebell, crocus), 2 hedges (holly, laurel), 2 bench materials (wood, stone)"},
+    {"id": "climbing_club", "used": ["we2b_two_circle_counting"], "numbers": "18 members, 11 indoors, 9 outdoors, 4 both"},
+    {"id": "spinners", "used": ["we4_sample_spaces", "we5_counting_probability", "we5b_unequal_totals"], "numbers": "fair spinners with 3 and 4 equal sections numbered from 1, spun independently; events: total of 5, total of 4"}
+  ],
+  "revisions": [
+    {"id": "gcse_c1g_teaching_accuracy", "date": "2026-12-06", "author": "Claude (AI draft), as for the original draft", "basis": "MI-P6C audit (lab commit 5faa424): findings C-1, C-2, A-4, TQ-1, TQ-10", "summary": "Corrected the order-versus-probability explanation (identical-looking objects are still labelled first and second); stated that equally likely grid cells need fair spinners and independent spins; aligned terms with DOC-0003/DOC-0002 (possibility space, Venn diagram, mutually exclusive, theoretical probability) while keeping sample space and two-circle diagram as synonyms; renamed the garden first choice from a tree (apple, birch, cherry) to a flower (aster, bluebell, crocus) so that tree means only a tree diagram; made the reason the totals are not equally likely exact. Every number, code, answer and structure field is unchanged.", "original": true}
+  ],
+  "workedExamples": [
+    {"id": "we1_systematic_listing", "objectiveId": "gcse_counting.systematic_listing", "blueprintRef": "4.1", "concept": "fix-and-vary listing", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true},
+    {"id": "we2_lists_and_tables", "objectiveId": "gcse_counting.lists_and_tables", "blueprintRef": "4.2", "concept": "the same count three ways", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true},
+    {"id": "we2b_two_circle_counting", "objectiveId": "gcse_counting.lists_and_tables", "blueprintRef": "4.2 (second, short example)", "concept": "two overlapping groups, each region counted once", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true},
+    {"id": "we3_tree_diagrams", "objectiveId": "gcse_counting.tree_diagrams", "blueprintRef": "4.3", "concept": "a tree for the grid, extended to three levels", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true},
+    {"id": "we4_sample_spaces", "objectiveId": "gcse_counting.sample_spaces", "blueprintRef": "4.4", "concept": "two-device space", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true},
+    {"id": "we5_counting_probability", "objectiveId": "gcse_counting.counting_probability", "blueprintRef": "4.5", "concept": "probability from a built space", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true},
+    {"id": "we5b_unequal_totals", "objectiveId": "gcse_counting.counting_probability", "blueprintRef": "4.5 (second, short example)", "concept": "totals are not equally likely (MC-EQLIKELY by contrast)", "author": "Claude (AI draft)", "date": "2026-12-06", "original": true}
+  ]
+}

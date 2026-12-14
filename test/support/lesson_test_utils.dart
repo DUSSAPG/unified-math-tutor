@@ -7,6 +7,7 @@ import 'package:unified_math_tutor/l10n/app_localizations.dart';
 import 'package:unified_math_tutor/models/lesson/lesson.dart';
 import 'package:unified_math_tutor/models/lesson/lesson_assessment.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_practice_screen.dart';
+import 'package:unified_math_tutor/screens/lessons/lesson_recap_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_screen.dart';
 import 'package:unified_math_tutor/screens/lessons/lesson_worked_examples_screen.dart';
 import 'package:unified_math_tutor/services/learner_profiles_service.dart';
@@ -102,6 +103,11 @@ GoRouter lessonRouter(String initialLocation) => GoRouter(
                     GoRoute(
                       path: 'practice',
                       builder: (_, s) => LessonPracticeScreen(
+                          lessonId: s.pathParameters['lessonId']!),
+                    ),
+                    GoRoute(
+                      path: 'recap',
+                      builder: (_, s) => LessonRecapScreen(
                           lessonId: s.pathParameters['lessonId']!),
                     ),
                   ],

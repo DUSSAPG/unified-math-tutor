@@ -1,0 +1,215 @@
+{
+  "schema": "gcse-c1a-lesson-foundation/v1",
+  "status": "proposed_not_educationally_approved",
+  "shipped": false,
+  "description": "GCSE-C1A engineering foundation for the teaching-only GCSE Counting lesson designed in the WSL lab blueprint GCSE-C0. A design contract only: it is not a lesson asset, is not listed in assets/lessons/index.json or pubspec.yaml, and is never loaded by the app. It contains no explanations, worked examples, questions or answers. test/gcse_c1a_lesson_foundation_test.dart pins every statement below. See docs/learning_architecture/GCSE_C1A_LESSON_FOUNDATION.md.",
+  "provenance": {
+    "blueprint": {
+      "repository": "WSL ~/math-intelligence-lab (local, no remote)",
+      "path": "docs/curriculum/GCSE_C0_COUNTING_LESSON_BLUEPRINT.md",
+      "commit": "92c697a575947572f5c11f732efb3da306ef81de",
+      "gitBlob": "b5ef4a2eb0ea606fbfb6c595eeddca30afab0c6c",
+      "sha256": "2ec274fc124217763e9281152c1b5b6e643e73f816f606c942cc74323e9516dd",
+      "exportMethod": "read-only: git show <commit>:<path> from Windows through wsl; the lab working tree was not modified",
+      "blueprintStatus": "PROPOSED - NOT EDUCATIONALLY APPROVED",
+      "educatorChecklist": "BLANK - NO DECISION RECORDED (E-1, E-6, E-8)"
+    },
+    "appBaseline": "5f21fa25568b4517b08e05b1a313bc40e7c848bb"
+  },
+  "lesson": {
+    "proposedLessonId": "gcse_ks4_counting_foundations",
+    "lessonIdStatus": "proposed; fixed only when the assets are authored after educator approval",
+    "topicId": "statistics_probability",
+    "stage": "KS4",
+    "tier": "FOUNDATION_AND_HIGHER",
+    "classification": "teaching_only",
+    "flow": ["learn", "worked_examples", "finish"],
+    "reviewStatus": "pending_educational_review",
+    "textLocales": ["en-GB"]
+  },
+  "objectives": [
+    {
+      "order": 1,
+      "lessonObjectiveId": "gcse_counting.systematic_listing",
+      "registryIds": ["MI.ENG.GCSE.N5"],
+      "registryNote": "listing part of N5 only",
+      "prerequisites": ["MI.ENG.KS2.Y6.ALG.05", "MI.ENG.KS3.PRB.03"],
+      "tier": "FOUNDATION_AND_HIGHER",
+      "mappingStatus": "proposed_unapproved"
+    },
+    {
+      "order": 2,
+      "lessonObjectiveId": "gcse_counting.lists_and_tables",
+      "registryIds": ["MI.ENG.GCSE.P6"],
+      "prerequisites": ["MI.ENG.KS3.PRB.03"],
+      "tier": "FOUNDATION_AND_HIGHER",
+      "mappingStatus": "proposed_unapproved"
+    },
+    {
+      "order": 3,
+      "lessonObjectiveId": "gcse_counting.tree_diagrams",
+      "registryIds": ["MI.ENG.GCSE.P6", "MI.ENG.GCSE.P8"],
+      "prerequisites": ["gcse_counting.systematic_listing"],
+      "tier": "FOUNDATION_AND_HIGHER",
+      "mappingStatus": "proposed_unapproved"
+    },
+    {
+      "order": 4,
+      "lessonObjectiveId": "gcse_counting.sample_spaces",
+      "registryIds": ["MI.ENG.GCSE.P7"],
+      "prerequisites": ["MI.ENG.KS3.PRB.04", "gcse_counting.lists_and_tables"],
+      "tier": "FOUNDATION_AND_HIGHER",
+      "mappingStatus": "proposed_unapproved"
+    },
+    {
+      "order": 5,
+      "lessonObjectiveId": "gcse_counting.counting_probability",
+      "registryIds": ["MI.ENG.GCSE.P7", "MI.ENG.GCSE.P8"],
+      "prerequisites": ["gcse_counting.sample_spaces", "MI.ENG.GCSE.P4"],
+      "tier": "FOUNDATION_AND_HIGHER",
+      "mappingStatus": "proposed_unapproved"
+    }
+  ],
+  "excludedObjectives": [
+    {
+      "lessonObjectiveId": "gcse_counting.product_rule",
+      "reason": "Higher tier only (blueprint section 2)"
+    },
+    {
+      "lessonObjectiveId": "gcse_counting.conditional_probability",
+      "reason": "Higher tier only (blueprint section 2)"
+    },
+    {
+      "lessonObjectiveId": "gcse_counting.arrangements_selections",
+      "reason": "beyond GCSE; designed as practice-only, and this lesson has no Practice (blueprint section 2)"
+    }
+  ],
+  "curriculumMapping": {
+    "status": "proposed_unapproved",
+    "idAuthority": "mi_lab_registry_proposed",
+    "appBinderAcceptsAuthority": false,
+    "note": "Lesson.bind accepts only curriculumObjectiveIdAuthority \"app_internal\". The MI registry IDs above cannot be carried by a lesson asset until an approved mapping exists and an authority decision is made (gap G-2). No app_internal ID is invented here."
+  },
+  "sections": [
+    {
+      "slotId": "s1_systematic_listing",
+      "objectiveIds": ["gcse_counting.systematic_listing"],
+      "blueprintRef": "4.1",
+      "contentStatus": "not_authored",
+      "representation": {
+        "kind": "ordered_list_blocks",
+        "rendering": "text",
+        "blueprintAccessibleDescription": "a list grouped into blocks; each block starts a new first choice and lists every second choice once."
+      }
+    },
+    {
+      "slotId": "s2_lists_and_tables",
+      "objectiveIds": ["gcse_counting.lists_and_tables"],
+      "blueprintRef": "4.2",
+      "contentStatus": "not_authored",
+      "representation": {
+        "kind": "grid_and_two_circle_diagram",
+        "rendering": "needs_renderer",
+        "blueprintAccessibleDescription": "a table; the row and column headings are the two choices; each cell names one outcome. / two overlapping circles; outside, each circle's part, then the overlap."
+      }
+    },
+    {
+      "slotId": "s3_tree_diagrams",
+      "objectiveIds": ["gcse_counting.tree_diagrams"],
+      "blueprintRef": "4.3",
+      "contentStatus": "not_authored",
+      "representation": {
+        "kind": "tree",
+        "rendering": "needs_renderer",
+        "blueprintAccessibleDescription": "a tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches."
+      }
+    },
+    {
+      "slotId": "s4_sample_spaces",
+      "objectiveIds": ["gcse_counting.sample_spaces"],
+      "blueprintRef": "4.4",
+      "contentStatus": "not_authored",
+      "representation": {
+        "kind": "sample_space_grid",
+        "rendering": "needs_renderer",
+        "blueprintAccessibleDescription": "a grid of outcome pairs; the row value is read first, then the column value."
+      }
+    },
+    {
+      "slotId": "s5_counting_probability",
+      "objectiveIds": ["gcse_counting.counting_probability"],
+      "blueprintRef": "4.5",
+      "contentStatus": "not_authored",
+      "representation": {
+        "kind": "sample_space_grid_marked",
+        "rendering": "needs_renderer",
+        "blueprintAccessibleDescription": "the same outcome grid as before; marked cells are the favourable ones; the probability is marked cells over total cells."
+      }
+    }
+  ],
+  "workedExamples": [
+    {"slotId": "we1_systematic_listing", "objectiveIds": ["gcse_counting.systematic_listing"], "blueprintRef": "4.1", "concept": "fix-and-vary listing", "contentStatus": "not_authored"},
+    {"slotId": "we2_lists_and_tables", "objectiveIds": ["gcse_counting.lists_and_tables"], "blueprintRef": "4.2", "concept": "the same count three ways", "contentStatus": "not_authored"},
+    {"slotId": "we3_tree_diagrams", "objectiveIds": ["gcse_counting.tree_diagrams"], "blueprintRef": "4.3", "concept": "a tree for the grid", "contentStatus": "not_authored"},
+    {"slotId": "we4_sample_spaces", "objectiveIds": ["gcse_counting.sample_spaces"], "blueprintRef": "4.4", "concept": "two-device space", "contentStatus": "not_authored"},
+    {"slotId": "we5_counting_probability", "objectiveIds": ["gcse_counting.counting_probability"], "blueprintRef": "4.5", "concept": "probability from a built space", "contentStatus": "not_authored"}
+  ],
+  "finish": {
+    "blueprintIntent": "one recap screen restating the five key points, with no score and no objective-met state",
+    "engineMapping": "the existing teaching-only Finish lesson button (Key lessonFinishButton): records lesson_completed and returns to Learn",
+    "recapScreen": "not_built (gap G-3; blueprint section 3 open engineering question)"
+  },
+  "assessment": {
+    "practice": null,
+    "assessmentPack": null,
+    "questionCount": 0,
+    "answerFormats": [],
+    "evidencePolicy": null,
+    "assessmentRecords": "none: the lesson writes lesson_viewed and lesson_completed progress records only, never question_answered, session or evidence records"
+  },
+  "capabilities": {
+    "indexDeclaration": {
+      "inputContractVersion": 2,
+      "answerFormats": [],
+      "evidencePolicyVersion": 1
+    },
+    "note": "Policy 1 is the policy of a lesson without an assessment pack (LessonBuildCapabilities). Any declaration needing a format, contract or policy the build lacks fails closed (CG-1).",
+    "minimumApp": "a build containing GCSE-F1A CG-1 (5f21fa2 or later on feature/math-intelligence-v2). There is no separate minimum-app-version field: lesson assets ship inside the build, and the capability declaration is the compatibility gate. No new field is introduced."
+  },
+  "renderingContracts": {
+    "orderedPair": {"display": "(3, 2)", "spokenConvention": "3 then 2", "mechanism": "workingSpoken / problemSpoken / answerSpoken text fields; keepMathTogether keeps the pair on one line"},
+    "probability": {"display": "P(event) = favourable ÷ total; words first (\"3 out of 10\"), then a fraction", "spokenConvention": "the probability of <event> is <n> out of <m>", "mechanism": "spoken text fields; fraction shown as plain text, no new typesetting"},
+    "setNotation": "none: no ∩, ∪ or complement symbols (blueprint 4.2)",
+    "multiplicationAsCountingRule": "not taught (product rule excluded)",
+    "newAnswerFormats": "none"
+  },
+  "largeText": {
+    "scales": [1.0, 1.3, 2.0],
+    "orientations": ["portrait", "landscape"],
+    "requirements": [
+      "Learn and Worked examples lay out with no overflow exception at 2.0x in portrait and landscape",
+      "Finish lesson button stays at least 48 dp tall",
+      "maths expressions and ordered pairs never break mid-expression (keepMathTogether)",
+      "any future grid, tree or two-circle renderer must scroll or reflow at 2.0x and carry a semantics label equal to its approved accessible description"
+    ]
+  },
+  "availability": {
+    "development": {"enabled": false},
+    "uat": {"enabled": false},
+    "production": {"enabled": false},
+    "unavailableState": "the existing denial: no Topic Hub card; every lesson route shows \"This lesson is not available right now.\" and writes nothing",
+    "enablementPrerequisites": [
+      "educator decisions E-1, E-6 and E-8 recorded by a qualified mathematics educator",
+      "owner's authenticated acceptance of that outcome",
+      "teaching content authored under blueprint section 6 provenance rules",
+      "an approved curriculum mapping and ID-authority decision (G-2)",
+      "for production only: a valid approval record in assets/lessons/approvals.json for the exact content hash"
+    ]
+  },
+  "gaps": [
+    {"id": "G-1", "summary": "Worked-example representation is metadata only; there is no grid, tree or two-circle renderer"},
+    {"id": "G-2", "summary": "Lesson.bind accepts only app_internal curriculum IDs; MI registry IDs cannot be carried"},
+    {"id": "G-3", "summary": "No recap Finish screen; the existing Finish button is used"},
+    {"id": "G-4", "summary": "CG-1 does not reject a teaching-only declaration that lists answer formats it never uses; the C1A test pins answerFormats to []"}
+  ]
+}

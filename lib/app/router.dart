@@ -15,6 +15,7 @@ import '../screens/lessons/lesson_parent_hub.dart';
 import '../screens/lessons/lesson_screen.dart';
 import '../screens/lessons/lesson_worked_examples_screen.dart';
 import '../screens/lessons/lesson_practice_screen.dart';
+import '../screens/lessons/lesson_recap_screen.dart';
 import '../screens/settings/help_screen.dart';
 import '../screens/settings/parent_teacher_tools_screen.dart';
 import '../screens/settings/parent_cheat_sheet_screen.dart';
@@ -745,6 +746,15 @@ final GoRouter appRouter = GoRouter(
                         GoRoute(
                           path: 'practice',
                           builder: (context, state) => LessonPracticeScreen(
+                            lessonId: state.pathParameters['lessonId']!,
+                          ),
+                        ),
+                        // GCSE-C1C teaching-only recap Finish screen, used
+                        // only by lessons that opt in; pushed from Worked
+                        // examples, so Back returns there.
+                        GoRoute(
+                          path: 'recap',
+                          builder: (context, state) => LessonRecapScreen(
                             lessonId: state.pathParameters['lessonId']!,
                           ),
                         ),
