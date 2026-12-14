@@ -59,11 +59,16 @@ void main() {
   for (final (orientation, size) in const [
     ('portrait', Size(412, 915)),
     ('landscape', Size(915, 412)),
+    // MI-PRODUCT-01: Lenovo 2000x1200 tablet at DPR 1.5.
+    ('tablet landscape', Size(1333, 800)),
+    ('tablet portrait', Size(800, 1333)),
   ]) {
+    // MI-PRODUCT-01: 2.0x is Android's maximum (200%).
+    for (final system in const [1.6, 2.0]) {
     for (final stage in const ['KS2', 'KS3', 'KS4', 'KS5']) {
-      testWidgets('$stage session at Android 1.6x, $orientation',
+      testWidgets('$stage session at Android ${system}x, $orientation',
           (tester) async {
-        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        tester.platformDispatcher.textScaleFactorTestValue = system;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -81,7 +86,8 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: PracticeScreen(
-                key: ValueKey('$stage-$orientation'), resumeFrom: resume),
+                key: ValueKey('$stage-$orientation-$system'),
+                resumeFrom: resume),
           ),
         ));
         await tester.pumpAndSettle();
@@ -89,7 +95,7 @@ void main() {
         expect(
             MediaQuery.textScalerOf(tester.element(find.byType(PracticeScreen)))
                 .scale(10),
-            closeTo(16, 1e-9));
+            closeTo(10 * system, 1e-9));
         expectNoTruncatedText(tester, 'unanswered');
 
         final options = resume.questions.first.options.length;
@@ -133,6 +139,7 @@ void main() {
         expect(find.byKey(const Key('practiceOption0')), findsOneWidget,
             reason: 'second question is shown');
       });
+    }
     }
   }
 }

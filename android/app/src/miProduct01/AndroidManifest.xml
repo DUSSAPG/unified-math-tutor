@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MI-PRODUCT-01: launcher label for the isolated developer identity
+     (com.quantumlab.mathtutor.gb.product01) only.
+
+     This is NOT a source set. build.gradle.kts merges this file only into
+     debug and profile variants built with ORG_GRADLE_PROJECT_miProduct01=true.
+     Do not add activities, intent filters or permissions here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="MI Product 01 (dev)"
+        tools:replace="android:label" />
+</manifest>

@@ -14,6 +14,36 @@ val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use(keystoreProperties::load)
 }
+// MI-PRODUCT-01: isolated developer identity for the consolidated build with
+// the developer-only Flight Path Lab 3D pilot. Opt-in only
+// (ORG_GRADLE_PROJECT_miProduct01=true); never a default. It gets its own
+// application id and label so it can sit beside production
+// (com.quantumlab.mathtutor.gb), MI-19 (.mi19) and MI-22 (.mi22) without
+// replacing or reading any of them, and it can only be a debug or profile
+// build with exactly ENV=prod and the 3D prototype flag (perf log optional).
+val miProduct01Flag = providers.gradleProperty("miProduct01").orNull
+if (miProduct01Flag != null && miProduct01Flag != "true") {
+    throw GradleException("miProduct01 must be omitted or exactly true")
+}
+val miProduct01 = miProduct01Flag == "true"
+if (miProduct01) {
+    val tasks = gradle.startParameter.taskNames
+    val allowedTasks = setOf("assembleDebug", "assembleProfile")
+    if (tasks.size != 1 || tasks.single().substringAfterLast(':') !in allowedTasks) {
+        throw GradleException("MI-PRODUCT-01 requires assembleDebug or assembleProfile only")
+    }
+    val definitions = (providers.gradleProperty("dart-defines").orNull ?: "")
+        .split(',').filter { it.isNotEmpty() }.map {
+            String(Base64.getDecoder().decode(it), Charsets.UTF_8)
+        }.filter { it != "FLIGHT_PATH_3D_PERF_LOG=true" }
+    val expected = listOf("ENV=prod", "FLIGHT_PATH_3D_PROTOTYPE=true")
+    if (definitions.sorted() != expected.sorted()) {
+        throw GradleException(
+            "MI-PRODUCT-01 requires exactly ENV=prod and FLIGHT_PATH_3D_PROTOTYPE=true",
+        )
+    }
+}
+
 val isReleaseBuild =
     gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
 if (isReleaseBuild) {
@@ -51,7 +81,8 @@ android {
 
     defaultConfig {
         // TODO: set per-flavor applicationId before release (see docs/store_readiness/PACKAGE_ID_PLAN.md)
-        applicationId = "com.quantumlab.mathtutor.gb"
+        applicationId =
+            if (miProduct01) "com.quantumlab.mathtutor.gb.product01" else "com.quantumlab.mathtutor.gb"
         minSdk = 24     // flutter.minSdkVersion in Flutter 3.41.2
         targetSdk = 36  // flutter.targetSdkVersion in Flutter 3.41.2
         versionCode = flutter.versionCode
@@ -102,6 +133,12 @@ androidComponents {
     onVariants { variant ->
         if (flightPath3dPrototype && variant.buildType in flutterGpuBuildTypes) {
             variant.sources.manifests.addStaticManifestFile(flutterGpuOverlayManifest)
+        }
+        // MI-PRODUCT-01: distinct launcher label for the isolated identity.
+        if (miProduct01 && variant.buildType in flutterGpuBuildTypes) {
+            variant.sources.manifests.addStaticManifestFile(
+                "src/miProduct01/AndroidManifest.xml",
+            )
         }
     }
 }

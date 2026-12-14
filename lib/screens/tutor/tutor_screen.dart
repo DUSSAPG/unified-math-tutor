@@ -526,12 +526,16 @@ class _ActionChip extends StatelessWidget {
               color: enabled ? colors.accent : colors.tertiaryText,
             ),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: enabled ? colors.accent : colors.tertiaryText,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+            // Flexible: a chip wider than the row wraps its label instead
+            // of overflowing at 2x text (MI-PRODUCT-01).
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: enabled ? colors.accent : colors.tertiaryText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
@@ -590,12 +594,14 @@ class _CreditChip extends StatelessWidget {
               color: hasCredits ? activeColor : dimColor,
             ),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: hasCredits ? activeColor : dimColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: hasCredits ? activeColor : dimColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             const SizedBox(width: 6),

@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'flight_math_challenges_panel.dart';
 import 'flight_path_lab_model.dart';
 import 'flight_path_math.dart';
 import 'flight_scene_layout.dart';
@@ -477,6 +478,14 @@ class FlightPathLab3DScreenState extends State<FlightPathLab3DScreen>
               ),
           ],
         ),
+      ),
+      const SizedBox(height: 16),
+      // MI-PRODUCT-01 developer-only challenges. They steer the aircraft only
+      // through the same heading setter as the slider.
+      FlightMathChallengesPanel(
+        key: const ValueKey('flight3d-challenges-panel'),
+        enabled: !_flying,
+        onHeading: (b) => _changed(() => model.setHeading(b)),
       ),
     ]);
   }

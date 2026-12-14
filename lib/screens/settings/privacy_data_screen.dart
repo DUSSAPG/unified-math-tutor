@@ -237,13 +237,16 @@ class _InfoSection extends StatelessWidget {
             children: [
               Icon(icon, color: iconColor, size: 14),
               const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  color: colors.secondaryText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.1,
+              // Wraps instead of overflowing at 2x text (MI-PRODUCT-01).
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: colors.secondaryText,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.1,
+                  ),
                 ),
               ),
             ],

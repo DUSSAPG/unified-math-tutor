@@ -112,9 +112,14 @@ class _ParentTeacherToolsScreenState extends State<ParentTeacherToolsScreen> {
             valueListenable: prefs.parentToolsEnabled,
             builder: (context, enabled, _) {
               if (!enabled) {
-                return _InfoCard(
-                  title: l10n.unlockParentTools,
-                  body: '${l10n.enableParentTools} · ${l10n.settingsTitle}',
+                // Scrolls, so a short viewport (keyboard open, landscape)
+                // at 2x text can never overflow it (MI-PRODUCT-01).
+                return SingleChildScrollView(
+                  key: const Key('parentToolsLockedScroll'),
+                  child: _InfoCard(
+                    title: l10n.unlockParentTools,
+                    body: '${l10n.enableParentTools} · ${l10n.settingsTitle}',
+                  ),
                 );
               }
               return ListView(
