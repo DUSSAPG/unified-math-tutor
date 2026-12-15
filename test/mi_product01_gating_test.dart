@@ -20,7 +20,9 @@ void main() {
   String rel(File f) => f.path.replaceAll('\\', '/');
 
   group('3D lab and challenges stay developer-only', () {
-    test('this host build has no 3D route and no developer entry', () {
+    // Default-build assertion: meaningless when the product01 defines are
+    // passed on purpose (MI-PRODUCT-04 flagged host run).
+    test('this host build has no 3D route and no developer entry', skip: BuildFlags.flightPath3dPrototype, () {
       expect(BuildFlags.flightPath3dPrototype, isFalse);
       expect(BuildFlags.flightPath3dDevEntry, isFalse);
       final paths = <String>[];

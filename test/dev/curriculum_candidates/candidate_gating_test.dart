@@ -57,10 +57,15 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(
           theme: AppTheme.light(), routerConfig: appRouter));
       for (var i = 0; i < 20; i++) {
+        // With a package path defined (the MI-PRODUCT-04 product01 run) the
+        // screen does real file I/O, which fake time alone never completes.
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Curriculum candidates'), findsOneWidget);
-      // No package path is set in this run, so nothing is shown.
+      // No package exists at the path (none, or the Android app-private path
+      // on the host), so nothing is shown.
       expect(find.text('No candidate package'), findsOneWidget);
       expect(find.byKey(const Key('curriculumCandidatesList')), findsNothing);
       appRouter.go('/home');

@@ -26,21 +26,58 @@ if (miProduct01Flag != null && miProduct01Flag != "true") {
     throw GradleException("miProduct01 must be omitted or exactly true")
 }
 val miProduct01 = miProduct01Flag == "true"
+// MI-PRODUCT-04: the developer curriculum candidate viewer. Its defines are
+// accepted only in this isolated identity, only together, and only with the
+// exact app-private archive path (never shared or external storage).
+val miProduct01AppId = "com.quantumlab.mathtutor.gb.product01"
+val miCurrViewerDefines = listOf(
+    "MI_CURR_CANDIDATE_VIEWER=true",
+    "MI_CURR_CANDIDATE_PACKAGE=/data/user/0/$miProduct01AppId/files/mi_curr/candidate-package.zip",
+)
+val allDartDefines = (providers.gradleProperty("dart-defines").orNull ?: "")
+    .split(',').filter { it.isNotEmpty() }.map {
+        String(Base64.getDecoder().decode(it), Charsets.UTF_8)
+    }
+if (!miProduct01 && allDartDefines.any { it.startsWith("MI_CURR_") }) {
+    throw GradleException("MI_CURR_* defines are allowed only in the isolated MI-PRODUCT-01 build")
+}
 if (miProduct01) {
     val tasks = gradle.startParameter.taskNames
     val allowedTasks = setOf("assembleDebug", "assembleProfile")
     if (tasks.size != 1 || tasks.single().substringAfterLast(':') !in allowedTasks) {
         throw GradleException("MI-PRODUCT-01 requires assembleDebug or assembleProfile only")
     }
-    val definitions = (providers.gradleProperty("dart-defines").orNull ?: "")
-        .split(',').filter { it.isNotEmpty() }.map {
-            String(Base64.getDecoder().decode(it), Charsets.UTF_8)
-        }.filter { it != "FLIGHT_PATH_3D_PERF_LOG=true" }
+    // Entrypoint: only the product's lib/main.dart (default when omitted).
+    val target = providers.gradleProperty("target").orNull
+    if (target != null) {
+        val mainDart = rootProject.file("../lib/main.dart").canonicalFile
+        // Relative targets resolve against the Flutter project root.
+        val given = rootProject.file("..").resolve(target).canonicalFile
+        if (given != mainDart) {
+            throw GradleException("MI-PRODUCT-01 requires the lib/main.dart entrypoint")
+        }
+    }
+    val definitions = allDartDefines.filter { it != "FLIGHT_PATH_3D_PERF_LOG=true" }
     val expected = listOf("ENV=prod", "FLIGHT_PATH_3D_PROTOTYPE=true")
-    if (definitions.sorted() != expected.sorted()) {
+    val expectedWithViewer = expected + miCurrViewerDefines
+    if (definitions.sorted() != expected.sorted() &&
+        definitions.sorted() != expectedWithViewer.sorted()
+    ) {
         throw GradleException(
-            "MI-PRODUCT-01 requires exactly ENV=prod and FLIGHT_PATH_3D_PROTOTYPE=true",
+            "MI-PRODUCT-01 requires exactly ENV=prod and FLIGHT_PATH_3D_PROTOTYPE=true, " +
+                "optionally with both MI_CURR_CANDIDATE_VIEWER=true and the exact " +
+                "app-private MI_CURR_CANDIDATE_PACKAGE path",
         )
+    }
+}
+// MI-PRODUCT-04: unapproved curriculum candidates must never be bundled as
+// assets (no flavours here, so an asset would reach every APK).
+run {
+    val pubspec = rootProject.file("../pubspec.yaml").readText()
+    for (banned in listOf("dev_content", "candidate-package", "lesson_bank")) {
+        if (pubspec.contains(banned)) {
+            throw GradleException("pubspec.yaml must not bundle curriculum candidates ($banned)")
+        }
     }
 }
 
@@ -107,6 +144,11 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// MI-PRODUCT-04: the isolated build must never carry the production identity.
+if (miProduct01 && android.defaultConfig.applicationId != miProduct01AppId) {
+    throw GradleException("MI-PRODUCT-01 must build $miProduct01AppId")
 }
 
 // MI-INT-02E (D-1): Flutter GPU opt-in for the Flight Path Lab 3D prototype.

@@ -9,6 +9,11 @@
 //
 // The repository copy is dev_content/mi_curr_03/candidate-package.zip. Bytes
 // are verified against the pinned archive hash before anything is shown.
+//
+// MI-PRODUCT-04: on Android the only readable location is the isolated
+// product01 app's private files directory ([product01CandidateArchivePath]),
+// filled by tool/mi_product04/deliver_candidate_archive.sh. There is no
+// fallback to external, shared or temporary storage.
 import 'dart:typed_data';
 
 import 'candidate_package_source_stub.dart'
@@ -16,6 +21,21 @@ import 'candidate_package_source_stub.dart'
 
 const String candidatePackagePathDefine =
     String.fromEnvironment('MI_CURR_CANDIDATE_PACKAGE');
+
+/// The isolated developer identity (MI-PRODUCT-01) and its app-private
+/// archive location. The Gradle guard accepts this exact define value only.
+const String product01AppId = 'com.quantumlab.mathtutor.gb.product01';
+const String product01CandidateArchivePath =
+    '/data/user/0/$product01AppId/files/mi_curr/candidate-package.zip';
+
+/// Why [path] may not be read on Android, or null if it is the app-private
+/// product01 location. Shared, external and temporary storage are refused.
+String? androidCandidatePathProblem(String path) =>
+    path == product01CandidateArchivePath
+        ? null
+        : "On Android the candidate package is read only from this app's "
+            'private storage ($product01CandidateArchivePath), never from shared or '
+            'external storage.';
 
 class CandidatePackageUnavailable implements Exception {
   const CandidatePackageUnavailable(this.message);
