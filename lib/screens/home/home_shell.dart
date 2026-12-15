@@ -969,9 +969,9 @@ class _JourneyTeaserCard extends StatelessWidget {
                     ValueListenableBuilder<int>(
                       valueListenable: StreakService.instance.days,
                       builder: (context, days, _) => Text(
-                        days == 0
-                            ? l10n.homeStreakDays
-                            : l10n.homeStreakCount(days),
+                        // MI-PRODUCT-03 O-1: the zero-day fallback used the
+                        // placeholder "5 Day Streak"; show the real count.
+                        l10n.homeStreakCount(days),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -1142,9 +1142,9 @@ class _StreakBadge extends StatelessWidget {
                   ValueListenableBuilder<int>(
                     valueListenable: StreakService.instance.days,
                     builder: (context, days, _) => Text(
-                      days == 0
-                          ? AppLocalizations.of(context).homeStreakDays
-                          : AppLocalizations.of(context).homeStreakCount(days),
+                      // MI-PRODUCT-03 O-1: never the "5 Day Streak"
+                      // placeholder; a fresh learner sees 0.
+                      AppLocalizations.of(context).homeStreakCount(days),
                       style: const TextStyle(
                         color: Color(0xFFFF6B35),
                         fontSize: 13,
