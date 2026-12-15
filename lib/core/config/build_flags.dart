@@ -29,6 +29,22 @@ class BuildFlags {
   }) =>
       prototypeFlag && !releaseMode;
 
+  /// MI-CURR-04 developer viewer for the MI-CURR-03 curriculum candidate
+  /// package. Off by default; needs the explicit opt-in define AND a debug or
+  /// profile build, so release builds never register the route or the entry.
+  /// Content is pending educator review: never learner navigation.
+  static const bool curriculumCandidateViewerFlag =
+      bool.fromEnvironment('MI_CURR_CANDIDATE_VIEWER', defaultValue: false);
+  static const bool curriculumCandidateViewer =
+      curriculumCandidateViewerFlag && !kReleaseMode;
+
+  /// The rule behind [curriculumCandidateViewer], for tests.
+  static bool curriculumCandidateViewerAllowed({
+    required bool optInFlag,
+    required bool releaseMode,
+  }) =>
+      optInFlag && !releaseMode;
+
   static bool get enableAllLocales => _enableAllLocales;
   static bool get enableUatLocales => Env.isUat && _enableAllLocales;
 }

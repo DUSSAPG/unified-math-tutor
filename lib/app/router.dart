@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/build_flags.dart';
+import '../dev/curriculum_candidates/curriculum_candidates_screen.dart';
 import '../models/family_activity.dart';
 import '../screens/home/home_shell.dart';
 import '../screens/interactive_studios/interactive_studios_screen.dart';
@@ -650,6 +651,17 @@ final GoRouter appRouter = GoRouter(
       GoRoute(
         path: '/release-notes',
         builder: (context, state) => const ReleaseNotesScreen(),
+      ),
+
+    // ── MI-CURR-04 curriculum candidate viewer (developer only) ──────────────
+    // Registered solely with --dart-define=MI_CURR_CANDIDATE_VIEWER=true in a
+    // debug or profile build (never release). Reached only from the
+    // developer entry on the Profile screen; candidates are pending educator
+    // review and are not learner content.
+    if (BuildFlags.curriculumCandidateViewer)
+      GoRoute(
+        path: curriculumCandidatesLocation,
+        builder: (context, state) => const CurriculumCandidatesScreen(),
       ),
 
     // ── Main shell (StatefulShellRoute keeps per-tab back stacks) ─────────────
