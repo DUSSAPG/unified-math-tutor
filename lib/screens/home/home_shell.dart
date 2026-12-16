@@ -3,12 +3,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../models/continue_learning_summary.dart';
+import '../../shared/continue_learning_progress.dart';
 import '../../shared/responsive/app_breakpoints.dart';
 import '../../shared/subtitle_fields.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../services/canonical_identity_resolver.dart';
 import '../../services/compact_landscape_nav_preference_service.dart';
+import '../../services/continue_learning_service.dart';
 import '../../services/curriculum_service.dart';
 import '../../services/greeting_service.dart';
 import '../../services/learner_profiles_service.dart';
@@ -1411,11 +1414,13 @@ class _ContinueLearningCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    LinearProgressIndicator(
-                      value: 0.35,
-                      minHeight: 4,
-                      backgroundColor: colors.divider,
-                      valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+                    // MI-PRODUCT-09 (OB-4): real session progress or a
+                    // truthful empty state; never a fixed value.
+                    ValueListenableBuilder<int>(
+                      valueListenable:
+                          ContinueLearningService.instance.updateSerial,
+                      builder: (context, _, __) =>
+                          _ContinueLearningProgressRow(colors: colors),
                     ),
                   ],
                 ),
@@ -1425,6 +1430,67 @@ class _ContinueLearningCard extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// MI-PRODUCT-09 (OB-4). Shows the current learner's in-progress Practice
+/// session as "answered of total" with a matching bar, a "no session"
+/// message when the service has loaded and found none, and nothing at all
+/// before it has loaded. See [ContinueLearningProgress] for the definition.
+class _ContinueLearningProgressRow extends StatelessWidget {
+  const _ContinueLearningProgressRow({required this.colors});
+
+  final AppSemanticColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final service = ContinueLearningService.instance;
+    final progress =
+        ContinueLearningProgress.fromSummary(service.currentSummary);
+    final textStyle = TextStyle(color: colors.secondaryText, fontSize: 13);
+    const textPadding = EdgeInsets.fromLTRB(
+        AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm);
+
+    if (progress != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: textPadding,
+            child: Text(
+              l10n.homeContinueSessionProgress(
+                  progress.stage, progress.answered, progress.total),
+              key: const ValueKey('homeContinueProgressLabel'),
+              style: textStyle,
+            ),
+          ),
+          // The label above already speaks the numbers; the bar would only
+          // add a bare percentage to the spoken description.
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              key: const ValueKey('homeContinueProgressBar'),
+              value: progress.fraction,
+              minHeight: 4,
+              backgroundColor: colors.divider,
+              valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+            ),
+          ),
+        ],
+      );
+    }
+    if (service.status == ContinueLearningEvidenceStatus.noCheckpoint) {
+      return Padding(
+        padding: textPadding,
+        child: Text(
+          l10n.homeContinueNoSession,
+          key: const ValueKey('homeContinueNoSession'),
+          style: textStyle,
+        ),
+      );
+    }
+    // Not loaded yet, or a checkpoint without usable counts: no claim.
+    return const SizedBox.shrink();
   }
 }
 

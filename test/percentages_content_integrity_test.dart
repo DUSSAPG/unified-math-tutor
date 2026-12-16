@@ -491,41 +491,63 @@ void main() {
     }
   });
 
-  test(
-      'no selector or locale can serve any of the 538 audited inexact KS4 '
-      'rows', () async {
-    final ids = ks4InexactPercentageQuestionIds;
-    void expectNoInexact(Iterable<Map<String, dynamic>> rows, String label) {
-      final leaked =
-          rows.map((row) => row['id'] as String).where(ids.contains).toList();
-      expect(leaked, isEmpty, reason: '$label served inexact rows');
-    }
+  // MI-PRODUCT-09 (T-1): one test used to run all of the checks below. Each
+  // ready resolver outcome re-parses the whole 18,462-row KS4 pack (about
+  // 0.8-1.0 s on the host), and the single test did about 21 such parses, so
+  // under full-suite parallel load it could pass the default 30 s timeout.
+  // It is now split into four tests with the same assertions; no timeout
+  // was extended and nothing was skipped.
+  final ids = ks4InexactPercentageQuestionIds;
+  void expectNoInexact(Iterable<Map<String, dynamic>> rows, String label) {
+    final leaked =
+        rows.map((row) => row['id'] as String).where(ids.contains).toList();
+    expect(leaked, isEmpty, reason: '$label served inexact rows');
+  }
 
-    // Global Quick Start (no topic filter).
-    final global = await PracticeAvailabilityResolver.resolveQuickStart('KS4');
-    expectNoInexact(
-        (global as PracticeLoadReady).records, 'global Quick Start');
-    expect(global.records, hasLength(17921));
-
-    // Topic-scoped Quick Start and Topic Drill across every KS4 topic.
+  Future<Set<String>> ks4ManifestTopics() async {
     final manifest = await CurriculumManifestService.instance.load();
     final ks4Topics = manifest.records.values
         .where((r) => r.stage == 'KS4')
         .map((r) => r.topicId)
         .toSet();
     expect(ks4Topics, contains('percentages'));
-    for (final topic in ks4Topics) {
-      for (final outcome in [
-        await PracticeAvailabilityResolver.resolveTopicDrill('KS4', topic),
-        await PracticeAvailabilityResolver.resolveQuickStart('KS4',
-            topicId: topic),
-      ]) {
-        if (outcome is PracticeLoadReady) {
-          expectNoInexact(outcome.records, 'KS4 $topic');
-        }
+    return ks4Topics;
+  }
+
+  const inexactTitle =
+      'no selector or locale can serve any of the 538 audited inexact KS4 '
+      'rows';
+
+  test('$inexactTitle: global Quick Start', () async {
+    // Global Quick Start (no topic filter).
+    final global = await PracticeAvailabilityResolver.resolveQuickStart('KS4');
+    expectNoInexact(
+        (global as PracticeLoadReady).records, 'global Quick Start');
+    expect(global.records, hasLength(17921));
+  });
+
+  test('$inexactTitle: Topic Drill for every KS4 topic', () async {
+    for (final topic in await ks4ManifestTopics()) {
+      final outcome =
+          await PracticeAvailabilityResolver.resolveTopicDrill('KS4', topic);
+      if (outcome is PracticeLoadReady) {
+        expectNoInexact(outcome.records, 'KS4 $topic Topic Drill');
       }
     }
+  });
 
+  test('$inexactTitle: topic Quick Start for every KS4 topic', () async {
+    for (final topic in await ks4ManifestTopics()) {
+      final outcome = await PracticeAvailabilityResolver.resolveQuickStart(
+          'KS4',
+          topicId: topic);
+      if (outcome is PracticeLoadReady) {
+        expectNoInexact(outcome.records, 'KS4 $topic Quick Start');
+      }
+    }
+  });
+
+  test('$inexactTitle: every locale through the pack loader', () async {
     // The loader is the only reader of practice packs (Practice, Quick
     // Start, Topic Drill, Continue Learning resume), so every locale's KS4
     // pack is checked through it directly.

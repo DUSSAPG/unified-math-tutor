@@ -1419,6 +1419,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeContinueKs5Subtopic => 'Differentiation';
 
   @override
+  String homeContinueSessionProgress(String stage, int answered, int total) {
+    return '$stage practice in progress: $answered of $total questions answered';
+  }
+
+  @override
+  String get homeContinueNoSession => 'No practice session in progress';
+
+  @override
   String get quietStudyModeLabel => 'Quiet Study Mode';
 
   @override

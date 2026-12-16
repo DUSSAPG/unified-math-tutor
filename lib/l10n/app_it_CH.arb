@@ -3342,5 +3342,13 @@
   "lessonTypedNoLetterNeeded": "Scrivi solo il numero, senza lettere e senza segno uguale, per esempio −3.",
   "@lessonTypedNoLetterNeeded": {
     "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "homeContinueSessionProgress": "Esercitazione {stage} in corso: {answered} domande su {total} con risposta",
+  "@homeContinueSessionProgress": {
+    "description": "MI-PRODUCT-09 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "homeContinueNoSession": "Nessuna sessione di esercitazione in corso",
+  "@homeContinueNoSession": {
+    "description": "MI-PRODUCT-09 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }
