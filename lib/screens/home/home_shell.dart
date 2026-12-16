@@ -4,6 +4,7 @@ import 'package:unified_math_tutor/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/responsive/app_breakpoints.dart';
+import '../../shared/subtitle_fields.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../services/canonical_identity_resolver.dart';
@@ -892,17 +893,27 @@ class _DailyMissionCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Text('$progress/5'),
+                        // MI-PRODUCT-06: spoken as "3 / 5 completed" after
+                        // the title and subtitle; visible text unchanged.
+                        Text(
+                          '$progress/5',
+                          semanticsLabel: l10n.homeDailyGoalProgress(
+                              progress, MascotFuelService.missionTarget),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    LinearProgressIndicator(
-                      value: progress / MascotFuelService.missionTarget,
-                      minHeight: 7,
-                      borderRadius: BorderRadius.circular(5),
-                      backgroundColor: colors.divider,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        colors.warning,
+                    // The bar repeats the count as a bare percentage, which
+                    // Android spoke first ("60, …"); the text above says it.
+                    ExcludeSemantics(
+                      child: LinearProgressIndicator(
+                        value: progress / MascotFuelService.missionTarget,
+                        minHeight: 7,
+                        borderRadius: BorderRadius.circular(5),
+                        backgroundColor: colors.divider,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          colors.warning,
+                        ),
                       ),
                     ),
                   ],
@@ -1034,6 +1045,9 @@ class _HeroGreeting extends StatelessWidget {
           greetingPeriodFor(DateTime.now()),
           name,
         );
+        // MI-PRODUCT-06: separators only between non-empty fields (the
+        // translated copy carries a stray leading "· ").
+        final subtitle = joinSubtitleFields([l10n.homeStreakGoalMessage]);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1043,11 +1057,14 @@ class _HeroGreeting extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.homeStreakGoalMessage,
-              style: TextStyle(color: colors.secondaryText, fontSize: 13),
-            ),
+            if (subtitle.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                key: const ValueKey('homeHeroSubtitle'),
+                style: TextStyle(color: colors.secondaryText, fontSize: 13),
+              ),
+            ],
             if (isLearnerRole) ...[
               const SizedBox(height: 10),
               InkWell(

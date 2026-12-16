@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/safe_navigation.dart';
+import '../../services/curriculum_service.dart';
 import '../../shared/theme/app_theme.dart';
 
 class CurriculumSettingsScreen extends StatefulWidget {
@@ -12,7 +13,9 @@ class CurriculumSettingsScreen extends StatefulWidget {
 }
 
 class _CurriculumSettingsScreenState extends State<CurriculumSettingsScreen> {
-  String _selectedStage = 'KS2';
+  // MI-PRODUCT-06: start from, and save to, the learner's saved stage
+  // (CurriculumService) instead of a fixed KS2. Learning Mode is unchanged.
+  String _selectedStage = CurriculumService.instance.stage;
   String _selectedMode = 'School Support';
 
   static const List<String> _stages = ['KS2', 'KS3', 'KS4', 'KS5'];
@@ -74,7 +77,12 @@ class _CurriculumSettingsScreenState extends State<CurriculumSettingsScreen> {
                       children: _stages.map((stage) {
                         final selected = _selectedStage == stage;
                         return GestureDetector(
-                          onTap: () => setState(() => _selectedStage = stage),
+                          key: ValueKey('curriculumSettingsStage-$stage'),
+                          onTap: () {
+                            setState(() => _selectedStage = stage);
+                            CurriculumService.instance
+                                .select(stage.toLowerCase());
+                          },
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 20, vertical: 10),

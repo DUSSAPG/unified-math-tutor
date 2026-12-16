@@ -5,6 +5,7 @@ import '../services/aircraft_landing_lab_progress_service.dart';
 import '../services/canonical_learner_state_service.dart';
 import '../services/compact_landscape_nav_preference_service.dart';
 import '../services/continue_learning_service.dart';
+import '../services/curriculum_service.dart';
 import '../services/entrance_exam_progress_service.dart';
 import '../services/feed_the_hungry_panda_progress_service.dart';
 import '../services/locale_service.dart';
@@ -59,6 +60,8 @@ class AppBootstrap {
       SpatialCubeLabProgressService.instance.init(),
       EntranceExamProgressService.instance.init(),
       CompactLandscapeNavPreferenceService.instance.init(),
+      // MI-PRODUCT-06: the saved learner stage, before any screen reads it.
+      CurriculumService.instance.init(),
     ]);
     // ContinueLearningService needs OnboardingProfileService/
     // LearnerProfilesService/LocalAccountService already initialised (it
