@@ -25,7 +25,7 @@ This milestone made no Pixel or tablet access, no APK build or installation, no 
 | Accepted CI applies to the head | **Yes.** Run `49956693816` (`pull_request`, `.github/workflows/flutter-ci.yml`) has `head_sha=ab196a1` and concluded `success`. Its 3 check runs, all from the GitHub Actions app (id 15368) on `ab196a1`, succeeded. |
 | MI-PRODUCT-11B report | Read. It recommended holding the merge pending owner decisions on branch protection, Lenovo/TalkBack and production signing. Its findings are F-1 (OB-8) to F-4. |
 | Protected checkout | Local `feature/math-intelligence-v2` @ `5f49c50`, 24 dirty entries, fingerprint **`6ffe17451c970287`** (expected value). |
-| Preserved WIP | `wip/fmiv2-5f49c50-20261216` @ `4f7d9f4`. It is local only: no remote branch contains it. |
+| Preserved WIP | `wip/fmiv2-5f49c50-20261216` @ `4f7d9f4`. It is local only: no remote branch contains it. Its 24-file change set against `5f49c50` equals the protected checkout's 24 dirty paths, and all 24 blobs are byte-identical to the working files (`git hash-object --no-filters`). |
 | Private evidence seals | 34 `SHA256SUMS` folders verified, 0 failures (the 33 earlier ones plus MI_PRODUCT_11B). |
 | Existing protection | **None.** Classic protection on the target returned `404 Branch not protected`. `GET /rulesets` returned `[]`. The effective rules for the target and for `main` were `[]`. No branch was protected, so nothing was duplicated or modified. |
 
@@ -94,8 +94,8 @@ Binding the checks to the GitHub Actions app means a status posted under the sam
 
 | Item | Owner decision / status |
 |---|---|
-| Lenovo physical testing | **Outstanding.** Permitted to remain open for a development-only merge. Not accepted as completed testing. |
-| Human TalkBack acceptance | **Outstanding.** Permitted to remain open for a development-only merge. Not accepted as completed testing; automated semantics checks do not substitute. |
+| Lenovo physical testing | **NOT TESTED.** The tablet is not connected. Owner authorisation (2026-12-17): not required for merging PR #15 into the development branch; outside the development-merge acceptance scope. Not approved as a completed test. No device access or connection was requested. |
+| Human TalkBack acceptance | **NOT TESTED; explicitly deferred by the owner.** Not required for the development merge; outside the development-merge acceptance scope. Not approved as a completed test. Accessibility testing was not repeated, and automated semantics checks do not substitute. |
 | Production signing | Separate release requirement. Not configured, not accepted. |
 | 1,584 Swiss translation drafts | **Not approved.** |
 | OB-8 (Continue Learning card cannot resume its session) | Open product-navigation defect. **Blocks learner release.** Does not block the development-line merge. |
@@ -136,7 +136,7 @@ Why:
 - The required CI must pass on the final head, including this report commit. This is enforced.
 - The approval requirement can only be satisfied by an explicit admin bypass. That is an owner act, and it is not independent review.
 
-**Learner release** (all open): OB-8; Lenovo testing; human TalkBack acceptance; production signing; approval of the 1,584 Swiss drafts and closure of CI-3; L-1; OB-7; R-3.
+**Learner release** (all open): OB-8; Lenovo testing (NOT TESTED); human TalkBack acceptance (NOT TESTED, deferred); production signing; approval of the 1,584 Swiss drafts and closure of CI-3; L-1; OB-7; R-3.
 
 **Educational acceptance** (open): educator review of the 60 candidate items; GCSE Counting sign-off.
 
@@ -144,7 +144,7 @@ Why:
 
 ## 7. Recommendation
 
-**Is a development-line merge now technically safe?** Yes, subject to the conditions below. The checks the owner required are enforced with no bypass. History cannot be rewritten or deleted. The merge method is restricted to the one that keeps the commit map valid. The source contains no device serials or credentials. Experimental features remain gated, the tutor work is excluded, candidates remain pending, and the protected checkout and WIP are intact. The owner has explicitly accepted Lenovo and human TalkBack as outstanding for a development-only merge.
+**Is a development-line merge now technically safe?** Yes, subject to the conditions below. The checks the owner required are enforced with no bypass. History cannot be rewritten or deleted. The merge method is restricted to the one that keeps the commit map valid. The source contains no device serials or credentials. Experimental features remain gated, the tutor work is excluded, candidates remain pending, and the protected checkout and WIP are intact. The owner has explicitly placed Lenovo and human TalkBack outside the development-merge acceptance scope. Both are recorded as NOT TESTED, not as passed.
 
 **Final recommendation: GO for the development-line merge of PR #15, when all of the following hold:**
 1. All three required checks are green on the final PR head, including this report commit.
@@ -158,4 +158,6 @@ PR #15 was **not merged** in this milestone. **Educational acceptance: NO-GO. Pu
 
 ## 8. Preservation at commit time
 
-Recorded in the commit for this report: protected checkout fingerprint `6ffe17451c970287`, WIP `4f7d9f4` local only, 34 evidence seals OK, worktree clean apart from this file.
+Recorded in the commit for this report: protected checkout fingerprint `6ffe17451c970287`, WIP `4f7d9f4` local only and byte-identical for all 24 files, 34 evidence seals OK, worktree clean apart from this file.
+
+**Release considerations kept separate from the development merge:** production signing, localisation approval (1,584 drafts), curriculum educator review (60 candidates), OB-8 and L-1.
