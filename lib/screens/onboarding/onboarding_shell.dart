@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/responsive/adaptive_footer_layout.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../widgets/onboarding/onboarding_progress_header.dart';
 
@@ -43,9 +44,11 @@ class OnboardingShell extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 430),
-            child: Column(
-              children: [
-                Padding(
+            // MI-PRODUCT-01: the footer is pinned only when it fits; on a
+            // short viewport or at large text it scrolls with the content
+            // (it used to overflow at Pixel 6a landscape, 2x text).
+            child: AdaptiveFooterLayout(
+              header: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: OnboardingProgressHeader(
                     currentStep: step,
@@ -54,10 +57,8 @@ class OnboardingShell extends StatelessWidget {
                     onBack: onBack,
                   ),
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-                    child: Column(
+              bodyPadding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+              body: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -79,9 +80,7 @@ class OnboardingShell extends StatelessWidget {
                         child,
                       ],
                     ),
-                  ),
-                ),
-                Padding(
+              footer: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
                   child: Column(
                     children: [
@@ -146,7 +145,6 @@ class OnboardingShell extends StatelessWidget {
                     ],
                   ),
                 ),
-              ],
             ),
           ),
         ),

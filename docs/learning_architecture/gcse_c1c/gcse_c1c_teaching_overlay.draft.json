@@ -1,0 +1,191 @@
+{
+  "schema": "gcse-c1c-teaching-overlay/v1",
+  "status": "draft_pending_educational_review",
+  "shipped": false,
+  "description": "Optional teaching-component fields for the C1B draft lesson, prepared for review and applied only in tests. Merging this overlay into the C1B draft (test/support/gcse_c1c_overlay.dart) adds diagrams to worked examples, spoken forms for Learn paragraphs that contain symbols, and the recap Finish screen. It changes no C1B wording: every diagram restates what the example's working lines already say, using the C1B diagram specs for the descriptions. Nothing here is in assets/, the lesson index or the availability configuration.",
+  "appliesTo": {
+    "structure": "docs/learning_architecture/gcse_c1b/gcse_ks4_counting_foundations.draft.json",
+    "structureSha256": "991919806b4737e1aa94d4837771344c3de9f3a3bf76644458f9f1d9b9edae4d",
+    "text": "docs/learning_architecture/gcse_c1b/gcse_ks4_counting_foundations.draft.en-GB.json",
+    "textSha256": "2826b5b763d44066affac716ac303f5407054d4718a61d6129eec8e9129f98bf"
+  },
+  "structure": {
+    "finish": {"kind": "recap"},
+    "workedExamples": {
+      "we2_lists_and_tables": {"diagrams": [{"kind": "outcome_grid", "afterStep": 2}]},
+      "we2b_two_circle_counting": {"diagrams": [{"kind": "two_circle", "afterStep": 4}]},
+      "we3_tree_diagrams": {"diagrams": [{"kind": "tree", "afterStep": 3}, {"kind": "tree", "afterStep": 6}]},
+      "we4_sample_spaces": {"diagrams": [{"kind": "outcome_grid", "afterStep": 2}]},
+      "we5_counting_probability": {"diagrams": [{"kind": "outcome_grid", "afterStep": 3}]},
+      "we5b_unequal_totals": {"diagrams": [{"kind": "outcome_grid", "afterStep": 2}]}
+    }
+  },
+  "text": {
+    "recap": {
+      "heading": "Recap: counting outcomes",
+      "intro": "These are the five key points of this lesson, in order. There is no score: this lesson has no questions.",
+      "continueLabel": "Continue to recap"
+    },
+    "sections": {
+      "s4_sample_spaces": {
+        "paragraphsSpoken": [
+          null,
+          "Write each outcome as a pair in brackets, first result then second. The pair 3 then 2 means the first spinner shows 3 and the second spinner shows 2. It is read aloud as 3 then 2.",
+          "The order in a pair matters. The pairs 3 then 2 and 2 then 3 are different outcomes, in different cells of the grid. Keep the first and the second apart even when the two things look exactly the same, such as two identical coins or two identical dice: call one the first and the other the second. If 3 then 2 and 2 then 3 were joined into one outcome, the outcomes would no longer be equally likely, and a probability found by counting them would be wrong."
+        ]
+      },
+      "s5_counting_probability": {
+        "paragraphsSpoken": [
+          null,
+          "Say it in words first, for example 3 out of 12. Then write it as a fraction, with the number of matching outcomes on top and the total number of outcomes underneath: 3 over 12.",
+          null
+        ]
+      }
+    },
+    "workedExamples": {
+      "we2_lists_and_tables": {
+        "diagrams": [
+          {
+            "kind": "outcome_grid",
+            "title": "Table of plantings",
+            "description": "A table; the row and column headings are the two choices; each cell names one outcome. 3 rows for the flowers and 2 columns for the hedges: 6 cells.",
+            "rowHeading": "Flower",
+            "columnHeading": "Hedge",
+            "rows": ["A", "B", "C"],
+            "rowsSpoken": ["aster", "bluebell", "crocus"],
+            "columns": ["H", "L"],
+            "columnsSpoken": ["holly", "laurel"],
+            "cells": [["AH", "AL"], ["BH", "BL"], ["CH", "CL"]],
+            "cellsSpoken": [
+              ["aster with holly", "aster with laurel"],
+              ["bluebell with holly", "bluebell with laurel"],
+              ["crocus with holly", "crocus with laurel"]
+            ]
+          }
+        ]
+      },
+      "we2b_two_circle_counting": {
+        "diagrams": [
+          {
+            "kind": "two_circle",
+            "title": "Climbing club Venn diagram",
+            "description": "Two overlapping circles; outside, each circle's part, then the overlap. A box for the whole club holds a circle for indoors on the left and a circle for outdoors on the right.",
+            "wholeLabel": "Whole club",
+            "firstLabel": "Left circle: climbs indoors",
+            "secondLabel": "Right circle: climbs outdoors",
+            "firstOnly": 7,
+            "secondOnly": 5,
+            "both": 4,
+            "neither": 2,
+            "regionLabels": {
+              "neither": "Outside both circles, neither",
+              "firstOnly": "Indoors only",
+              "secondOnly": "Outdoors only",
+              "both": "In the overlap, both"
+            }
+          }
+        ]
+      },
+      "we3_tree_diagrams": {
+        "diagrams": [
+          {
+            "kind": "tree",
+            "title": "Tree diagram for a flower and a hedge",
+            "description": "A tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches. 6 leaves.",
+            "levels": [
+              {"name": "Flower", "options": ["A", "B", "C"], "optionsSpoken": ["aster", "bluebell", "crocus"]},
+              {"name": "Hedge", "options": ["H", "L"], "optionsSpoken": ["holly", "laurel"]}
+            ],
+            "leafLabel": "Leaf",
+            "pathJoiner": "then"
+          },
+          {
+            "kind": "tree",
+            "title": "Tree diagram with a bench added",
+            "description": "A tree; level one is read first, branching into level two, and so on; leaves are counted in reading order, not branches. A third level for the bench gives 12 leaves.",
+            "levels": [
+              {"name": "Flower", "options": ["A", "B", "C"], "optionsSpoken": ["aster", "bluebell", "crocus"]},
+              {"name": "Hedge", "options": ["H", "L"], "optionsSpoken": ["holly", "laurel"]},
+              {"name": "Bench", "options": ["W", "S"], "optionsSpoken": ["wood", "stone"]}
+            ],
+            "leafLabel": "Leaf",
+            "pathJoiner": "then"
+          }
+        ]
+      },
+      "we4_sample_spaces": {
+        "diagrams": [
+          {
+            "kind": "outcome_grid",
+            "title": "Possibility space for two spinners",
+            "description": "A grid of outcome pairs; the row value is read first, then the column value. 3 rows for the first spinner and 4 columns for the second: 12 cells.",
+            "rowHeading": "First spinner",
+            "columnHeading": "Second spinner",
+            "rows": ["1", "2", "3"],
+            "columns": ["1", "2", "3", "4"],
+            "cells": [
+              ["(1, 1)", "(1, 2)", "(1, 3)", "(1, 4)"],
+              ["(2, 1)", "(2, 2)", "(2, 3)", "(2, 4)"],
+              ["(3, 1)", "(3, 2)", "(3, 3)", "(3, 4)"]
+            ],
+            "cellsSpoken": [
+              ["1 then 1", "1 then 2", "1 then 3", "1 then 4"],
+              ["2 then 1", "2 then 2", "2 then 3", "2 then 4"],
+              ["3 then 1", "3 then 2", "3 then 3", "3 then 4"]
+            ]
+          }
+        ]
+      },
+      "we5_counting_probability": {
+        "diagrams": [
+          {
+            "kind": "outcome_grid",
+            "title": "Cells with a total of 5",
+            "description": "The same outcome grid as before; marked cells are the favourable ones; the probability is marked cells over total cells. 3 of the 12 cells are marked.",
+            "rowHeading": "First spinner",
+            "columnHeading": "Second spinner",
+            "rows": ["1", "2", "3"],
+            "columns": ["1", "2", "3", "4"],
+            "cells": [
+              ["(1, 1)", "(1, 2)", "(1, 3)", "(1, 4)"],
+              ["(2, 1)", "(2, 2)", "(2, 3)", "(2, 4)"],
+              ["(3, 1)", "(3, 2)", "(3, 3)", "(3, 4)"]
+            ],
+            "cellsSpoken": [
+              ["1 then 1", "1 then 2", "1 then 3", "1 then 4"],
+              ["2 then 1", "2 then 2", "2 then 3", "2 then 4"],
+              ["3 then 1", "3 then 2", "3 then 3", "3 then 4"]
+            ],
+            "marked": [[1, 4], [2, 3], [3, 2]],
+            "markedLabel": "marked"
+          }
+        ]
+      },
+      "we5b_unequal_totals": {
+        "diagrams": [
+          {
+            "kind": "outcome_grid",
+            "title": "Total in each cell",
+            "description": "The same outcome grid as before; marked cells are the favourable ones; the probability is marked cells over total cells. Each cell shows its total; the 3 cells with a total of 4 are marked.",
+            "rowHeading": "First spinner",
+            "columnHeading": "Second spinner",
+            "rows": ["1", "2", "3"],
+            "columns": ["1", "2", "3", "4"],
+            "cells": [
+              ["2", "3", "4", "5"],
+              ["3", "4", "5", "6"],
+              ["4", "5", "6", "7"]
+            ],
+            "cellsSpoken": [
+              ["1 then 1, total 2", "1 then 2, total 3", "1 then 3, total 4", "1 then 4, total 5"],
+              ["2 then 1, total 3", "2 then 2, total 4", "2 then 3, total 5", "2 then 4, total 6"],
+              ["3 then 1, total 4", "3 then 2, total 5", "3 then 3, total 6", "3 then 4, total 7"]
+            ],
+            "marked": [[1, 3], [2, 2], [3, 1]],
+            "markedLabel": "marked"
+          }
+        ]
+      }
+    }
+  }
+}

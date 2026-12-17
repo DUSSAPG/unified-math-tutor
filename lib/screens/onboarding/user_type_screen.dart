@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/locale_service.dart';
 import '../../services/onboarding_profile_service.dart';
+import '../../shared/responsive/adaptive_footer_layout.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../widgets/onboarding/onboarding_option_card.dart';
 
@@ -51,12 +52,12 @@ class _UserTypeScreenState extends State<UserTypeScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 430),
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Column(
+            // MI-PRODUCT-01: the Continue / sign-in footer is pinned only
+            // when it fits; at Pixel 6a landscape with 2x text it used to
+            // overflow the screen by 132 px. Now it scrolls with the content.
+            child: AdaptiveFooterLayout(
+                  bodyPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  body: Column(
                       children: [
                         const SizedBox(height: 48),
                         // Logo — a fixed brand gradient/mark, deliberately
@@ -214,10 +215,8 @@ class _UserTypeScreenState extends State<UserTypeScreen> {
                         const SizedBox(height: 24),
                       ],
                     ),
-                  ),
-                ),
-                // Fixed bottom section
-                Padding(
+                // Bottom section (pinned when it fits)
+                footer: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
                   child: Column(
                     children: [
@@ -327,7 +326,6 @@ class _UserTypeScreenState extends State<UserTypeScreen> {
                     ],
                   ),
                 ),
-              ],
             ),
           ),
         ),

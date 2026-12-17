@@ -39,6 +39,11 @@ class _FractionsOfASetScreenState extends State<FractionsOfASetScreen> {
   final _scroll = ScrollController();
   final _trayScroll = ScrollController();
   final _feedbackKey = GlobalKey(debugLabel: 'fractionsOfASetFeedback');
+  final _primaryActionKey = GlobalKey(debugLabel: 'fractionsOfASetPrimary');
+
+  /// Whether the last layout put the trays inside the scrolling panel
+  /// (portrait). Set during build; read only by [_act].
+  bool _traysInPanel = false;
 
   @override
   void dispose() {
@@ -52,8 +57,22 @@ class _FractionsOfASetScreenState extends State<FractionsOfASetScreen> {
   // -------------------------------------------------------------------------
   // Actions
 
-  void _act(void Function(FractionsOfASetSession s) change) =>
-      setState(() => change(_session));
+  void _act(void Function(FractionsOfASetSession s) change) {
+    setState(() => change(_session));
+    // O-1: at large text sizes the step's primary action (Confirm, "These
+    // groups are ready", "Take these groups") can sit below the fold of the
+    // panel. Once the learner has acted and that action is usable, bring it
+    // into view. Skipped for the tray steps when the trays share the panel
+    // (portrait), so choosing trays never scrolls the trays away.
+    final s = _session;
+    final ready = switch (s.phase) {
+      FosPhase.answer => s.canConfirm,
+      FosPhase.group => s.canGroupsReady && !_traysInPanel,
+      FosPhase.take => s.canTakeConfirm && !_traysInPanel,
+      _ => false,
+    };
+    if (ready) _reveal(_primaryActionKey);
+  }
 
   void _confirm() {
     final reveals = !_session.item.hasTraySteps;
@@ -85,9 +104,13 @@ class _FractionsOfASetScreenState extends State<FractionsOfASetScreen> {
   /// keeping its top visible if it is taller than the panel. Jumps instead of
   /// animating when either Android's "Remove animations" or the app's own
   /// Reduce Motion setting is on (FU-1), as the other labs do.
-  void _revealFeedback() {
+  void _revealFeedback() => _reveal(_feedbackKey);
+
+  /// Same contract for any panel widget: scroll the least distance that shows
+  /// it whole, never past its top.
+  void _reveal(GlobalKey key) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final card = _feedbackKey.currentContext?.findRenderObject();
+      final card = key.currentContext?.findRenderObject();
       if (!mounted || card == null || !card.attached || !_scroll.hasClients) {
         return;
       }
@@ -266,6 +289,7 @@ class _FractionsOfASetScreenState extends State<FractionsOfASetScreen> {
       final w = constraints.maxWidth, h = constraints.maxHeight;
       final landscape = w > h && w >= 560;
       final trays = s.finished ? null : _trays(s);
+      _traysInPanel = trays != null && !landscape;
       Widget panel(List<Widget> children, EdgeInsets padding) => Scrollbar(
             controller: _scroll,
             child: SingleChildScrollView(
@@ -540,12 +564,15 @@ class _FractionsOfASetScreenState extends State<FractionsOfASetScreen> {
         return [
           ..._answerInput(s, enabled: true),
           const SizedBox(height: AppSpacing.md),
-          FilledButton.icon(
-            key: const Key('fractionsOfASetConfirm'),
-            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: s.canConfirm ? _confirm : null,
-            icon: const Icon(Icons.check),
-            label: Text(_l.labsFractionsOfASetConfirmAnswer),
+          KeyedSubtree(
+            key: _primaryActionKey,
+            child: FilledButton.icon(
+              key: const Key('fractionsOfASetConfirm'),
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: s.canConfirm ? _confirm : null,
+              icon: const Icon(Icons.check),
+              label: Text(_l.labsFractionsOfASetConfirmAnswer),
+            ),
           ),
         ];
       case FosPhase.group:
@@ -586,13 +613,16 @@ class _FractionsOfASetScreenState extends State<FractionsOfASetScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          FilledButton.icon(
-            key: const Key('fractionsOfASetGroupsReady'),
-            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed:
-                s.canGroupsReady ? () => _act((s) => s.groupsReady()) : null,
-            icon: const Icon(Icons.check),
-            label: Text(_l.labsFractionsOfASetGroupsReady),
+          KeyedSubtree(
+            key: _primaryActionKey,
+            child: FilledButton.icon(
+              key: const Key('fractionsOfASetGroupsReady'),
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed:
+                  s.canGroupsReady ? () => _act((s) => s.groupsReady()) : null,
+              icon: const Icon(Icons.check),
+              label: Text(_l.labsFractionsOfASetGroupsReady),
+            ),
           ),
           if (s.unequalNotice) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -602,12 +632,15 @@ class _FractionsOfASetScreenState extends State<FractionsOfASetScreen> {
         ];
       case FosPhase.take:
         return [
-          FilledButton.icon(
-            key: const Key('fractionsOfASetTakeConfirm'),
-            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: s.canTakeConfirm ? _takeConfirm : null,
-            icon: const Icon(Icons.check),
-            label: Text(_l.labsFractionsOfASetTakeConfirm),
+          KeyedSubtree(
+            key: _primaryActionKey,
+            child: FilledButton.icon(
+              key: const Key('fractionsOfASetTakeConfirm'),
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: s.canTakeConfirm ? _takeConfirm : null,
+              icon: const Icon(Icons.check),
+              label: Text(_l.labsFractionsOfASetTakeConfirm),
+            ),
           ),
           if (s.takeCountNotice != null) ...[
             const SizedBox(height: AppSpacing.sm),

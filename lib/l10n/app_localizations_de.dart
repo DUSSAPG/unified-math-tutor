@@ -1419,6 +1419,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeContinueKs5Subtopic => 'Differentiation';
 
   @override
+  String homeContinueSessionProgress(String stage, int answered, int total) {
+    return '$stage practice in progress: $answered of $total questions answered';
+  }
+
+  @override
+  String get homeContinueNoSession => 'No practice session in progress';
+
+  @override
   String get quietStudyModeLabel => 'Quiet Study Mode';
 
   @override
@@ -8047,6 +8055,14 @@ class AppLocalizationsDeCh extends AppLocalizationsDe {
 
   @override
   String get homeContinueKs5Subtopic => 'Differenzieren';
+
+  @override
+  String homeContinueSessionProgress(String stage, int answered, int total) {
+    return '$stage-Übung läuft: $answered von $total Fragen beantwortet';
+  }
+
+  @override
+  String get homeContinueNoSession => 'Keine Übungseinheit in Arbeit';
 
   @override
   String get quietStudyModeLabel => 'Ruhiger Lernmodus';

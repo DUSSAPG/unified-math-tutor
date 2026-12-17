@@ -15,6 +15,9 @@ String lessonExamplesPath(String lessonId) =>
 String lessonPracticePath(String lessonId) =>
     '${lessonPath(lessonId)}/practice';
 
+/// The teaching-only recap Finish screen (GCSE-C1C).
+String lessonRecapPath(String lessonId) => '${lessonPath(lessonId)}/recap';
+
 /// Shared page frame for lesson screens: back button with a tooltip,
 /// centred reading width, no animation of its own.
 class LessonScaffold extends StatelessWidget {

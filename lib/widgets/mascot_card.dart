@@ -138,14 +138,18 @@ class _MascotCardState extends State<MascotCard>
                       ),
                     ),
                     const SizedBox(height: 5),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: LinearProgressIndicator(
-                        value: fuel / 100,
-                        minHeight: 8,
-                        backgroundColor: colors.divider,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          colors.warning,
+                    // MI-PRODUCT-06: the bar's bare percentage duplicated
+                    // the "$fuel / 100" text below as a separate spoken node.
+                    ExcludeSemantics(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: LinearProgressIndicator(
+                          value: fuel / 100,
+                          minHeight: 8,
+                          backgroundColor: colors.divider,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            colors.warning,
+                          ),
                         ),
                       ),
                     ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/build_flags.dart';
+import '../dev/curriculum_candidates/curriculum_candidates_screen.dart';
 import '../models/family_activity.dart';
 import '../screens/home/home_shell.dart';
 import '../screens/interactive_studios/interactive_studios_screen.dart';
@@ -15,6 +16,7 @@ import '../screens/lessons/lesson_parent_hub.dart';
 import '../screens/lessons/lesson_screen.dart';
 import '../screens/lessons/lesson_worked_examples_screen.dart';
 import '../screens/lessons/lesson_practice_screen.dart';
+import '../screens/lessons/lesson_recap_screen.dart';
 import '../screens/settings/help_screen.dart';
 import '../screens/settings/parent_teacher_tools_screen.dart';
 import '../screens/settings/parent_cheat_sheet_screen.dart';
@@ -87,6 +89,7 @@ import '../screens/labs/fraction_builder_screen.dart';
 import '../screens/labs/algebra_balance_screen.dart';
 import '../screens/labs/number_line_explorer_screen.dart';
 import '../screens/labs/flight_path_lab_screen.dart';
+import '../features/flight_path_3d/flight_path_lab_3d_screen.dart';
 import '../screens/labs/football_precision_lab_screen.dart';
 import '../screens/labs/maze_driver_lab_screen.dart';
 import '../screens/labs/data_detective_screen.dart';
@@ -501,6 +504,15 @@ final GoRouter appRouter = GoRouter(
               path: 'flight-path-lab',
               builder: (context, state) => const FlightPathLabScreen(),
             ),
+            // Prototype only: registered solely in a debug or profile build
+            // with --dart-define=FLIGHT_PATH_3D_PROTOTYPE=true (never in
+            // release). Reached only from the developer entry in the
+            // Interactive Labs hub; no deep link.
+            if (BuildFlags.flightPath3dDevEntry)
+              GoRoute(
+                path: flightPathLab3dSegment,
+                builder: (context, state) => const FlightPathLab3DScreen(),
+              ),
             GoRoute(
               path: 'football-precision',
               builder: (context, state) => const FootballPrecisionLabScreen(),
@@ -641,6 +653,17 @@ final GoRouter appRouter = GoRouter(
         builder: (context, state) => const ReleaseNotesScreen(),
       ),
 
+    // ── MI-CURR-04 curriculum candidate viewer (developer only) ──────────────
+    // Registered solely with --dart-define=MI_CURR_CANDIDATE_VIEWER=true in a
+    // debug or profile build (never release). Reached only from the
+    // developer entry on the Profile screen; candidates are pending educator
+    // review and are not learner content.
+    if (BuildFlags.curriculumCandidateViewer)
+      GoRoute(
+        path: curriculumCandidatesLocation,
+        builder: (context, state) => const CurriculumCandidatesScreen(),
+      ),
+
     // ── Main shell (StatefulShellRoute keeps per-tab back stacks) ─────────────
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
@@ -735,6 +758,15 @@ final GoRouter appRouter = GoRouter(
                         GoRoute(
                           path: 'practice',
                           builder: (context, state) => LessonPracticeScreen(
+                            lessonId: state.pathParameters['lessonId']!,
+                          ),
+                        ),
+                        // GCSE-C1C teaching-only recap Finish screen, used
+                        // only by lessons that opt in; pushed from Worked
+                        // examples, so Back returns there.
+                        GoRoute(
+                          path: 'recap',
+                          builder: (context, state) => LessonRecapScreen(
                             lessonId: state.pathParameters['lessonId']!,
                           ),
                         ),

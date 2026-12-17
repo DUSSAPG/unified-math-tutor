@@ -1,0 +1,80 @@
+"""Unit tests for check_release_isolation.py (synthetic APKs only)."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_release_isolation as cri  # noqa: E402
+
+GOOD_SNAPSHOT = b"\x00".join(c.encode() for c in cri.PRESENT_CONTROLS)
+
+
+def _apk(dir_: Path, entries: dict[str, bytes], app_id: str | None = None) -> Path:
+    apk = dir_ / "app-release.apk"
+    with zipfile.ZipFile(apk, "w") as z:
+        for name, data in entries.items():
+            z.writestr(name, data)
+    if app_id is not None:
+        (dir_ / "output-metadata.json").write_text(
+            json.dumps({"applicationId": app_id}), encoding="utf-8")
+    return apk
+
+
+class CheckReleaseIsolationTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_isolated_release_passes(self):
+        apk = _apk(self.dir, {cri.LIBAPP: GOOD_SNAPSHOT}, "com.example.prod")
+        self.assertEqual(cri.check(apk, "com.example.prod"), [])
+        self.assertEqual(cri.main(["--expect-package", "com.example.prod", str(apk)]), 0)
+
+    def test_debug_build_fails(self):
+        apk = _apk(self.dir, {cri.DEBUG_KERNEL: b"k"})
+        failures = cri.check(apk)
+        self.assertTrue(any("not a release AOT build" in f for f in failures))
+        self.assertTrue(any("debug kernel present" in f for f in failures))
+
+    def test_every_marker_is_detected_latin1_and_utf16(self):
+        for feature, markers in cri.ABSENT_MARKERS.items():
+            for marker in markers:
+                for enc in ("latin-1", "utf-16-le"):
+                    blob = GOOD_SNAPSHOT + b"\x00" + marker.encode(enc)
+                    apk = _apk(self.dir, {cri.LIBAPP: blob})
+                    failures = cri.check(apk)
+                    self.assertTrue(
+                        any(feature in f for f in failures), (feature, marker, enc))
+
+    def test_forbidden_entries_fail(self):
+        for name in ("assets/flutter_assets/dev_content/mi_curr_03/candidate-package.zip",
+                     "assets/research_private/x.txt"):
+            apk = _apk(self.dir, {cri.LIBAPP: GOOD_SNAPSHOT, name: b"x"})
+            self.assertTrue(any("forbidden entry" in f for f in cri.check(apk)), name)
+
+    def test_missing_control_invalidates_search(self):
+        apk = _apk(self.dir, {cri.LIBAPP: b"nothing useful"})
+        self.assertTrue(any("control string missing" in f for f in cri.check(apk)))
+        self.assertEqual(cri.main([str(apk)]), 1)
+
+    def test_wrong_application_id_fails(self):
+        apk = _apk(self.dir, {cri.LIBAPP: GOOD_SNAPSHOT},
+                   "com.quantumlab.mathtutor.gb.product01")
+        failures = cri.check(apk, "com.quantumlab.mathtutor.gb")
+        self.assertTrue(any("applicationId" in f for f in failures))
+
+    def test_missing_apk_is_usage_error(self):
+        self.assertEqual(cri.main([str(self.dir / "absent.apk")]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

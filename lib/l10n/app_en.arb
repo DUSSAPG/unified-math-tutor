@@ -1008,6 +1008,19 @@
   "homeContinueKs4Subtopic": "Quadratics & functions",
   "homeContinueKs5Topic": "Pure Maths",
   "homeContinueKs5Subtopic": "Differentiation",
+  "homeContinueSessionProgress": "{stage} practice in progress: {answered} of {total} questions answered",
+  "@homeContinueSessionProgress": {
+    "description": "Home Continue Learning card (MI-PRODUCT-09). Truthful progress of the learner's one in-progress Practice session: answered = questions answered so far, total = questions in that session. Never a topic-completion, accuracy or streak figure.",
+    "placeholders": {
+      "stage": { "type": "String", "example": "KS3" },
+      "answered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "homeContinueNoSession": "No practice session in progress",
+  "@homeContinueNoSession": {
+    "description": "Home Continue Learning card (MI-PRODUCT-09): shown instead of a progress bar when the current learner has no in-progress Practice session."
+  },
   "quietStudyModeLabel": "Quiet Study Mode",
   "quietStudyModeTooltip": "Inspired by Nyepi, a Balinese tradition of reflection, stillness and focus.",
   "nextUp": "Next up: {topic}",

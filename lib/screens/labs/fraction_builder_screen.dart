@@ -192,6 +192,9 @@ class _FractionBuilderScreenState extends State<FractionBuilderScreen>
       _lastResultCorrect = null;
     });
     registerNarrationActivity();
+    // O-3: the guide line still held the previous attempt's result
+    // ("That's it!" / "Not quite"). Show the current instruction instead.
+    onIntroductionNarration();
   }
 
   void _next() {
@@ -203,6 +206,8 @@ class _FractionBuilderScreenState extends State<FractionBuilderScreen>
     });
     _lastCheckedFilled = null;
     registerNarrationActivity();
+    // O-3: replace the previous mission's completion message.
+    onIntroductionNarration();
   }
 
   @override

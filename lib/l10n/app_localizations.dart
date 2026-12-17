@@ -2677,6 +2677,18 @@ abstract class AppLocalizations {
   /// **'Differentiation'**
   String get homeContinueKs5Subtopic;
 
+  /// Home Continue Learning card (MI-PRODUCT-09). Truthful progress of the learner's one in-progress Practice session: answered = questions answered so far, total = questions in that session. Never a topic-completion, accuracy or streak figure.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage} practice in progress: {answered} of {total} questions answered'**
+  String homeContinueSessionProgress(String stage, int answered, int total);
+
+  /// Home Continue Learning card (MI-PRODUCT-09): shown instead of a progress bar when the current learner has no in-progress Practice session.
+  ///
+  /// In en, this message translates to:
+  /// **'No practice session in progress'**
+  String get homeContinueNoSession;
+
   /// No description provided for @quietStudyModeLabel.
   ///
   /// In en, this message translates to:

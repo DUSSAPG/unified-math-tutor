@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
 import '../../app/safe_navigation.dart';
+import '../../features/flight_path_3d/flight_path_3d_dev_entry.dart';
 import '../../shared/responsive/app_breakpoints.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
@@ -152,6 +153,9 @@ class InteractiveLabsHubScreen extends StatelessWidget {
                     onTap: () => context.push(
                         '/math-studio/interactive-labs/applied-maths-studio'),
                   ),
+                  // Developer-only (MI-INT-02C). Renders nothing except in
+                  // debug/profile builds with FLIGHT_PATH_3D_PROTOTYPE=true.
+                  const FlightPath3dDevEntry(),
                 ],
               ),
             ),

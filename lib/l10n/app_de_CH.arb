@@ -3625,5 +3625,13 @@
   "lessonTypedNoLetterNeeded": "Gib nur die Zahl ein, ohne Buchstaben und ohne Gleichheitszeichen, zum Beispiel −3.",
   "@lessonTypedNoLetterNeeded": {
     "description": "LC-3.2 preparation draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "homeContinueSessionProgress": "{stage}-Übung läuft: {answered} von {total} Fragen beantwortet",
+  "@homeContinueSessionProgress": {
+    "description": "MI-PRODUCT-09 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
+  },
+  "homeContinueNoSession": "Keine Übungseinheit in Arbeit",
+  "@homeContinueNoSession": {
+    "description": "MI-PRODUCT-09 draft translation. PENDING LINGUISTIC REVIEW: not yet approved by a native speaker; not production-approved copy."
   }
 }

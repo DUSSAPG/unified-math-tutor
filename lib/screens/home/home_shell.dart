@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../models/continue_learning_summary.dart';
+import '../../shared/continue_learning_progress.dart';
 import '../../shared/responsive/app_breakpoints.dart';
+import '../../shared/subtitle_fields.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../services/canonical_identity_resolver.dart';
 import '../../services/compact_landscape_nav_preference_service.dart';
+import '../../services/continue_learning_service.dart';
 import '../../services/curriculum_service.dart';
 import '../../services/greeting_service.dart';
 import '../../services/learner_profiles_service.dart';
@@ -892,17 +896,27 @@ class _DailyMissionCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Text('$progress/5'),
+                        // MI-PRODUCT-06: spoken as "3 / 5 completed" after
+                        // the title and subtitle; visible text unchanged.
+                        Text(
+                          '$progress/5',
+                          semanticsLabel: l10n.homeDailyGoalProgress(
+                              progress, MascotFuelService.missionTarget),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    LinearProgressIndicator(
-                      value: progress / MascotFuelService.missionTarget,
-                      minHeight: 7,
-                      borderRadius: BorderRadius.circular(5),
-                      backgroundColor: colors.divider,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        colors.warning,
+                    // The bar repeats the count as a bare percentage, which
+                    // Android spoke first ("60, …"); the text above says it.
+                    ExcludeSemantics(
+                      child: LinearProgressIndicator(
+                        value: progress / MascotFuelService.missionTarget,
+                        minHeight: 7,
+                        borderRadius: BorderRadius.circular(5),
+                        backgroundColor: colors.divider,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          colors.warning,
+                        ),
                       ),
                     ),
                   ],
@@ -969,9 +983,9 @@ class _JourneyTeaserCard extends StatelessWidget {
                     ValueListenableBuilder<int>(
                       valueListenable: StreakService.instance.days,
                       builder: (context, days, _) => Text(
-                        days == 0
-                            ? l10n.homeStreakDays
-                            : l10n.homeStreakCount(days),
+                        // MI-PRODUCT-03 O-1: the zero-day fallback used the
+                        // placeholder "5 Day Streak"; show the real count.
+                        l10n.homeStreakCount(days),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -1034,6 +1048,9 @@ class _HeroGreeting extends StatelessWidget {
           greetingPeriodFor(DateTime.now()),
           name,
         );
+        // MI-PRODUCT-06: separators only between non-empty fields (the
+        // translated copy carries a stray leading "· ").
+        final subtitle = joinSubtitleFields([l10n.homeStreakGoalMessage]);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1043,11 +1060,14 @@ class _HeroGreeting extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.homeStreakGoalMessage,
-              style: TextStyle(color: colors.secondaryText, fontSize: 13),
-            ),
+            if (subtitle.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                key: const ValueKey('homeHeroSubtitle'),
+                style: TextStyle(color: colors.secondaryText, fontSize: 13),
+              ),
+            ],
             if (isLearnerRole) ...[
               const SizedBox(height: 10),
               InkWell(
@@ -1142,9 +1162,9 @@ class _StreakBadge extends StatelessWidget {
                   ValueListenableBuilder<int>(
                     valueListenable: StreakService.instance.days,
                     builder: (context, days, _) => Text(
-                      days == 0
-                          ? AppLocalizations.of(context).homeStreakDays
-                          : AppLocalizations.of(context).homeStreakCount(days),
+                      // MI-PRODUCT-03 O-1: never the "5 Day Streak"
+                      // placeholder; a fresh learner sees 0.
+                      AppLocalizations.of(context).homeStreakCount(days),
                       style: const TextStyle(
                         color: Color(0xFFFF6B35),
                         fontSize: 13,
@@ -1394,11 +1414,13 @@ class _ContinueLearningCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    LinearProgressIndicator(
-                      value: 0.35,
-                      minHeight: 4,
-                      backgroundColor: colors.divider,
-                      valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+                    // MI-PRODUCT-09 (OB-4): real session progress or a
+                    // truthful empty state; never a fixed value.
+                    ValueListenableBuilder<int>(
+                      valueListenable:
+                          ContinueLearningService.instance.updateSerial,
+                      builder: (context, _, __) =>
+                          _ContinueLearningProgressRow(colors: colors),
                     ),
                   ],
                 ),
@@ -1408,6 +1430,67 @@ class _ContinueLearningCard extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// MI-PRODUCT-09 (OB-4). Shows the current learner's in-progress Practice
+/// session as "answered of total" with a matching bar, a "no session"
+/// message when the service has loaded and found none, and nothing at all
+/// before it has loaded. See [ContinueLearningProgress] for the definition.
+class _ContinueLearningProgressRow extends StatelessWidget {
+  const _ContinueLearningProgressRow({required this.colors});
+
+  final AppSemanticColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final service = ContinueLearningService.instance;
+    final progress =
+        ContinueLearningProgress.fromSummary(service.currentSummary);
+    final textStyle = TextStyle(color: colors.secondaryText, fontSize: 13);
+    const textPadding = EdgeInsets.fromLTRB(
+        AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm);
+
+    if (progress != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: textPadding,
+            child: Text(
+              l10n.homeContinueSessionProgress(
+                  progress.stage, progress.answered, progress.total),
+              key: const ValueKey('homeContinueProgressLabel'),
+              style: textStyle,
+            ),
+          ),
+          // The label above already speaks the numbers; the bar would only
+          // add a bare percentage to the spoken description.
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              key: const ValueKey('homeContinueProgressBar'),
+              value: progress.fraction,
+              minHeight: 4,
+              backgroundColor: colors.divider,
+              valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+            ),
+          ),
+        ],
+      );
+    }
+    if (service.status == ContinueLearningEvidenceStatus.noCheckpoint) {
+      return Padding(
+        padding: textPadding,
+        child: Text(
+          l10n.homeContinueNoSession,
+          key: const ValueKey('homeContinueNoSession'),
+          style: textStyle,
+        ),
+      );
+    }
+    // Not loaded yet, or a checkpoint without usable counts: no claim.
+    return const SizedBox.shrink();
   }
 }
 

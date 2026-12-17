@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -153,7 +154,11 @@ void main() {
   });
 
   test('Recall Cards cover every supported major topic', () async {
-    final cards = await RecallCardCatalogService.instance.all();
+    // A fresh bundle: the Football Precision widget test above loads this
+    // asset (its Related chips read card labels) inside fake async, and
+    // rootBundle caches that never-completing future for later tests.
+    final cards =
+        await RecallCardCatalogService(bundle: PlatformAssetBundle()).all();
     final counts = <String, int>{};
     for (final card in cards) {
       counts.update(card.topicId.name, (count) => count + 1, ifAbsent: () => 1);

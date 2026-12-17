@@ -9,6 +9,11 @@ class StreakService {
   static const _lastCompletionKey = 'learning_streak_last_completion';
   static const milestones = {7, 14, 30};
 
+  /// Wall clock; replaced only by tests to simulate consecutive and missed
+  /// days.
+  @visibleForTesting
+  DateTime Function() clock = DateTime.now;
+
   late SharedPreferences _prefs;
   final ValueNotifier<int> days = ValueNotifier(0);
   final ValueNotifier<int> celebrationSerial = ValueNotifier(0);
@@ -20,7 +25,7 @@ class StreakService {
   }
 
   Future<bool> recordSessionCompletion() async {
-    final today = DateTime.now();
+    final today = clock();
     final currentDay = DateTime(today.year, today.month, today.day);
     final saved = _prefs.getString(_lastCompletionKey);
     final lastDay = saved == null ? null : DateTime.parse(saved);

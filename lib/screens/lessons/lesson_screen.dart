@@ -6,6 +6,7 @@ import '../../models/lesson/lesson.dart';
 import '../../services/lesson_progress_service.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
+import 'lesson_math_text.dart';
 import 'lesson_widgets.dart';
 
 /// Learn step of the LC-1 lesson journey: objectives, prerequisites and
@@ -170,15 +171,21 @@ class _SectionView extends StatelessWidget {
       children: [
         LessonHeading(section.heading),
         const SizedBox(height: 8),
-        for (final paragraph in section.paragraphs)
+        // GCSE-C1C: paragraphs and key points keep maths together on one
+        // line (as worked examples always have) and use their spoken
+        // forms when the lesson gives them. Content is never modified.
+        for (final (i, paragraph) in section.paragraphs.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              paragraph,
-              style: TextStyle(
-                color: colors.primaryText,
-                fontSize: 15,
-                height: 1.4,
+            child: LessonSpoken(
+              spoken: section.paragraphSpoken(i),
+              child: LessonMathText(
+                paragraph,
+                style: TextStyle(
+                  color: colors.primaryText,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
@@ -203,12 +210,15 @@ class _SectionView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  section.keyPoint,
-                  style: TextStyle(
-                    color: colors.primaryText,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                LessonSpoken(
+                  spoken: section.keyPointSpoken,
+                  child: LessonMathText(
+                    section.keyPoint,
+                    style: TextStyle(
+                      color: colors.primaryText,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

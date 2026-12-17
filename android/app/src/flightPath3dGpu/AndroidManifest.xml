@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MI-INT-02E: Flutter GPU opt-in for the Flight Path Lab 3D prototype only.
+
+     This is NOT a source set. build.gradle.kts merges this file only into
+     debug and profile variants built with
+     dart-define FLIGHT_PATH_3D_PROTOTYPE=true. Standard UAT, profile and all
+     release builds never see it. Do not add activities, intent filters or
+     permissions here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableFlutterGPU"
+            android:value="true" />
+    </application>
+</manifest>

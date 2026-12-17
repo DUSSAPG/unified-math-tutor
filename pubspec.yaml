@@ -18,13 +18,24 @@ dependencies:
   go_router: ^14.8.1
   shared_preferences: ^2.5.3
   crypto: ^3.0.6
-  lucide_icons: any
+  lucide_icons_flutter: 3.1.24
   fl_chart: ^1.1.1
   flutter_math_fork: ^0.7.4
   flutter_svg: ^2.2.3
   pdf: ^3.11.3
   printing: ^5.14.2
   package_info_plus: ^8.1.2
+
+  # Flight Path Lab 3D prototype (spike/flight-path-3d-prototype only).
+  # Same pinned flutter_scene as Cockpit Math 9691443. Requires Flutter
+  # >= 3.47: an SDK upgrade for the whole app; not for automatic merge.
+  hooks: ^2.0.2
+  vector_math: ^2.2.0
+  flutter_scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: 855a0d530be3599c1c1ad09e019701999a0e683f
+      path: packages/flutter_scene
 
   flutter_shared_models:
     path: ../../../packages/flutter_shared_models
@@ -34,6 +45,13 @@ dependencies:
 
   coachsuite_exam_engine:
     path: ../../../packages/coachsuite_exam_engine
+
+dependency_overrides:
+  scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: 855a0d530be3599c1c1ad09e019701999a0e683f
+      path: packages/scene
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +76,16 @@ flutter:
     - assets/packs/it-CH/
     - assets/config/
     - assets/lessons/
+    - assets/flight_path_3d/
+    - flutter_scene_generated/
+    - path: flutter_scene_generated/opengl_es_vulkan/
+      platforms: [android, linux, windows]
+    - path: flutter_scene_generated/metal_ios/
+      platforms: [ios]
+    - path: flutter_scene_generated/metal_desktop/
+      platforms: [macos]
+    - path: flutter_scene_generated/opengl_es/
+      platforms: [web]
     - assets/discovery_illustrations/
     - assets/ldtk/
     - assets/manim_static/

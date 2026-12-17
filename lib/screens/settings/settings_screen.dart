@@ -84,20 +84,29 @@ class _ToggleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: colors.cardSurface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.divider),
-      ),
-      child: SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        secondary: Icon(icon, color: colors.accent),
-        title: Text(title, style: TextStyle(color: colors.primaryText)),
-        subtitle: Text(subtitle, style: TextStyle(color: colors.secondaryText)),
-        value: value,
-        onChanged: onChanged,
+    // The row colour is painted by a Material, not by the Container: the
+    // SwitchListTile paints its ripple and focus highlight on the nearest
+    // Material, which must be this row, above its colour (Flutter 3.47
+    // asserts when a coloured DecoratedBox sits in between). The Container
+    // keeps only the border and padding, so the layout and border pixels
+    // are unchanged.
+    return Material(
+      color: colors.cardSurface,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colors.divider),
+        ),
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: Icon(icon, color: colors.accent),
+          title: Text(title, style: TextStyle(color: colors.primaryText)),
+          subtitle: Text(subtitle, style: TextStyle(color: colors.secondaryText)),
+          value: value,
+          onChanged: onChanged,
+        ),
       ),
     );
   }
