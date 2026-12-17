@@ -1,0 +1,152 @@
+# MI-PRODUCT-11A: Math Intelligence CI on Flutter 3.47.7.
+#
+# Layout: pubspec.yaml resolves four shared packages through
+# `path: ../../../packages/<name>`. CI therefore checks this repository out
+# to apps/edex/unified_math_tutor and the private mirror
+# DUSSAPG/quantumlab-shared-packages to packages/, with a read-only deploy
+# key (secret SHARED_PACKAGES_DEPLOY_KEY). Secrets are not given to forked
+# pull requests, so those runs cannot resolve dependencies.
+#
+# The release-isolation job signs with a throwaway keystore generated on
+# the runner; that APK is never uploaded or distributed. Real release
+# signing and the localisation approval gate stay with build_release.ps1.
+name: Flutter CI
+
+on:
+  pull_request:
+    branches: [feature/math-intelligence-v2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.47.7"
+  APP_DIR: apps/edex/unified_math_tutor
+
+jobs:
+  analyze-and-test:
+    name: Analyze and test (Flutter 3.47.7)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/edex/unified_math_tutor
+    steps:
+      - name: Check out app
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: apps/edex/unified_math_tutor
+          persist-credentials: false
+      - name: Check out shared packages (private, read-only)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: DUSSAPG/quantumlab-shared-packages
+          ssh-key: ${{ secrets.SHARED_PACKAGES_DEPLOY_KEY }}
+          path: packages
+          persist-credentials: false
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Verify Flutter and Dart versions
+        run: |
+          flutter --version
+          flutter --version --machine > "$RUNNER_TEMP/flutter.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); v=d['frameworkVersion']; print('Flutter', v, 'Dart', d['dartSdkVersion']); sys.exit(0 if v == sys.argv[2] else 1)" "$RUNNER_TEMP/flutter.json" "$FLUTTER_VERSION"
+      - name: Resolve dependencies (lockfile must not change)
+        run: |
+          flutter pub get
+          git diff --exit-code -- pubspec.lock
+          git diff --exit-code -- lib/l10n
+      - name: Excluded dependencies are absent
+        run: |
+          if grep -nE "mi_verified_tutor|flutter_secure_storage|sqlcipher" pubspec.yaml pubspec.lock; then
+            echo "Unfinished verified-tutor or security dependency found"; exit 1
+          fi
+          grep -n 'resolved-ref: "855a0d530be3599c1c1ad09e019701999a0e683f"' pubspec.lock
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test --no-pub
+
+  python-gates:
+    name: Release and localisation gate scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out app
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Gate unit tests
+        run: |
+          for t in test_l10n_approval_gate.py test_check_flutter_gpu_apk.py test_check_release_isolation.py; do
+            python3 -I -B -m unittest discover -s scripts -p "$t"
+          done
+
+  release-isolation:
+    name: Release build isolation (throwaway signing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/edex/unified_math_tutor
+    steps:
+      - name: Check out app
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: apps/edex/unified_math_tutor
+          persist-credentials: false
+      - name: Check out shared packages (private, read-only)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: DUSSAPG/quantumlab-shared-packages
+          ssh-key: ${{ secrets.SHARED_PACKAGES_DEPLOY_KEY }}
+          path: packages
+          persist-credentials: false
+      - name: Set up Java 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Throwaway signing (never distributed)
+        run: |
+          test ! -e android/key.properties
+          pw=$(openssl rand -hex 16)
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/ci-throwaway.jks" \
+            -storetype PKCS12 -alias throwaway -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass "$pw" -keypass "$pw" -dname "CN=CI throwaway, O=not for distribution"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=throwaway\nstoreFile=%s\n' \
+            "$pw" "$pw" "$RUNNER_TEMP/ci-throwaway.jks" > android/key.properties
+      - name: Build release APK (production identity, ENV=prod)
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=ENV=prod
+      - name: Remove throwaway signing
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/ci-throwaway.jks"
+      - name: Developer-only features are absent from the release build
+        run: |
+          apk=build/app/outputs/apk/release/app-release.apk
+          ls -l "$apk"
+          python3 -I -B scripts/check_release_isolation.py --expect-package com.quantumlab.mathtutor.gb "$apk"
+          python3 -I -B scripts/check_flutter_gpu_apk.py --expect absent "$apk"
+      - name: Isolated product01 identity guard rejects invalid values
+        working-directory: apps/edex/unified_math_tutor/android
+        run: |
+          test -f gradlew
+          if bash ./gradlew -q -PmiProduct01=false help > "$RUNNER_TEMP/guard.txt" 2>&1; then
+            echo "guard did not reject miProduct01=false"; exit 1
+          fi
+          grep -q "miProduct01 must be omitted or exactly true" "$RUNNER_TEMP/guard.txt"
