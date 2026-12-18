@@ -649,7 +649,9 @@ class CurrentRepositoryStateTest(unittest.TestCase):
 
     Untranslated keys are pinned to the versioned inventory in
     docs/l10n_approvals/untranslated_inventory.json (66/67/67 at LC-2: the
-    26/27/27 already missing on the target plus 40 lesson interface keys);
+    26/27/27 already missing on the target plus 40 lesson interface keys;
+    70/71/71 since MI-PRODUCT-17 with the 4 English-only Continue Learning
+    keys from MI-PRODUCT-14);
     pending drafts to the Swiss Phase 3 + LC-2R.A + LC-2R.C + LC-3.1 +
     MI-PRODUCT-09 state (568/546/470 = 1,584, matching required_keys.json), like
     EXPECTED_PENDING in test_l10n_approval_gate.py. Update both when
@@ -665,7 +667,7 @@ class CurrentRepositoryStateTest(unittest.TestCase):
         inv = self.inventory()
         self.assertEqual(inv["schema"], "l10n-untranslated-inventory/v1")
         self.assertEqual(inv["inventoryVersion"], 1)
-        self.assertEqual(inv["counts"], {"de_CH": 66, "fr_CH": 67, "it_CH": 67})
+        self.assertEqual(inv["counts"], {"de_CH": 70, "fr_CH": 71, "it_CH": 71})
         template = check_enabled_l10n.keys(REPO / "lib/l10n/app_en.arb")
         for locale in check_enabled_l10n.ENABLED:
             language = locale.split("_", 1)[0]
