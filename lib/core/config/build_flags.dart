@@ -59,6 +59,9 @@ class BuildFlags {
   }) =>
       debugMode && optInFlag && environment == 'dev';
 
+  static const bool parentAndroidLab = parentIntelligencePilot &&
+      bool.fromEnvironment('MI_PARENT_ANDROID_LAB', defaultValue: false);
+
   static bool get enableAllLocales => _enableAllLocales;
   static bool get enableUatLocales => Env.isUat && _enableAllLocales;
 }

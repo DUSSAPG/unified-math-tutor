@@ -16,6 +16,7 @@ import 'package:unified_math_tutor/dev/parent_intelligence/parent_intelligence_s
 import 'package:unified_math_tutor/dev/parent_intelligence/parent_progress.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 import 'package:unified_math_tutor/services/learner_profiles_service.dart';
+import 'package:unified_math_tutor/services/local_account_service.dart';
 import 'package:unified_math_tutor/services/local_preferences_service.dart';
 import 'package:unified_math_tutor/services/onboarding_profile_service.dart';
 import 'package:unified_math_tutor/shared/theme/app_theme.dart';
@@ -253,6 +254,18 @@ void main() {
     await t.pumpAndSettle();
     await reveal(t, find.text('Questions attempted (recorded answers): 2'));
     expect(find.textContaining('99'), findsNothing);
+  });
+  testWidgets(
+      'account notifier clears the explicit selection even if PIN grant persists',
+      (t) async {
+    await open(t);
+    await choose(t, 'Ada synthetic');
+    await t.pumpAndSettle();
+    LocalAccountService.instance.notifier.value = const AccountState.signedIn(
+        displayName: 'Synthetic adult', email: 'synthetic@example.invalid');
+    await t.pump();
+    expect(find.byKey(const Key('selectedParentLearner')), findsNothing);
+    LocalAccountService.instance.notifier.value = const AccountState.guest();
   });
   testWidgets('removing selected profile clears immediately', (t) async {
     await open(t);

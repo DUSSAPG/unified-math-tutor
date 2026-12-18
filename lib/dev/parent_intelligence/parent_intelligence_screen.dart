@@ -105,6 +105,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     controller = ParentProgressController(widget.source);
     profiles.profiles.addListener(_rosterChanged);
     profiles.activeLearnerId.addListener(_identityChanged);
+    LocalAccountService.instance.notifier.addListener(_identityChanged);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -131,6 +132,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     profiles.profiles.removeListener(_rosterChanged);
     profiles.activeLearnerId.removeListener(_identityChanged);
+    LocalAccountService.instance.notifier.removeListener(_identityChanged);
     controller.dispose();
     super.dispose();
   }
@@ -172,6 +174,8 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
               padding: const EdgeInsets.all(20),
               children: [
                 _card(context, [
+                  if (BuildFlags.parentAndroidLab)
+                    const Text('Synthetic data only · MI Parent Lab 03'),
                   Text('Developer preview · English draft',
                       style: Theme.of(context).textTheme.titleMedium),
                   const Text(

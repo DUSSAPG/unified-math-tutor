@@ -1,0 +1,12 @@
+// Applied only after the root Kotlin build guard accepts MI-PARENT-03.
+if (project.findProperty('miParent03') != 'true') {
+    throw new GradleException('MI-PARENT-03: debug settings require the isolated identity')
+}
+android {
+    sourceSets {
+        debug {
+            manifest.srcFile 'src/miParent03/AndroidManifest.xml'
+            res.srcDir 'src/miParent03/res'
+        }
+    }
+}
