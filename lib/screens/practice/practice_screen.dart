@@ -233,6 +233,9 @@ class _PracticeScreenState extends State<PracticeScreen>
   String? _sessionScope;
   bool _finishing = false;
   bool _exitDialogOpen = false;
+  // F-18R-1: set when the Exit dialog's route first builds. Until then the
+  // dialog is pushed but cannot yet be popped normally.
+  bool _exitDialogBuilt = false;
 
   bool get _isResumableMode =>
       _selectedMode == _PracticeMode.quickStart ||
@@ -630,12 +633,15 @@ class _PracticeScreenState extends State<PracticeScreen>
     // One confirmation at a time, whichever Back path asked for it.
     if (_exitDialogOpen) return;
     _exitDialogOpen = true;
+    _exitDialogBuilt = false;
     final l10n = AppLocalizations.of(context);
     final bool? confirmed;
     try {
       confirmed = await showDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        builder: (dialogContext) {
+          _exitDialogBuilt = true;
+          return AlertDialog(
           title: Text(l10n.practiceExitSessionTitle),
           content: Text(_isResumableMode
               ? l10n.practiceSaveExitBody
@@ -652,7 +658,8 @@ class _PracticeScreenState extends State<PracticeScreen>
                   : l10n.practiceExit),
             ),
           ],
-        ),
+        );
+        },
       );
     } finally {
       _exitDialogOpen = false;
@@ -788,7 +795,14 @@ class _PracticeScreenState extends State<PracticeScreen>
   /// the request continues exactly as before. Each state maps Back to the
   /// same action as its own on-screen control.
   Future<bool> _handleRouterBack() async {
-    if (!mounted || _exitDialogOpen) return false;
+    if (!mounted) return false;
+    if (_exitDialogOpen) {
+      // F-18R-1: a second Back inside the same frame arrives after the
+      // dialog was pushed but before it was built. Falling through then
+      // reaches the app-exit fallback, so consume it; once the dialog is
+      // built the root Navigator dismisses it as usual.
+      return !_exitDialogBuilt;
+    }
     // Inactive shell branches stay mounted but have tickers disabled.
     if (!TickerMode.valuesOf(context).enabled) return false;
     final route = ModalRoute.of(context);

@@ -341,6 +341,42 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets(
+      'F-18R-1: Backs inside one frame never exit; a built dialog is still '
+      'dismissed by Back', (t) async {
+    // On the Pixel `input keyevent 4 4 4` delivered two Backs 11 ms apart,
+    // before the Exit dialog's first frame, and the app closed.
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await service.saveCheckpoint(checkpoint());
+    await resumeFromHome(t);
+    await checkCurrent(t);
+    // Three Backs with no frame between them.
+    expect(await t.binding.handlePopRoute(), isTrue);
+    expect(await t.binding.handlePopRoute(), isTrue);
+    expect(await t.binding.handlePopRoute(), isTrue);
+    expect(exits, 0);
+    await settle(t);
+    expect(dialog, findsOneWidget, reason: 'one dialog, not a stack');
+    expect(engineHandlesBack, isTrue);
+    // Once built, Back dismisses it and the next Back reopens it.
+    expect(await deviceBack(t), isTrue);
+    expect(dialog, findsNothing);
+    expect(find.text(l10n.practiceNextQuestion), findsOneWidget);
+    // One Back, then a second before the next frame, then a framed third.
+    expect(await t.binding.handlePopRoute(), isTrue);
+    expect(await t.binding.handlePopRoute(), isTrue);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(await deviceBack(t), isTrue);
+    expect(dialog, findsNothing);
+    expect(await deviceBack(t), isTrue);
+    expect(dialog, findsOneWidget);
+    await tap(t, find.text(l10n.commonCancel));
+    expect(find.text(l10n.practiceNextQuestion), findsOneWidget);
+    expect(service.currentCheckpoint!.checkpointId, 'mi18.session');
+    expect(exits, 0);
+    expect(t.takeException(), isNull);
+  });
+
   test('the production app installs the claim-aware notification handler',
       () {
     final main = File('lib/main.dart').readAsStringSync();
