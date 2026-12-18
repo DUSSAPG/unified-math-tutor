@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_shared_models/question_item.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
+import '../../app/system_back_claims.dart';
 import '../../models/continue_learning_checkpoint.dart';
 import '../../models/practice_context.dart';
 import '../../models/practice_session_restoration_payload.dart';
@@ -143,8 +144,7 @@ class PracticeScreen extends StatefulWidget {
   /// .resolvePracticeSession`, never by hand-constructing a route or
   /// passing arbitrary IDs. `null` (the default) is the normal entry path
   /// every existing call site already uses; this is additive and does not
-  /// change their behaviour. Not yet wired to any live navigation — see the
-  /// Continue Learning Contract report's Home-honesty boundary.
+  /// change their behaviour. Wired through the validated Continue Learning handoff.
   ///
   /// IMPORTANT for any future integrator: restoration only runs from
   /// `initState()`. If a `PracticeScreen(resumeFrom: ...)` is built at the
@@ -230,6 +230,12 @@ class _PracticeScreenState extends State<PracticeScreen>
   // "no checkpoint owned by this session instance yet."
   String? _continueLearningCheckpointId;
   DateTime? _continueLearningStartedAtUtc;
+  String? _sessionScope;
+  bool _finishing = false;
+  bool _exitDialogOpen = false;
+  // F-18R-1: set when the Exit dialog's route first builds. Until then the
+  // dialog is pushed but cannot yet be popped normally.
+  bool _exitDialogBuilt = false;
 
   bool get _isResumableMode =>
       _selectedMode == _PracticeMode.quickStart ||
@@ -239,6 +245,8 @@ class _PracticeScreenState extends State<PracticeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ContinueLearningService.instance.updateSerial
+        .addListener(_checkSessionScope);
     MascotFuelService.instance.init();
     final resume = widget.resumeFrom;
     if (resume != null) {
@@ -310,6 +318,9 @@ class _PracticeScreenState extends State<PracticeScreen>
   /// through `ContinueLearningDestinationResolver`, which is the only place
   /// content is looked up and validated.
   void _restoreFromResolvedResume(ResolvedPracticeResume resume) {
+    final service = ContinueLearningService.instance;
+    _sessionScope = resume.learnerScopeId ?? service.currentLearnerScopeId;
+    if (_sessionScope != service.currentLearnerScopeId) return;
     _selectedMode = resume.topicId != null
         ? _PracticeMode.topicDrill
         : _PracticeMode.quickStart;
@@ -323,8 +334,8 @@ class _PracticeScreenState extends State<PracticeScreen>
       ..addAll(resume.topicIdsByQuestionId);
     _sessionTopicId = resume.topicId;
     _currentIndex = resume.currentStep;
-    _selectedOption = null;
-    _checked = false;
+    _selectedOption = resume.answerChecked ? resume.selectedIndices.last : null;
+    _checked = resume.answerChecked;
     _correctCount = 0;
     _attempts
       ..clear()
@@ -339,21 +350,21 @@ class _PracticeScreenState extends State<PracticeScreen>
 
     _continueLearningCheckpointId = resume.checkpointId;
     _continueLearningStartedAtUtc = resume.startedAtUtc;
-    final service = ContinueLearningService.instance;
     if (service.isInitialized) {
       final payload = PracticeSessionRestorationPayload(
         questionIds: [for (final q in resume.questions) q.id],
         selectedIndices: resume.selectedIndices,
+        answerChecked: resume.answerChecked,
       );
       unawaited(service.saveCheckpoint(ContinueLearningCheckpoint(
         schemaVersion: ContinueLearningCheckpoint.currentSchemaVersion,
         checkpointId: resume.checkpointId,
-        learnerScopeId: service.currentLearnerScopeId,
+        learnerScopeId: _sessionScope!,
         activityType: ContinueLearningActivityType.practiceSession,
         contentVersion: resume.stage.toLowerCase(),
         curriculumLevel: resume.stage,
         topicId: resume.topicId,
-        currentStep: resume.currentStep,
+        currentStep: resume.selectedIndices.length,
         totalSteps: resume.questions.length,
         startedAtUtc: resume.startedAtUtc,
         updatedAtUtc: DateTime.now().toUtc(),
@@ -393,10 +404,20 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   @override
   void dispose() {
+    ContinueLearningService.instance.updateSerial
+        .removeListener(_checkSessionScope);
     WidgetsBinding.instance.removeObserver(this);
     _sessionTimer?.cancel();
     NavVisibilityService.instance.show();
     super.dispose();
+  }
+
+  void _checkSessionScope() {
+    if (_sessionScope != null &&
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      _goBack();
+    }
   }
 
   @override
@@ -469,10 +490,17 @@ class _PracticeScreenState extends State<PracticeScreen>
     // scope" model: a fresh id here simply replaces whatever was stored.
     _continueLearningCheckpointId = null;
     _continueLearningStartedAtUtc = null;
+    _sessionScope = ContinueLearningService.instance.currentLearnerScopeId;
+    _finishing = false;
+    final scope = _sessionScope;
     setState(() => _isLoading = true);
     try {
       final outcome = await _loadSession(stage);
-      if (!mounted) return;
+      if (!mounted ||
+          scope != ContinueLearningService.instance.currentLearnerScopeId ||
+          scope != _sessionScope) {
+        return;
+      }
       switch (outcome) {
         case _ResolvedSessionStageUnavailable():
           setState(() {
@@ -487,10 +515,10 @@ class _PracticeScreenState extends State<PracticeScreen>
             _screenState = _ScreenState.unavailable;
           });
         case _ResolvedSessionReady(
-          :final questions,
-          :final graphs,
-          :final topicIds,
-        ):
+            :final questions,
+            :final graphs,
+            :final topicIds,
+          ):
           setState(() {
             _selectedStage = stage;
             _questions = questions;
@@ -584,6 +612,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     // session just left.
     _continueLearningCheckpointId = null;
     _continueLearningStartedAtUtc = null;
+    _sessionScope = null;
     setState(() {
       _screenState = _ScreenState.setup;
       _unavailableReason = null;
@@ -601,28 +630,53 @@ class _PracticeScreenState extends State<PracticeScreen>
   }
 
   Future<void> _confirmExitSession() async {
+    // One confirmation at a time, whichever Back path asked for it.
+    if (_exitDialogOpen) return;
+    _exitDialogOpen = true;
+    _exitDialogBuilt = false;
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.practiceExitSessionTitle),
-        content: Text(l10n.practiceExitSessionBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.practiceExit),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) _goBack();
+    final bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          _exitDialogBuilt = true;
+          return AlertDialog(
+          title: Text(l10n.practiceExitSessionTitle),
+          content: Text(_isResumableMode
+              ? l10n.practiceSaveExitBody
+              : l10n.practiceExitSessionBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(_isResumableMode
+                  ? l10n.practiceSaveExit
+                  : l10n.practiceExit),
+            ),
+          ],
+        );
+        },
+      );
+    } finally {
+      _exitDialogOpen = false;
+    }
+    if (confirmed == true && mounted) {
+      await _saveOrUpdateContinueLearningCheckpoint();
+      if (mounted) _goBack();
+    }
   }
 
   Future<void> _nextQuestion() async {
+    if (!_checked ||
+        _finishing ||
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      return;
+    }
     if (_currentIndex < _questions.length - 1) {
       setState(() {
         _currentIndex++;
@@ -650,7 +704,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     if (!_isResumableMode) return;
     if (_attempts.isEmpty) return; // no meaningful progress yet
     final service = ContinueLearningService.instance;
-    if (!service.isInitialized) return;
+    if (!service.isInitialized ||
+        _sessionScope != service.currentLearnerScopeId) {
+      return;
+    }
 
     final now = DateTime.now().toUtc();
     _continueLearningCheckpointId ??= service.generateCheckpointId();
@@ -659,16 +716,17 @@ class _PracticeScreenState extends State<PracticeScreen>
     final payload = PracticeSessionRestorationPayload(
       questionIds: [for (final q in _questions) q.id],
       selectedIndices: [for (final a in _attempts) a.selectedIndex],
+      answerChecked: _checked,
     );
     final checkpoint = ContinueLearningCheckpoint(
       schemaVersion: ContinueLearningCheckpoint.currentSchemaVersion,
       checkpointId: _continueLearningCheckpointId!,
-      learnerScopeId: service.currentLearnerScopeId,
+      learnerScopeId: _sessionScope!,
       activityType: ContinueLearningActivityType.practiceSession,
       contentVersion: _selectedStage.toLowerCase(),
       curriculumLevel: _selectedStage,
-      topicId: widget.selectedTopicId,
-      currentStep: _currentIndex,
+      topicId: _sessionTopicId,
+      currentStep: _attempts.length,
       totalSteps: _questions.length,
       startedAtUtc: _continueLearningStartedAtUtc!,
       updatedAtUtc: now,
@@ -683,14 +741,27 @@ class _PracticeScreenState extends State<PracticeScreen>
   }
 
   Future<void> _finishSession() async {
+    if (_finishing ||
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      return;
+    }
+    _finishing = true;
     _sessionTimer?.cancel();
     PracticeContextService.instance.clear();
     NavVisibilityService.instance.show();
     await SessionHistoryService.instance.add(PracticeSessionResult(
+      sessionId: _continueLearningCheckpointId,
+      learnerScopeId: _sessionScope,
       stage: _selectedStage,
       completedAt: DateTime.now(),
       questions: List.unmodifiable(_attempts),
     ));
+    if (!mounted ||
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      return;
+    }
     await StreakService.instance.recordSessionCompletion();
     await MascotFuelService.instance.addFuel(5);
     final completedCheckpointId = _continueLearningCheckpointId;
@@ -713,8 +784,65 @@ class _PracticeScreenState extends State<PracticeScreen>
     return l10n.practiceModeExamSimulatorSubFor(_examChoiceLabel(l10n, exam));
   }
 
+  /// F-16-1: Android system Back reaches the app as a Router back-button
+  /// request, not as a Navigator pop. Practice is the only page of its
+  /// shell-branch Navigator, so go_router's popRoute() skips that Navigator
+  /// (it cannot pop) and asks the root Navigator, which holds only the shell
+  /// and cannot pop either — the app exits and the PopScopes in
+  /// [_buildScreen] are never consulted. This handler is registered with the
+  /// Router (see [_RouterBackGuard]) and answers first, but only when this
+  /// screen is what the learner is looking at; otherwise it returns false and
+  /// the request continues exactly as before. Each state maps Back to the
+  /// same action as its own on-screen control.
+  Future<bool> _handleRouterBack() async {
+    if (!mounted) return false;
+    if (_exitDialogOpen) {
+      // F-18R-1: a second Back inside the same frame arrives after the
+      // dialog was pushed but before it was built. Falling through then
+      // reaches the app-exit fallback, so consume it; once the dialog is
+      // built the root Navigator dismisses it as usual.
+      return !_exitDialogBuilt;
+    }
+    // Inactive shell branches stay mounted but have tickers disabled.
+    if (!TickerMode.valuesOf(context).enabled) return false;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return false;
+    // A dialog, sheet or page above the shell is popped normally.
+    if (Navigator.of(context, rootNavigator: true).canPop()) return false;
+    switch (_screenState) {
+      case _ScreenState.session:
+        unawaited(_confirmExitSession());
+        return true;
+      case _ScreenState.summary:
+      case _ScreenState.unavailable:
+        _goBack();
+        return true;
+      case _ScreenState.setup:
+        final hubTopicId = widget.returnToHubTopicId;
+        if (hubTopicId == null) return false;
+        context.go('/topics/hub', extra: {'topicId': hubTopicId});
+        return true;
+    }
+  }
+
+  /// Whether [_handleRouterBack] would act in the current state, so system
+  /// Back must keep reaching Flutter (F-18-1, see [SystemBackClaims]).
+  bool get _claimsSystemBack => switch (_screenState) {
+        _ScreenState.session ||
+        _ScreenState.summary ||
+        _ScreenState.unavailable =>
+          true,
+        _ScreenState.setup => widget.returnToHubTopicId != null,
+      };
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _RouterBackGuard(
+        onBack: _handleRouterBack,
+        claimsBack: _claimsSystemBack,
+        child: _buildScreen(context),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final stages = PackRegistryService.practiceStages;
     final effectiveStage = stages.isEmpty
@@ -797,6 +925,12 @@ class _PracticeScreenState extends State<PracticeScreen>
           checked: _checked,
           onOptionSelected: (i) => setState(() => _selectedOption = i),
           onCheck: () async {
+            if (_checked ||
+                _selectedOption == null ||
+                _sessionScope !=
+                    ContinueLearningService.instance.currentLearnerScopeId) {
+              return;
+            }
             final correct =
                 _selectedOption == _questions[_currentIndex].correctIndex;
             setState(() {
@@ -813,6 +947,11 @@ class _PracticeScreenState extends State<PracticeScreen>
                 explanation: _questions[_currentIndex].explanation,
               ));
             });
+            await _saveOrUpdateContinueLearningCheckpoint();
+            if (_sessionScope !=
+                ContinueLearningService.instance.currentLearnerScopeId) {
+              return;
+            }
             if (correct) {
               await MascotFuelService.instance.addFuel(4);
               await MascotFuelService.instance.incrementDailyMission();
@@ -873,6 +1012,81 @@ class _PracticeScreenState extends State<PracticeScreen>
       child: setupView,
     );
   }
+}
+
+// ─── Router Back guard (F-16-1) ───────────────────────────────────────────────
+
+/// Registers [onBack] with the enclosing Router's back-button dispatcher, the
+/// same mechanism as [BackButtonListener], but inert when there is no Router
+/// (screens pumped under a plain [MaterialApp] in tests keep relying on their
+/// PopScopes). [onBack] returning false lets the request continue to the
+/// router's normal pop handling.
+///
+/// While [claimsBack] is true and this branch is visible, it also claims
+/// system Back through [SystemBackClaims] so Android keeps delivering Back to
+/// Flutter instead of finishing the Activity (F-18-1).
+class _RouterBackGuard extends StatefulWidget {
+  final Future<bool> Function() onBack;
+  final bool claimsBack;
+  final Widget child;
+
+  const _RouterBackGuard({
+    required this.onBack,
+    required this.claimsBack,
+    required this.child,
+  });
+
+  @override
+  State<_RouterBackGuard> createState() => _RouterBackGuardState();
+}
+
+class _RouterBackGuardState extends State<_RouterBackGuard> {
+  BackButtonDispatcher? _parent;
+  ChildBackButtonDispatcher? _dispatcher;
+
+  Future<bool> _invoke() => widget.onBack();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final parent = Router.maybeOf(context)?.backButtonDispatcher;
+    if (!identical(parent, _parent)) {
+      _dispatcher?.removeCallback(_invoke);
+      _dispatcher = null;
+      _parent = parent;
+      if (parent != null) {
+        _dispatcher = parent.createChildBackButtonDispatcher()
+          ..addCallback(_invoke)
+          ..takePriority();
+      }
+    }
+    _updateClaim();
+  }
+
+  @override
+  void didUpdateWidget(covariant _RouterBackGuard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateClaim();
+  }
+
+  // Inactive shell branches stay mounted with tickers disabled; TickerMode
+  // is a dependency, so switching tabs re-runs didChangeDependencies.
+  void _updateClaim() => SystemBackClaims.setClaim(
+        this,
+        _dispatcher != null &&
+            widget.claimsBack &&
+            TickerMode.valuesOf(context).enabled,
+      );
+
+  @override
+  void dispose() {
+    _dispatcher?.removeCallback(_invoke);
+    SystemBackClaims.setClaim(this, false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 // ─── Setup View ───────────────────────────────────────────────────────────────

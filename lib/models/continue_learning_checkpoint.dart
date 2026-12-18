@@ -87,7 +87,8 @@ class ContinueLearningCheckpoint {
 
   /// The step to resume into next. Truthful and recoverable — for the
   /// practice-session adapter this is the index of the next unanswered
-  /// question.
+  /// question. With answerChecked in the practice payload, feedback for the
+  /// preceding question is still visible; this count still includes that answer.
   final int currentStep;
 
   /// The real total step count for this activity instance. Never a guess;

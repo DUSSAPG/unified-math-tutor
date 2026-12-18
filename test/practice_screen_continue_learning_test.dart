@@ -163,7 +163,7 @@ void main() {
     // not abandonment.
     await tester.tap(find.text(l10n.practiceExit));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, l10n.practiceExit));
+    await tester.tap(find.widgetWithText(FilledButton, l10n.practiceSaveExit));
     await _pumpUntil(
       tester,
       () => find.text(l10n.practiceStartButton).evaluate().isNotEmpty,

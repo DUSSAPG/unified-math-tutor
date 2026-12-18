@@ -5603,5 +5603,13 @@
   "lessonTypedNoLetterNeeded": "Type the number on its own, without a letter or an equals sign, for example −3.",
   "@lessonTypedNoLetterNeeded": {
     "description": "Error under a signed answer field that asks for a value when the answer starts with a letter and an equals sign; the answer is not marked (LC-3.2 preparation, E-2). The minus sign is U+2212."
-  }
+  },
+  "homeResumeAction": "Resume",
+  "@homeResumeAction": {},
+  "homeResumeUnavailable": "This saved session cannot be resumed. No new session was started.",
+  "@homeResumeUnavailable": {},
+  "practiceSaveExit": "Save & Exit",
+  "@practiceSaveExit": {},
+  "practiceSaveExitBody": "Your checked answers will be saved. You can resume this practice session from Home.",
+  "@practiceSaveExitBody": {}
 }

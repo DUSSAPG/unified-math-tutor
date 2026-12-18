@@ -4,6 +4,9 @@ import 'package:unified_math_tutor/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/continue_learning_summary.dart';
+import '../../models/continue_learning_resume_outcome.dart';
+import '../../services/continue_learning_destination_resolver.dart';
+import '../../services/topic_catalog_service.dart';
 import '../../shared/continue_learning_progress.dart';
 import '../../shared/responsive/app_breakpoints.dart';
 import '../../shared/subtitle_fields.dart';
@@ -12,7 +15,6 @@ import '../../shared/theme/app_theme.dart';
 import '../../services/canonical_identity_resolver.dart';
 import '../../services/compact_landscape_nav_preference_service.dart';
 import '../../services/continue_learning_service.dart';
-import '../../services/curriculum_service.dart';
 import '../../services/greeting_service.dart';
 import '../../services/learner_profiles_service.dart';
 import '../../services/local_preferences_service.dart';
@@ -634,7 +636,7 @@ class _HomeContentState extends State<_HomeContent> {
             // 2. Continue Learning
             SectionLabel(text: l10n.homeSectionContinueLearning),
             const SizedBox(height: AppSpacing.sm),
-            const _ContinueLearningCard(),
+            const ContinueLearningCard(),
             const SizedBox(height: AppSpacing.sm),
 
             // 3. Primary CTA
@@ -1332,105 +1334,107 @@ class _ThemeQuickToggle extends StatelessWidget {
 
 // ─── 2. Continue Learning card ────────────────────────────────────────────────
 
-class _ContinueLearningCard extends StatelessWidget {
-  const _ContinueLearningCard();
+class ContinueLearningCard extends StatefulWidget {
+  const ContinueLearningCard({super.key});
+  @override
+  State<ContinueLearningCard> createState() => _ContinueLearningCardState();
+}
+
+class _ContinueLearningCardState extends State<ContinueLearningCard> {
+  Object? _checkpoint;
+  int _serial = -1;
+  Locale? _locale;
+  Future<ResolvedPracticeResume?>? _validation;
+  Future<TopicDisplay>? _topic;
+  bool _busy = false;
+
+  Future<void> _resume() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final service = ContinueLearningService.instance;
+    final outcome = await service.attemptResumePracticeSession();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (outcome is ContinueLearningResumeAvailable &&
+        outcome.resume.learnerScopeId == service.currentLearnerScopeId &&
+        outcome.resume.checkpointId ==
+            service.currentCheckpoint?.checkpointId) {
+      context.go('/practice', extra: outcome.resume);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).homeResumeUnavailable)));
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final content = {
-      'ks2': (l10n.homeContinueKs2Topic, l10n.homeContinueKs2Subtopic),
-      'ks3': (l10n.homeContinueKs3Topic, l10n.homeContinueKs3Subtopic),
-      'ks4': (l10n.homeContinueKs4Topic, l10n.homeContinueKs4Subtopic),
-      'ks5': (l10n.homeContinueKs5Topic, l10n.homeContinueKs5Subtopic),
-    };
-    return ValueListenableBuilder<String>(
-      valueListenable: CurriculumService.instance.notifier,
-      builder: (context, curriculum, _) {
-        final (topic, subtopic) = content[curriculum] ?? content['ks2']!;
-        final colors = context.appColors;
-        return Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => context.go('/practice'),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [colors.elevatedSurface, colors.cardSurface],
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: ContinueLearningService.instance.updateSerial,
+        builder: (context, serial, _) {
+          final service = ContinueLearningService.instance;
+          final checkpoint = service.currentCheckpoint;
+          final locale = Localizations.localeOf(context);
+          if (!identical(_checkpoint, checkpoint) ||
+              _serial != serial ||
+              _locale != locale) {
+            _checkpoint = checkpoint;
+            _serial = serial;
+            _locale = locale;
+            _validation =
+                checkpoint == null ? null : service.previewPracticeResume();
+            _topic = checkpoint?.topicId == null
+                ? null
+                : TopicCatalogService().byId(checkpoint!.topicId!, locale);
+          }
+          final colors = context.appColors;
+          final l10n = AppLocalizations.of(context);
+          return Container(
+            decoration: BoxDecoration(
+                color: colors.cardSurface,
+                borderRadius: BorderRadius.circular(16)),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (checkpoint != null)
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  topic,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: colors.primaryText,
-                                      ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  subtopic,
-                                  style: TextStyle(
-                                    color: colors.secondaryText,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: colors.primaryAction,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.arrow_forward_rounded,
-                              color: colors.onPrimaryAction,
-                              size: 22,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: FutureBuilder<TopicDisplay>(
+                          key: ValueKey(
+                              '${checkpoint.learnerScopeId}:${checkpoint.topicId}:$locale'),
+                          future: _topic,
+                          builder: (context, topic) => Text(
+                              '${checkpoint.curriculumLevel.toUpperCase()} · ${topic.data?.title ?? l10n.navPractice}',
+                              key: const ValueKey('homeContinueTopicStage'),
+                              style: Theme.of(context).textTheme.titleLarge)),
                     ),
-                    // MI-PRODUCT-09 (OB-4): real session progress or a
-                    // truthful empty state; never a fixed value.
-                    ValueListenableBuilder<int>(
-                      valueListenable:
-                          ContinueLearningService.instance.updateSerial,
-                      builder: (context, _, __) =>
-                          _ContinueLearningProgressRow(colors: colors),
+                  _ContinueLearningProgressRow(colors: colors),
+                  if (checkpoint != null)
+                    FutureBuilder<ResolvedPracticeResume?>(
+                      future: _validation,
+                      builder: (context, result) {
+                        if (result.connectionState != ConnectionState.done) {
+                          return Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Text(l10n.loading));
+                        }
+                        if (result.data == null) {
+                          return Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Text(l10n.homeResumeUnavailable));
+                        }
+                        return Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: FilledButton(
+                                key: const ValueKey('homeResumeAction'),
+                                onPressed: _busy ? null : _resume,
+                                child: Text(_busy
+                                    ? l10n.loading
+                                    : l10n.homeResumeAction)));
+                      },
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+                ]),
+          );
+        },
+      );
 }
 
 /// MI-PRODUCT-09 (OB-4). Shows the current learner's in-progress Practice
@@ -1449,8 +1453,8 @@ class _ContinueLearningProgressRow extends StatelessWidget {
     final progress =
         ContinueLearningProgress.fromSummary(service.currentSummary);
     final textStyle = TextStyle(color: colors.secondaryText, fontSize: 13);
-    const textPadding = EdgeInsets.fromLTRB(
-        AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm);
+    const textPadding =
+        EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm);
 
     if (progress != null) {
       return Column(
