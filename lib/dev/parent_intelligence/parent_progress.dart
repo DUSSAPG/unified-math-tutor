@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +16,7 @@ class ParentProgressSnapshot {
     this.answered = 0,
     this.correct = 0,
     this.topics = const [],
+    this.topicStages = const {},
     this.days = const {},
     this.unfinished,
     this.incompleteRecords = false,
@@ -25,6 +27,10 @@ class ParentProgressSnapshot {
   final int answered;
   final int correct;
   final List<String> topics;
+
+  /// Canonical topic -> stages supported by current-version scoped lesson records.
+  /// No mastery, objective coverage or inferred need is represented.
+  final Map<String, List<String>> topicStages;
 
   /// UTC date -> [recorded answers, recorded correct answers]. No ability trend.
   final Map<String, List<int>> days;
@@ -42,11 +48,24 @@ class LocalParentProgressSource implements ParentProgressSource {
     final prefs = await SharedPreferences.getInstance();
     final index = await LessonCatalogService.instance.index();
     final scope = LearnerScopeId.learnerProfile(learnerId).value;
+    final versions = <String, int>{};
+    for (final entry in index) {
+      try {
+        final lesson = await LessonCatalogService.instance
+            .load(entry.lessonId, const Locale('en', 'GB'));
+        versions[entry.lessonId] = lesson.contentVersion;
+      } catch (_) {
+        // An unavailable lesson may not create a guide association. Existing
+        // read-only count projection still follows its established contract.
+      }
+    }
     return projectParentProgress(
       learnerId: learnerId,
       records: prefs.getStringList('lesson_evidence_v1_$scope') ?? const [],
       checkpoint: prefs.getString('continue_learning_checkpoint_v1_$scope'),
       lessonTopics: {for (final entry in index) entry.lessonId: entry.topicId},
+      lessonStages: {for (final entry in index) entry.lessonId: entry.stage},
+      lessonVersions: versions,
     );
   }
 }
@@ -68,6 +87,8 @@ ParentProgressSnapshot projectParentProgress({
   required List<String> records,
   required String? checkpoint,
   required Map<String, String> lessonTopics,
+  Map<String, String> lessonStages = const {},
+  Map<String, int> lessonVersions = const {},
 }) {
   if (learnerId.trim().isEmpty) throw const FormatException('Missing learner');
   final scope = LearnerScopeId.learnerProfile(learnerId).value;
@@ -154,9 +175,19 @@ ParentProgressSnapshot projectParentProgress({
       DateTime.parse(b['timestamp'] as String)
           .compareTo(DateTime.parse(a['timestamp'] as String)));
   final topics = <String>{};
+  final topicStages = <String, Set<String>>{};
   for (final record in recent) {
     final label = _topicNames[lessonTopics[record['lessonId']]];
     if (label != null) topics.add(label);
+    final id = record['lessonId'];
+    final topicId = lessonTopics[id];
+    final stage = lessonStages[id];
+    if (topicId != null &&
+        _topicNames.containsKey(topicId) &&
+        const {'KS2', 'KS3', 'KS4', 'KS5'}.contains(stage) &&
+        lessonVersions[id] == record['contentVersion']) {
+      topicStages.putIfAbsent(topicId, () => <String>{}).add(stage!);
+    }
   }
   final days = <String, List<int>>{};
   for (final record in answers.values) {
@@ -188,6 +219,8 @@ ParentProgressSnapshot projectParentProgress({
     answered: answers.length,
     correct: answers.values.where((a) => a['result'] == 'correct').length,
     topics: List.unmodifiable(topics),
+    topicStages: Map.unmodifiable(topicStages.map(
+        (k, v) => MapEntry(k, List<String>.unmodifiable(v.toList()..sort())))),
     days: Map.unmodifiable(days),
     unfinished: unfinished,
     incompleteRecords: incomplete,

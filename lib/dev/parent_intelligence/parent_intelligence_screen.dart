@@ -14,6 +14,8 @@ import '../../widgets/settings/parent_gate.dart';
 import '../../widgets/shared/route_link_card.dart';
 import 'parent_content.dart';
 import 'parent_progress.dart';
+import 'parent_maths_help_catalog.dart';
+import 'parent_maths_help_view.dart';
 
 const parentIntelligenceLocation = '/dev/parent-intelligence';
 
@@ -98,6 +100,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
   late final ParentProgressController controller;
   final profiles = LearnerProfilesService.instance;
   int section = 0;
+  String? _helpId;
 
   @override
   void initState() {
@@ -118,6 +121,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
 
   void _identityChanged() {
     section = 0;
+    _helpId = null;
     unawaited(controller.select(null));
   }
 
@@ -199,6 +203,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                   ],
                   onChanged: (id) {
                     section = 0;
+                    _helpId = null;
                     unawaited(controller.select(id));
                   },
                 ),
@@ -213,7 +218,8 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                   for (final entry in [
                     (0, "My Child’s Progress"),
                     (1, 'Coach My Child'),
-                    (2, 'Maths at Home')
+                    (2, 'Maths at Home'),
+                    (3, 'Maths Help')
                   ])
                     OutlinedButton(
                       onPressed: () => setState(() => section = entry.$1),
@@ -232,8 +238,14 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
                   ..._progress(context)
                 else if (section == 1)
                   ..._coaching(context)
+                else if (section == 2)
+                  ..._activities(context)
                 else
-                  ..._activities(context),
+                  ParentMathsHelpView(
+                    key: ValueKey('help:${controller.learnerId}:$_helpId'),
+                    initialId: _helpId,
+                    onSelected: (id) => setState(() => _helpId = id),
+                  ),
               ],
             )),
           );
@@ -311,6 +323,19 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
             'These are observations, not a mastery score, curriculum coverage '
             'or a diagnosis. Different questions and assistance are not comparable attainment measures.'),
       ]),
+      for (final guide in parentMathsHelp.where(
+          (g) => data.topicStages[g.topicId]?.contains(g.stageId) ?? false))
+        OutlinedButton(
+          key: ValueKey('parentHelpLink:${guide.topicId}'),
+          onPressed: () => setState(() {
+            section = 3;
+            _helpId = guide.id;
+          }),
+          child: Text('Optional refresher: ${guide.title} (${guide.stageId})'),
+        ),
+      const Text(
+          'A topic link reflects a scoped, current-version lesson record only. '
+          'It does not establish mastery, a weakness or the need for this refresher.'),
       TextButton.icon(
           onPressed: () => controller.select(controller.learnerId),
           icon: const Icon(Icons.refresh),
