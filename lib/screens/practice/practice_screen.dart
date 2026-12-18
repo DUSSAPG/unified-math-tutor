@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_shared_models/question_item.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
+import '../../app/system_back_claims.dart';
 import '../../models/continue_learning_checkpoint.dart';
 import '../../models/practice_context.dart';
 import '../../models/practice_session_restoration_payload.dart';
@@ -810,9 +811,20 @@ class _PracticeScreenState extends State<PracticeScreen>
     }
   }
 
+  /// Whether [_handleRouterBack] would act in the current state, so system
+  /// Back must keep reaching Flutter (F-18-1, see [SystemBackClaims]).
+  bool get _claimsSystemBack => switch (_screenState) {
+        _ScreenState.session ||
+        _ScreenState.summary ||
+        _ScreenState.unavailable =>
+          true,
+        _ScreenState.setup => widget.returnToHubTopicId != null,
+      };
+
   @override
   Widget build(BuildContext context) => _RouterBackGuard(
         onBack: _handleRouterBack,
+        claimsBack: _claimsSystemBack,
         child: _buildScreen(context),
       );
 
@@ -995,11 +1007,20 @@ class _PracticeScreenState extends State<PracticeScreen>
 /// (screens pumped under a plain [MaterialApp] in tests keep relying on their
 /// PopScopes). [onBack] returning false lets the request continue to the
 /// router's normal pop handling.
+///
+/// While [claimsBack] is true and this branch is visible, it also claims
+/// system Back through [SystemBackClaims] so Android keeps delivering Back to
+/// Flutter instead of finishing the Activity (F-18-1).
 class _RouterBackGuard extends StatefulWidget {
   final Future<bool> Function() onBack;
+  final bool claimsBack;
   final Widget child;
 
-  const _RouterBackGuard({required this.onBack, required this.child});
+  const _RouterBackGuard({
+    required this.onBack,
+    required this.claimsBack,
+    required this.child,
+  });
 
   @override
   State<_RouterBackGuard> createState() => _RouterBackGuardState();
@@ -1015,19 +1036,38 @@ class _RouterBackGuardState extends State<_RouterBackGuard> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final parent = Router.maybeOf(context)?.backButtonDispatcher;
-    if (identical(parent, _parent)) return;
-    _dispatcher?.removeCallback(_invoke);
-    _dispatcher = null;
-    _parent = parent;
-    if (parent == null) return;
-    _dispatcher = parent.createChildBackButtonDispatcher()
-      ..addCallback(_invoke)
-      ..takePriority();
+    if (!identical(parent, _parent)) {
+      _dispatcher?.removeCallback(_invoke);
+      _dispatcher = null;
+      _parent = parent;
+      if (parent != null) {
+        _dispatcher = parent.createChildBackButtonDispatcher()
+          ..addCallback(_invoke)
+          ..takePriority();
+      }
+    }
+    _updateClaim();
   }
+
+  @override
+  void didUpdateWidget(covariant _RouterBackGuard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateClaim();
+  }
+
+  // Inactive shell branches stay mounted with tickers disabled; TickerMode
+  // is a dependency, so switching tabs re-runs didChangeDependencies.
+  void _updateClaim() => SystemBackClaims.setClaim(
+        this,
+        _dispatcher != null &&
+            widget.claimsBack &&
+            TickerMode.valuesOf(context).enabled,
+      );
 
   @override
   void dispose() {
     _dispatcher?.removeCallback(_invoke);
+    SystemBackClaims.setClaim(this, false);
     super.dispose();
   }
 
