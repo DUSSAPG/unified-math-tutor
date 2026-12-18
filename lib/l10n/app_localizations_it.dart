@@ -6628,6 +6628,20 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get lessonTypedNoLetterNeeded =>
       'Type the number on its own, without a letter or an equals sign, for example −3.';
+
+  @override
+  String get homeResumeAction => 'Resume';
+
+  @override
+  String get homeResumeUnavailable =>
+      'This saved session cannot be resumed. No new session was started.';
+
+  @override
+  String get practiceSaveExit => 'Save & Exit';
+
+  @override
+  String get practiceSaveExitBody =>
+      'Your checked answers will be saved. You can resume this practice session from Home.';
 }
 
 /// The translations for Italian, as used in Switzerland (`it_CH`).

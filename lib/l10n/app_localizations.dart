@@ -10967,6 +10967,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type the number on its own, without a letter or an equals sign, for example −3.'**
   String get lessonTypedNoLetterNeeded;
+
+  /// No description provided for @homeResumeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get homeResumeAction;
+
+  /// No description provided for @homeResumeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved session cannot be resumed. No new session was started.'**
+  String get homeResumeUnavailable;
+
+  /// No description provided for @practiceSaveExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Exit'**
+  String get practiceSaveExit;
+
+  /// No description provided for @practiceSaveExitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your checked answers will be saved. You can resume this practice session from Home.'**
+  String get practiceSaveExitBody;
 }
 
 class _AppLocalizationsDelegate

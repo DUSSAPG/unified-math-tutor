@@ -18,14 +18,19 @@ class PracticeSessionRestorationPayload {
   const PracticeSessionRestorationPayload({
     required this.questionIds,
     required this.selectedIndices,
+    this.answerChecked = false,
   });
 
   final List<String> questionIds;
   final List<int> selectedIndices;
 
+  /// True while the last checked answer is showing feedback. Legacy defaults false.
+  final bool answerChecked;
+
   Map<String, Object?> toJson() => {
         'questionIds': questionIds,
         'selectedIndices': selectedIndices,
+        if (answerChecked) 'answerChecked': true,
       };
 
   /// Strict decode — `null` for anything malformed, matching
@@ -35,6 +40,8 @@ class PracticeSessionRestorationPayload {
     try {
       final rawIds = json['questionIds'];
       final rawIndices = json['selectedIndices'];
+      final checked = json['answerChecked'] ?? false;
+      if (checked is! bool) return null;
       if (rawIds is! List || rawIndices is! List) return null;
       if (rawIds.isEmpty) return null;
       if (rawIndices.length > rawIds.length) return null;
@@ -44,6 +51,8 @@ class PracticeSessionRestorationPayload {
         if (value is! String || value.isEmpty) return null;
         questionIds.add(value);
       }
+      if (questionIds.toSet().length != questionIds.length) return null;
+      if (checked && rawIndices.isEmpty) return null;
       final selectedIndices = <int>[];
       for (final value in rawIndices) {
         if (value is! int || value < 0) return null;
@@ -52,6 +61,7 @@ class PracticeSessionRestorationPayload {
       return PracticeSessionRestorationPayload(
         questionIds: questionIds,
         selectedIndices: selectedIndices,
+        answerChecked: checked,
       );
     } catch (_) {
       return null;

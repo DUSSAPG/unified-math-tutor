@@ -7,6 +7,7 @@ import 'package:unified_math_tutor/models/continue_learning_checkpoint.dart';
 import 'package:unified_math_tutor/models/practice_session_restoration_payload.dart';
 import 'package:unified_math_tutor/screens/practice/practice_screen.dart';
 import 'package:unified_math_tutor/services/continue_learning_destination_resolver.dart';
+import 'package:unified_math_tutor/services/continue_learning_service.dart';
 import 'package:unified_math_tutor/services/curriculum_service.dart';
 import 'package:unified_math_tutor/services/local_preferences_service.dart';
 import 'package:unified_math_tutor/services/mascot_fuel_service.dart';
@@ -104,7 +105,8 @@ void main() {
         ContinueLearningCheckpoint(
           schemaVersion: ContinueLearningCheckpoint.currentSchemaVersion,
           checkpointId: 'real',
-          learnerScopeId: 'test',
+          learnerScopeId:
+              ContinueLearningService.instance.currentLearnerScopeId,
           activityType: ContinueLearningActivityType.practiceSession,
           contentVersion: 'ks2',
           curriculumLevel: 'KS2',

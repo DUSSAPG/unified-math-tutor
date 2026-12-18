@@ -123,7 +123,8 @@ void main() {
     for (final stage in ['ks2', 'ks3']) {
       final label = stage.toUpperCase();
 
-      test('restart with saved $label: the service reports $label and '
+      test(
+          'restart with saved $label: the service reports $label and '
           'writes nothing', () async {
         await _restartWith({_stageKey: stage, 'learning_streak_days': 4});
         expect(_curriculum.current, stage);
@@ -158,36 +159,41 @@ void main() {
 
       testWidgets('Practice setup preselects saved $label', (tester) async {
         await tester.runAsync(() => _restartWith({_stageKey: stage}));
-        await tester.pumpWidget(_localized(const Scaffold(body: PracticeScreen())));
+        await tester
+            .pumpWidget(_localized(const Scaffold(body: PracticeScreen())));
         await tester.pump();
-        expect(
-            tester.getSemantics(find.byKey(Key('practiceStageChip-$label'))),
+        expect(tester.getSemantics(find.byKey(Key('practiceStageChip-$label'))),
             isSemantics(isSelected: true));
         final other = label == 'KS2' ? 'KS3' : 'KS2';
-        expect(
-            tester.getSemantics(find.byKey(Key('practiceStageChip-$other'))),
+        expect(tester.getSemantics(find.byKey(Key('practiceStageChip-$other'))),
             isSemantics(isSelected: false));
       });
     }
 
-    testWidgets('Home Continue Learning follows the saved stage',
+    testWidgets('Home never invents a saved session from the global stage',
         (tester) async {
       await tester.runAsync(() => _restartWith({_stageKey: 'ks3'}));
       await StreakService.instance.init();
       await MascotFuelService.instance.init();
-      await tester.pumpWidget(_localized(const Scaffold(body: HomeTabContent())));
+      await tester
+          .pumpWidget(_localized(const Scaffold(body: HomeTabContent())));
       await tester.pumpAndSettle();
-      expect(find.text('Solving equations'), findsOneWidget); // KS3 subtopic
-      expect(find.text('Equivalent fractions'), findsNothing); // KS2 subtopic
+      expect(find.text('Solving equations'), findsNothing);
+      expect(find.text('Equivalent fractions'), findsNothing);
+      expect(find.byKey(const ValueKey('homeResumeAction')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('homeContinueTopicStage')), findsNothing);
     });
 
-    testWidgets('a stage change in Curriculum Settings is saved and shown on '
+    testWidgets(
+        'a stage change in Curriculum Settings is saved and shown on '
         'Profile, and survives a restart', (tester) async {
       await tester.runAsync(() => _restartWith({_stageKey: 'ks3'}));
       await _openProfile(tester);
       await tester.tap(_curriculumTile);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('curriculumSettingsStage-KS2')));
+      await tester
+          .tap(find.byKey(const ValueKey('curriculumSettingsStage-KS2')));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pumpAndSettle();
@@ -245,9 +251,12 @@ void main() {
     });
 
     test('single field, with and without a stray separator', () {
-      expect(joinSubtitleFields(const ['10 minutes to go']), '10 minutes to go');
-      expect(joinSubtitleFields(const ['· 10 minutes to go']), '10 minutes to go');
-      expect(joinSubtitleFields(const ['10 minutes to go ·']), '10 minutes to go');
+      expect(
+          joinSubtitleFields(const ['10 minutes to go']), '10 minutes to go');
+      expect(
+          joinSubtitleFields(const ['· 10 minutes to go']), '10 minutes to go');
+      expect(
+          joinSubtitleFields(const ['10 minutes to go ·']), '10 minutes to go');
       expect(joinSubtitleFields(const [null, '· 10 minutes to go', '']),
           '10 minutes to go');
     });
@@ -291,7 +300,8 @@ void main() {
       await StreakService.instance.init();
       await MascotFuelService.instance.init();
       MascotFuelService.instance.dailyMissionProgress.value = mission;
-      await tester.pumpWidget(_localized(const Scaffold(body: HomeTabContent())));
+      await tester
+          .pumpWidget(_localized(const Scaffold(body: HomeTabContent())));
       await tester.pumpAndSettle();
     }
 
@@ -299,9 +309,11 @@ void main() {
       testWidgets('daily mission card, $mission of 5 done', (tester) async {
         final handle = tester.ensureSemantics();
         await pumpHome(tester, mission: mission);
-        final node = tester.getSemantics(find.text('Captain Number needs fuel!'));
+        final node =
+            tester.getSemantics(find.text('Captain Number needs fuel!'));
         expect(node.label, startsWith('Captain Number needs fuel!'));
-        expect(node.label, contains("Solve 5 questions to power today's mission."));
+        expect(node.label,
+            contains("Solve 5 questions to power today's mission."));
         expect(node.label, contains('$mission / 5 completed'));
         expect(node.label, isNot(contains('$mission/5')),
             reason: 'the visible "n/5" is replaced by its spoken form');
@@ -314,8 +326,7 @@ void main() {
       });
     }
 
-    testWidgets('the two fuel bars add no bare number node',
-        (tester) async {
+    testWidgets('the two fuel bars add no bare number node', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpHome(tester, mission: 3);
       // Scope: the mission card and the mascot fuel card (OB-3). Other Home
@@ -328,8 +339,7 @@ void main() {
       final bars = [
         ...find
             .descendant(
-                of: missionCard,
-                matching: find.byType(LinearProgressIndicator))
+                of: missionCard, matching: find.byType(LinearProgressIndicator))
             .evaluate(),
         ...find
             .descendant(

@@ -143,8 +143,7 @@ class PracticeScreen extends StatefulWidget {
   /// .resolvePracticeSession`, never by hand-constructing a route or
   /// passing arbitrary IDs. `null` (the default) is the normal entry path
   /// every existing call site already uses; this is additive and does not
-  /// change their behaviour. Not yet wired to any live navigation — see the
-  /// Continue Learning Contract report's Home-honesty boundary.
+  /// change their behaviour. Wired through the validated Continue Learning handoff.
   ///
   /// IMPORTANT for any future integrator: restoration only runs from
   /// `initState()`. If a `PracticeScreen(resumeFrom: ...)` is built at the
@@ -230,6 +229,8 @@ class _PracticeScreenState extends State<PracticeScreen>
   // "no checkpoint owned by this session instance yet."
   String? _continueLearningCheckpointId;
   DateTime? _continueLearningStartedAtUtc;
+  String? _sessionScope;
+  bool _finishing = false;
 
   bool get _isResumableMode =>
       _selectedMode == _PracticeMode.quickStart ||
@@ -239,6 +240,8 @@ class _PracticeScreenState extends State<PracticeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ContinueLearningService.instance.updateSerial
+        .addListener(_checkSessionScope);
     MascotFuelService.instance.init();
     final resume = widget.resumeFrom;
     if (resume != null) {
@@ -310,6 +313,9 @@ class _PracticeScreenState extends State<PracticeScreen>
   /// through `ContinueLearningDestinationResolver`, which is the only place
   /// content is looked up and validated.
   void _restoreFromResolvedResume(ResolvedPracticeResume resume) {
+    final service = ContinueLearningService.instance;
+    _sessionScope = resume.learnerScopeId ?? service.currentLearnerScopeId;
+    if (_sessionScope != service.currentLearnerScopeId) return;
     _selectedMode = resume.topicId != null
         ? _PracticeMode.topicDrill
         : _PracticeMode.quickStart;
@@ -323,8 +329,8 @@ class _PracticeScreenState extends State<PracticeScreen>
       ..addAll(resume.topicIdsByQuestionId);
     _sessionTopicId = resume.topicId;
     _currentIndex = resume.currentStep;
-    _selectedOption = null;
-    _checked = false;
+    _selectedOption = resume.answerChecked ? resume.selectedIndices.last : null;
+    _checked = resume.answerChecked;
     _correctCount = 0;
     _attempts
       ..clear()
@@ -339,21 +345,21 @@ class _PracticeScreenState extends State<PracticeScreen>
 
     _continueLearningCheckpointId = resume.checkpointId;
     _continueLearningStartedAtUtc = resume.startedAtUtc;
-    final service = ContinueLearningService.instance;
     if (service.isInitialized) {
       final payload = PracticeSessionRestorationPayload(
         questionIds: [for (final q in resume.questions) q.id],
         selectedIndices: resume.selectedIndices,
+        answerChecked: resume.answerChecked,
       );
       unawaited(service.saveCheckpoint(ContinueLearningCheckpoint(
         schemaVersion: ContinueLearningCheckpoint.currentSchemaVersion,
         checkpointId: resume.checkpointId,
-        learnerScopeId: service.currentLearnerScopeId,
+        learnerScopeId: _sessionScope!,
         activityType: ContinueLearningActivityType.practiceSession,
         contentVersion: resume.stage.toLowerCase(),
         curriculumLevel: resume.stage,
         topicId: resume.topicId,
-        currentStep: resume.currentStep,
+        currentStep: resume.selectedIndices.length,
         totalSteps: resume.questions.length,
         startedAtUtc: resume.startedAtUtc,
         updatedAtUtc: DateTime.now().toUtc(),
@@ -393,10 +399,20 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   @override
   void dispose() {
+    ContinueLearningService.instance.updateSerial
+        .removeListener(_checkSessionScope);
     WidgetsBinding.instance.removeObserver(this);
     _sessionTimer?.cancel();
     NavVisibilityService.instance.show();
     super.dispose();
+  }
+
+  void _checkSessionScope() {
+    if (_sessionScope != null &&
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      _goBack();
+    }
   }
 
   @override
@@ -469,10 +485,17 @@ class _PracticeScreenState extends State<PracticeScreen>
     // scope" model: a fresh id here simply replaces whatever was stored.
     _continueLearningCheckpointId = null;
     _continueLearningStartedAtUtc = null;
+    _sessionScope = ContinueLearningService.instance.currentLearnerScopeId;
+    _finishing = false;
+    final scope = _sessionScope;
     setState(() => _isLoading = true);
     try {
       final outcome = await _loadSession(stage);
-      if (!mounted) return;
+      if (!mounted ||
+          scope != ContinueLearningService.instance.currentLearnerScopeId ||
+          scope != _sessionScope) {
+        return;
+      }
       switch (outcome) {
         case _ResolvedSessionStageUnavailable():
           setState(() {
@@ -487,10 +510,10 @@ class _PracticeScreenState extends State<PracticeScreen>
             _screenState = _ScreenState.unavailable;
           });
         case _ResolvedSessionReady(
-          :final questions,
-          :final graphs,
-          :final topicIds,
-        ):
+            :final questions,
+            :final graphs,
+            :final topicIds,
+          ):
           setState(() {
             _selectedStage = stage;
             _questions = questions;
@@ -584,6 +607,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     // session just left.
     _continueLearningCheckpointId = null;
     _continueLearningStartedAtUtc = null;
+    _sessionScope = null;
     setState(() {
       _screenState = _ScreenState.setup;
       _unavailableReason = null;
@@ -606,7 +630,9 @@ class _PracticeScreenState extends State<PracticeScreen>
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.practiceExitSessionTitle),
-        content: Text(l10n.practiceExitSessionBody),
+        content: Text(_isResumableMode
+            ? l10n.practiceSaveExitBody
+            : l10n.practiceExitSessionBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -614,15 +640,25 @@ class _PracticeScreenState extends State<PracticeScreen>
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.practiceExit),
+            child: Text(
+                _isResumableMode ? l10n.practiceSaveExit : l10n.practiceExit),
           ),
         ],
       ),
     );
-    if (confirmed == true) _goBack();
+    if (confirmed == true && mounted) {
+      await _saveOrUpdateContinueLearningCheckpoint();
+      if (mounted) _goBack();
+    }
   }
 
   Future<void> _nextQuestion() async {
+    if (!_checked ||
+        _finishing ||
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      return;
+    }
     if (_currentIndex < _questions.length - 1) {
       setState(() {
         _currentIndex++;
@@ -650,7 +686,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     if (!_isResumableMode) return;
     if (_attempts.isEmpty) return; // no meaningful progress yet
     final service = ContinueLearningService.instance;
-    if (!service.isInitialized) return;
+    if (!service.isInitialized ||
+        _sessionScope != service.currentLearnerScopeId) {
+      return;
+    }
 
     final now = DateTime.now().toUtc();
     _continueLearningCheckpointId ??= service.generateCheckpointId();
@@ -659,16 +698,17 @@ class _PracticeScreenState extends State<PracticeScreen>
     final payload = PracticeSessionRestorationPayload(
       questionIds: [for (final q in _questions) q.id],
       selectedIndices: [for (final a in _attempts) a.selectedIndex],
+      answerChecked: _checked,
     );
     final checkpoint = ContinueLearningCheckpoint(
       schemaVersion: ContinueLearningCheckpoint.currentSchemaVersion,
       checkpointId: _continueLearningCheckpointId!,
-      learnerScopeId: service.currentLearnerScopeId,
+      learnerScopeId: _sessionScope!,
       activityType: ContinueLearningActivityType.practiceSession,
       contentVersion: _selectedStage.toLowerCase(),
       curriculumLevel: _selectedStage,
-      topicId: widget.selectedTopicId,
-      currentStep: _currentIndex,
+      topicId: _sessionTopicId,
+      currentStep: _attempts.length,
       totalSteps: _questions.length,
       startedAtUtc: _continueLearningStartedAtUtc!,
       updatedAtUtc: now,
@@ -683,14 +723,27 @@ class _PracticeScreenState extends State<PracticeScreen>
   }
 
   Future<void> _finishSession() async {
+    if (_finishing ||
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      return;
+    }
+    _finishing = true;
     _sessionTimer?.cancel();
     PracticeContextService.instance.clear();
     NavVisibilityService.instance.show();
     await SessionHistoryService.instance.add(PracticeSessionResult(
+      sessionId: _continueLearningCheckpointId,
+      learnerScopeId: _sessionScope,
       stage: _selectedStage,
       completedAt: DateTime.now(),
       questions: List.unmodifiable(_attempts),
     ));
+    if (!mounted ||
+        _sessionScope !=
+            ContinueLearningService.instance.currentLearnerScopeId) {
+      return;
+    }
     await StreakService.instance.recordSessionCompletion();
     await MascotFuelService.instance.addFuel(5);
     final completedCheckpointId = _continueLearningCheckpointId;
@@ -797,6 +850,12 @@ class _PracticeScreenState extends State<PracticeScreen>
           checked: _checked,
           onOptionSelected: (i) => setState(() => _selectedOption = i),
           onCheck: () async {
+            if (_checked ||
+                _selectedOption == null ||
+                _sessionScope !=
+                    ContinueLearningService.instance.currentLearnerScopeId) {
+              return;
+            }
             final correct =
                 _selectedOption == _questions[_currentIndex].correctIndex;
             setState(() {
@@ -813,6 +872,11 @@ class _PracticeScreenState extends State<PracticeScreen>
                 explanation: _questions[_currentIndex].explanation,
               ));
             });
+            await _saveOrUpdateContinueLearningCheckpoint();
+            if (_sessionScope !=
+                ContinueLearningService.instance.currentLearnerScopeId) {
+              return;
+            }
             if (correct) {
               await MascotFuelService.instance.addFuel(4);
               await MascotFuelService.instance.incrementDailyMission();

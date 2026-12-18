@@ -41,17 +41,23 @@ class SessionQuestionResult {
 
 class PracticeSessionResult {
   final String stage;
+  final String? sessionId;
+  final String? learnerScopeId;
   final DateTime completedAt;
   final List<SessionQuestionResult> questions;
 
   const PracticeSessionResult({
     required this.stage,
+    this.sessionId,
+    this.learnerScopeId,
     required this.completedAt,
     required this.questions,
   });
 
   Map<String, dynamic> toJson() => {
         'stage': stage,
+        if (sessionId != null) 'sessionId': sessionId,
+        if (learnerScopeId != null) 'learnerScopeId': learnerScopeId,
         'completedAt': completedAt.toIso8601String(),
         'questions': questions.map((question) => question.toJson()).toList(),
       };
@@ -59,6 +65,8 @@ class PracticeSessionResult {
   factory PracticeSessionResult.fromJson(Map<String, dynamic> json) =>
       PracticeSessionResult(
         stage: json['stage'] as String,
+        sessionId: json['sessionId'] as String?,
+        learnerScopeId: json['learnerScopeId'] as String?,
         completedAt: DateTime.parse(json['completedAt'] as String),
         questions: (json['questions'] as List)
             .map((value) =>
@@ -86,6 +94,12 @@ class SessionHistoryService {
   Future<void> add(PracticeSessionResult result) async {
     final prefs = await SharedPreferences.getInstance();
     final history = await load();
+    if (result.sessionId != null &&
+        history.any((s) =>
+            s.sessionId == result.sessionId &&
+            s.learnerScopeId == result.learnerScopeId)) {
+      return;
+    }
     history.insert(0, result);
     if (history.length > maxSessions) {
       history.removeRange(maxSessions, history.length);
