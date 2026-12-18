@@ -6,6 +6,7 @@ import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
 import '../../core/config/build_flags.dart';
 import '../../dev/curriculum_candidates/curriculum_candidates_dev_entry.dart';
+import '../../dev/parent_intelligence/parent_intelligence_screen.dart';
 import '../../services/canonical_identity_resolver.dart';
 import '../../services/curriculum_service.dart';
 import '../../services/greeting_service.dart';
@@ -235,6 +236,7 @@ class _ProfileContentState extends State<_ProfileContent> {
           // Developer-only (MI-CURR-04); renders nothing unless the opt-in
           // build flag is set in a debug or profile build.
           const CurriculumCandidatesDevEntry(),
+          const ParentIntelligenceDevEntry(),
           const SizedBox(height: 20),
           // Version footer
           Container(
