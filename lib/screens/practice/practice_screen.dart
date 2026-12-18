@@ -231,6 +231,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   DateTime? _continueLearningStartedAtUtc;
   String? _sessionScope;
   bool _finishing = false;
+  bool _exitDialogOpen = false;
 
   bool get _isResumableMode =>
       _selectedMode == _PracticeMode.quickStart ||
@@ -625,27 +626,36 @@ class _PracticeScreenState extends State<PracticeScreen>
   }
 
   Future<void> _confirmExitSession() async {
+    // One confirmation at a time, whichever Back path asked for it.
+    if (_exitDialogOpen) return;
+    _exitDialogOpen = true;
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.practiceExitSessionTitle),
-        content: Text(_isResumableMode
-            ? l10n.practiceSaveExitBody
-            : l10n.practiceExitSessionBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-                _isResumableMode ? l10n.practiceSaveExit : l10n.practiceExit),
-          ),
-        ],
-      ),
-    );
+    final bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.practiceExitSessionTitle),
+          content: Text(_isResumableMode
+              ? l10n.practiceSaveExitBody
+              : l10n.practiceExitSessionBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(_isResumableMode
+                  ? l10n.practiceSaveExit
+                  : l10n.practiceExit),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _exitDialogOpen = false;
+    }
     if (confirmed == true && mounted) {
       await _saveOrUpdateContinueLearningCheckpoint();
       if (mounted) _goBack();
@@ -766,8 +776,47 @@ class _PracticeScreenState extends State<PracticeScreen>
     return l10n.practiceModeExamSimulatorSubFor(_examChoiceLabel(l10n, exam));
   }
 
+  /// F-16-1: Android system Back reaches the app as a Router back-button
+  /// request, not as a Navigator pop. Practice is the only page of its
+  /// shell-branch Navigator, so go_router's popRoute() skips that Navigator
+  /// (it cannot pop) and asks the root Navigator, which holds only the shell
+  /// and cannot pop either — the app exits and the PopScopes in
+  /// [_buildScreen] are never consulted. This handler is registered with the
+  /// Router (see [_RouterBackGuard]) and answers first, but only when this
+  /// screen is what the learner is looking at; otherwise it returns false and
+  /// the request continues exactly as before. Each state maps Back to the
+  /// same action as its own on-screen control.
+  Future<bool> _handleRouterBack() async {
+    if (!mounted || _exitDialogOpen) return false;
+    // Inactive shell branches stay mounted but have tickers disabled.
+    if (!TickerMode.valuesOf(context).enabled) return false;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return false;
+    // A dialog, sheet or page above the shell is popped normally.
+    if (Navigator.of(context, rootNavigator: true).canPop()) return false;
+    switch (_screenState) {
+      case _ScreenState.session:
+        unawaited(_confirmExitSession());
+        return true;
+      case _ScreenState.summary:
+      case _ScreenState.unavailable:
+        _goBack();
+        return true;
+      case _ScreenState.setup:
+        final hubTopicId = widget.returnToHubTopicId;
+        if (hubTopicId == null) return false;
+        context.go('/topics/hub', extra: {'topicId': hubTopicId});
+        return true;
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _RouterBackGuard(
+        onBack: _handleRouterBack,
+        child: _buildScreen(context),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final stages = PackRegistryService.practiceStages;
     final effectiveStage = stages.isEmpty
@@ -937,6 +986,53 @@ class _PracticeScreenState extends State<PracticeScreen>
       child: setupView,
     );
   }
+}
+
+// ─── Router Back guard (F-16-1) ───────────────────────────────────────────────
+
+/// Registers [onBack] with the enclosing Router's back-button dispatcher, the
+/// same mechanism as [BackButtonListener], but inert when there is no Router
+/// (screens pumped under a plain [MaterialApp] in tests keep relying on their
+/// PopScopes). [onBack] returning false lets the request continue to the
+/// router's normal pop handling.
+class _RouterBackGuard extends StatefulWidget {
+  final Future<bool> Function() onBack;
+  final Widget child;
+
+  const _RouterBackGuard({required this.onBack, required this.child});
+
+  @override
+  State<_RouterBackGuard> createState() => _RouterBackGuardState();
+}
+
+class _RouterBackGuardState extends State<_RouterBackGuard> {
+  BackButtonDispatcher? _parent;
+  ChildBackButtonDispatcher? _dispatcher;
+
+  Future<bool> _invoke() => widget.onBack();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final parent = Router.maybeOf(context)?.backButtonDispatcher;
+    if (identical(parent, _parent)) return;
+    _dispatcher?.removeCallback(_invoke);
+    _dispatcher = null;
+    _parent = parent;
+    if (parent == null) return;
+    _dispatcher = parent.createChildBackButtonDispatcher()
+      ..addCallback(_invoke)
+      ..takePriority();
+  }
+
+  @override
+  void dispose() {
+    _dispatcher?.removeCallback(_invoke);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 // ─── Setup View ───────────────────────────────────────────────────────────────
