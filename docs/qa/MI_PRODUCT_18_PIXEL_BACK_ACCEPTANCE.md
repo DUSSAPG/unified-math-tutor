@@ -2,11 +2,158 @@
 
 | Field | Value |
 |---|---|
-| Milestone | MI-PRODUCT-18 |
+| Milestones | MI-PRODUCT-18 (vc6, Part A) and MI-PRODUCT-18R retest (vc7, Part B) |
 | Date | 2026-12-18 |
 | Device | Pixel 6a (shared device; serial held outside Git) |
-| APK under test | product01 vc6, built from PR #16 head `e36f6ac` |
-| Private evidence | `qa_evidence_private/MI_PRODUCT_18/` (outside Git): 55 files sealed by `SHA256SUMS`, manifest prefix `11f9e5b94c32db63`, device-serial scan 0 hits |
+| APKs under test | Part A: product01 vc6 from `e36f6ac`. Part B: product01 vc7 from PR #16 head `54c951a` |
+| Private evidence | Part A: `qa_evidence_private/MI_PRODUCT_18/` (55 files, manifest prefix `11f9e5b94c32db63`). Part B: `qa_evidence_private/MI_PRODUCT_18R/` (72 files, manifest prefix `e8fa84f920db6195`). Both outside Git, sealed by `SHA256SUMS`, device-serial scan 0 hits |
+
+# Part B — MI-PRODUCT-18R retest (vc7, PR head `54c951a`)
+
+## B1. Verdict
+
+| Item | Result |
+|---|---|
+| F-18-1 (Back after the dialog closes) | **FIXED on device.** Back after Cancel and after Back-dismissal reopens Exit Session every time; Flutter's back callback stayed registered for the whole session |
+| Paced Back (steps 1–18) | **PASS**, including summary, Hub return (F-17-1 now device-verified), cold restart, complete-once, 200% text and Timed Challenge |
+| Rapid Back burst (`input keyevent 4 4 4`, 3 Backs in 110 ms) | **FAIL (F-18R-1, new).** The app closed to the launcher. Sequence stopped and not repeated. No data lost |
+| Correction for F-18R-1 | Prepared and host-verified locally (`1c73f21`, not pushed). **Device NOT TESTED** |
+| Preservation | **PASS** |
+| Merge PR #16 | **NO-GO** (see the merge-readiness report) |
+| Human TalkBack | DEFERRED |
+| Lenovo | NOT TESTED |
+| Educational acceptance | **NO-GO** |
+| Public release | **NO-GO** |
+
+## B2. APK identity (vc7)
+
+| Property | Value |
+|---|---|
+| SHA-256 | `94d55f515a45da17ac9216acda452fff6c8eb27181e0fc90b0c2251c363be4e8` |
+| Size | 143,102,202 bytes |
+| Package | `com.quantumlab.mathtutor.gb.product01` (isolated development identity; not the production package) |
+| versionCode / versionName | 7 / `1.0.0-dev.product17.54c951a` |
+| Signer certificate SHA-256 | `e9fbc28274b5f3b887cdb1784fa0f82420dd528ea9094fcacf81105a84130763` (debug; same as vc4–vc6) |
+| minSdk / targetSdk | 24 / 36 |
+| Permissions | `INTERNET` and the package-scoped `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only (unchanged) |
+| Build | Same guarded Gradle build as vc6 (`-PmiProduct01=true`, `ENV=prod`, developer 3D and curriculum-viewer defines, arm64 debug). No `key.properties` |
+
+**Compared with vc6:** 755 entries each, none added or removed. Only `AndroidManifest.xml` (version attributes only) and `kernel_blob.bin` changed.
+
+**Kernel contents:**
+- The predictive-Back correction is present: `SystemBackClaims` (7), `setFrameworkHandlesBack` (10), `_claimsSystemBack` (3), `claimsBack` (6), plus the MI-17 guard (`_RouterBackGuard` 11, `_handleRouterBack` 4, `_exitDialogOpen` 6).
+- Verified-tutor markers: 0. No bundled `.zip` (no private or candidate content).
+- The developer 3D and curriculum gates are compiled in, as for vc5 and vc6.
+
+The artifact was signed off before installation and was not rebuilt.
+
+## B3. Preflight: PASS
+
+| Check | Result |
+|---|---|
+| Attached and authorised | Yes. Awake, launcher in the foreground |
+| Device activity since MI-18 | The last foreground event was MI-18's own (16:04:50). Since then only standby-bucket events: no app launches or installs |
+| Host adb clients | The shared server; the second adb server still lists **no devices**. The other host processes were idle editor tooling and this session's Gradle daemon |
+| iVCam | Its two reverse mappings were left untouched; identical before and after |
+| product01 before | vc6, APK `f25e8b70…`, debug signer |
+| Protected apps | R1 production `gb` vc3, MI-19, MI-22 |
+| Data, settings and third-party metadata | All identical to the MI-18 after-state (production, MI-19, MI-22 and product01 data fingerprints; full settings; package list; identities; 52 third-party metadata records) |
+
+Unrelated non-debuggable apps were checked by metadata only.
+
+## B4. Install: PASS
+
+- `install -r` (in place; no uninstall, no data clear): Success. vc7; `firstInstallTime` kept (2026-12-15 05:45:32).
+- Saved data byte-identical after the upgrade; archive `e9788bdf…0e17fe` matches its pin.
+
+## B5. Android Back acceptance (vc7)
+
+Session: KS3 Quick Start `clc_1797619688450466` (10 questions; Q1 "Solve for x: 5x + 3 = 3").
+
+| # | Step | Result | Evidence |
+|---|---|---|---|
+| 1 | Start a KS3 practice session | PASS | Checkpoint stage KS3, scope `device-guest` |
+| 2 | Validate an answer | PASS | C (0), correct, feedback shown. Checkpoint `[2]`, checked, step 1/10 |
+| 3–4 | System Back → Exit Session | PASS | "Exit session?" with Cancel and Save & Exit; app stays |
+| 5–6 | Back while the dialog is open | PASS | Dialog closed; app stays; question, answer and feedback unchanged |
+| 7–8 | Back again → Exit Session reopens | PASS | This is the step that failed in MI-18 (F-18-1) |
+| 9–10 | Cancel | PASS | Q1, C (0) with feedback, Next only; checkpoint unchanged |
+| — | Back after Cancel (the exact F-18-1 point) | PASS | Exit Session reopened |
+| — | Three paced Back → Cancel cycles | PASS | One dialog each time; app stays |
+| — | **Rapid burst: three Backs in 110 ms** | **FAIL (F-18R-1)** | App closed to the launcher. Not repeated. Checkpoint intact; on relaunch Home showed "KS3 · Practice, 1 of 10" |
+| 11 | Back → Save & Exit | PASS | Returned to Practice setup; checkpoint kept (step 1, `[2]`, checked) |
+| 12 | Resume from Home | PASS | Same `checkpointId`, Q1 with feedback (resumeCount 2) |
+| 13–14 | Force-stop, cold restart, resume | PASS | `LaunchState: COLD`; Q1, C (0) checked with feedback (resumeCount 3). Back then showed Exit Session; Cancel kept the feedback |
+| 15 | Complete once | PASS | Q2–Q10 answered; Finish double-tapped. History 6 → 7, one new record with the same session ID; checkpoint cleared. The second tap landed on the summary's own button |
+| 16 | Back on summary and on Practice setup | PASS | A second session's summary: Back → Practice setup. Plain setup: Back leaves the app from the tab root, the documented unchanged behaviour (no session; Practice does not claim Back there) |
+| 17 | Topic Hub return | PASS | Ratio & Proportion Hub → Topic Drill setup → Back → the same Hub. **F-17-1 device-verified** |
+| 18 | Home and Profile navigation | PASS | Home shows the Continue Learning card; More → Profile works. System Back on Profile (a tab-root branch) leaves the app, as for other tab roots; the log shows Android's own default callback there, so Practice's claim was not involved |
+| — | Duplicate dialog | PASS at human pace | Exactly one dialog in every paced cycle. Sub-frame Backs: F-18R-1 |
+| — | 200% text | PASS | Font scale 2.0 mid-session: Back → dialog fully legible, both buttons visible; Cancel → Back → reopen → Save & Exit. Font scale restored to 1.0 |
+| — | Timed Challenge | PASS | Back → "Exit session?" with Cancel and Exit. Timer kept running while the dialog was open (7:11 → 6:46 over 25 s, unchanged policy). Exit returned to setup with no history record and no checkpoint |
+| — | Logcat | PASS | 0 product01 exceptions, FATAL errors or ANRs |
+
+**Back-callback timeline (device log).** `FlutterActivity`'s callback was registered when the session started and stayed registered through every dialog open and close. It returned to the Activity default on plain setup, Home and Profile, and came back for the Hub-launched setup. This is the intended claim behaviour.
+
+### F-18R-1: Backs inside one frame close the app
+
+**Device.** `input keyevent 4 4 4` delivered three Backs 11 ms and 99 ms apart. The close transition started 93 ms after the second Back, before the third. Flutter's callback was still registered, so the framework itself reported "not handled".
+
+**Host reproduction** (Flutter 3.47.7, debug, as on the device):
+- With a frame between Backs (11, 100 or 300 ms gaps): no exit.
+- With two Backs before the next frame: the second returns false and `SystemNavigator.pop` runs.
+
+**Mechanism:**
+- The first Back pushes the Exit dialog.
+- The second Back arrives before the dialog's first build. The guard defers to the router, which asks the dialog route `willPop()`.
+- The unbuilt route trips a debug assertion (`scope != null`, `routes.dart:2007`), and the Back falls through to the app-exit path.
+- Release builds compile that assertion out and would most likely pop the unbuilt dialog instead. This is not verified on a device.
+
+**Reach.** Only Backs inside one frame (about 11 ms on this device) trigger it. Human Back presses at 100 ms or more were fine on host and device. No data is lost.
+
+**Candidate correction** (`1c73f21`, local branch `integration/mi-product-18r-burst-fix`, not pushed):
+- While the dialog is open but not yet built, the guard consumes Back.
+- Once the dialog is built, the root Navigator dismisses it as before.
+- New host test in `test/mi_product18_framework_back_test.dart`; it fails without the change.
+- Host: analyzer clean; full suite **6,043 passed, 9 skipped, 0 failed**. Not in CI (not pushed).
+
+## B6. Preservation: PASS
+
+| Check | Result |
+|---|---|
+| product01 | Force-stopped; left installed at vc7 with synthetic data (history 8 records, no open checkpoint) |
+| R1 production `gb` vc3 | Identity and learner-data fingerprints **identical** |
+| MI-19 and MI-22 | Identical |
+| Full package list and settings | Identical (font scale restored to 1.0) |
+| Third-party metadata (52) | Identical except product01 (vc6 → vc7) |
+| Reverse mappings | Identical (iVCam, untouched) |
+| Candidate archive | `e9788bdf…0e17fe`, matches its pin |
+| Protected checkout | `5f49c50`, 24 dirty entries, fingerprint `6ffe17451c970287` |
+| WIP backup | `4f7d9f4`, 24/24 |
+
+## B7. Incidents
+
+- **Burst exit (F-18R-1).** product01 closed to the launcher. It was relaunched through its own activity, and the saved session was intact.
+- **Stray launcher Back.** Two scripted steps ran after the Profile Back had left the app.
+  - A label lookup found nothing and sent no tap.
+  - One system Back reached the launcher.
+  - No other app was opened or received input.
+
+## B8. Open findings after the retest
+
+| ID | Status |
+|---|---|
+| F-18-1 | **FIXED, device-verified** on vc7 |
+| **F-18R-1** | **OPEN (new).** Backs inside one frame close the debug app. Candidate correction host-verified; device NOT TESTED |
+| F-16-1 | FIXED for paced Back (device); see F-18R-1 for sub-frame bursts |
+| F-17-1 | **FIXED, device-verified** (Hub return) |
+| F-15-1 | OPEN: practice overflow at 200% with a keyboard inset (host only; the 200% dialog itself is fine on device) |
+| F-17-2 | OPEN: Home learner chip overflow with multiple profiles (pre-existing) |
+| PC-1 | OPEN: parent reports are device-wide |
+| L-1 | OPEN WITH CHARACTERISATION |
+| L-15-1 | OPEN: 4 English-only keys pending Swiss translation |
+
+# Part A — MI-PRODUCT-18 (vc6, PR head `e36f6ac`)
 
 ## 1. Verdict
 

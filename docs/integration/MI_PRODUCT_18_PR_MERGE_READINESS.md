@@ -2,14 +2,90 @@
 
 | Field | Value |
 |---|---|
-| Milestone | MI-PRODUCT-18 |
+| Milestones | MI-PRODUCT-18 (Part A) and MI-PRODUCT-18R (Part B) |
 | Date | 2026-12-18 |
 | PR | https://github.com/DUSSAPG/unified-math-tutor/pull/16 |
-| PR head | `integration/mi-product-17-pr` @ `e36f6aca3469083b97c4e1b6a95b8788a2a180d3` (7 commits, 39 files) |
-| Base | `feature/math-intelligence-v2` @ `fc4eb963097d8b2a8cf01953b0d9f4db052f0f31` (verified on `origin` before pushing) |
-| PR state | Open, not merged. GitHub `mergeable: true`, `mergeable_state: blocked` (required approval missing). 0 reviews, 0 comments |
-| Local, not pushed | `integration/mi-product-18-pr-update`: `e36f6ac` + `c10d084` (F-18-1 correction) + this report commit |
-| **Merge recommendation** | **NO-GO** |
+| PR head (current) | `integration/mi-product-17-pr` @ `54c951a193f166c0b0bd395f5599b57640a8f50f` (9 commits). Fast-forwarded from `e36f6ac` in MI-18R; no force |
+| Base | `feature/math-intelligence-v2` @ `fc4eb963097d8b2a8cf01953b0d9f4db052f0f31` (unchanged) |
+| PR state | Open, not merged. Required approval missing |
+| Local, not pushed | `integration/mi-product-18r-burst-fix`: `54c951a` + `1c73f21` (F-18R-1 candidate correction) + this report update |
+| **Merge recommendation** | **NO-GO** (Part B §B6) |
+
+# Part B — MI-PRODUCT-18R (PR update, CI, vc7, Pixel retest)
+
+## B1. Gate 1 (pre-push integrity): PASS
+
+| Check | Result |
+|---|---|
+| Ancestry | `e36f6ac` → `c10d084` → `54c951a`; local branch 2 commits ahead of the PR head, fast-forward |
+| PR #16 before the push | Open, head `integration/mi-product-17-pr` @ `e36f6ac`, base `fc4eb96`. Remote had not moved |
+| Worktree | Clean |
+| Privacy scan of the complete history to be published (`fc4eb96..54c951a`) | Pre-push patterns 0 hits (265,792 bytes; new range `e36f6ac..54c951a` 42,453 bytes, 0 hits). Device serial 0. Only the GitHub noreply address appears |
+| Content pushed | `lib/app/system_back_claims.dart`, `lib/main.dart`, `practice_screen.dart`, one test file, the two MI-18 reports. No paths, identifiers, credentials, learner records or evidence |
+| Protected checkout / WIP | `6ffe17451c970287` (24 dirty) / `4f7d9f4` 24/24 |
+
+## B2. Gate 2 (PR update): PASS
+
+- `git push origin 54c951a:refs/heads/integration/mi-product-17-pr`: `e36f6ac..54c951a`, a normal fast-forward.
+- PR #16 head is now `54c951a193f1…`; 9 commits. No new PR; not merged.
+
+## B3. Gate 3 (CI) on the exact head `54c951a`: PASS
+
+| Required job | Check run | Result |
+|---|---|---|
+| Analyze and test (Flutter 3.47.7) | 155363167063 | success |
+| Release and localisation gate scripts | 155363166567 | success |
+| Release build isolation (throwaway signing) | 155363167138 | success |
+
+- `flutter analyze`: no issues. `flutter test`: **6,042 passed, 9 skipped, 0 failed**. All 6 MI-18 framework-Back tests ran.
+- The 9 skips are the same documented set as on `e36f6ac` (Part A §2).
+- Gate scripts: 34 tests OK. The script's negative self-tests print `FAIL` lines by design; the job passed.
+- Release isolation: `RESULT: PASS` (AOT, no forbidden entries, 8 developer-only markers absent, 3 controls present).
+
+## B4. Gate 4 (vc7 APK): PASS
+
+`94d55f515a45da17ac9216acda452fff6c8eb27181e0fc90b0c2251c363be4e8`. Details: `docs/qa/MI_PRODUCT_18_PIXEL_BACK_ACCEPTANCE.md` §B2.
+- `com.quantumlab.mathtutor.gb.product01`, vc7, debug signer `e9fbc282…130763`.
+- Only the manifest version and the Dart kernel differ from vc6.
+- Correction present; no verified-tutor code and no bundled content.
+
+## B5. Gates 5–7 (device)
+
+**Preflight, install and preservation:** PASS.
+
+**Android Back:**
+- **F-18-1 is fixed on the device.** All paced steps 1–18 PASS, including:
+  - repeated Back/Cancel;
+  - Back with the dialog open;
+  - summary;
+  - Hub return (F-17-1 device-verified);
+  - cold restart and complete-once;
+  - 200% text;
+  - Timed Challenge.
+- **New: F-18R-1.** Three Backs within 110 ms, the first two inside one frame, closed the debug app. Host-reproduced: a debug assertion on the not-yet-built dialog route makes the second Back fall through to the app-exit path. Human-paced Back is unaffected. No data lost.
+
+## B6. Recommendation
+
+**Merge PR #16 at `54c951a`: NO-GO.**
+- The targeted device acceptance stopped on an unexpected app close (F-18R-1), as the brief requires.
+- The required independent approval is also still missing.
+
+The core defect F-18-1 is fixed on the device. F-18R-1 needs Backs inside one frame and is likely debug-only.
+
+The owner can choose one of two paths to GO:
+1. **Fix forward (recommended).** Each step needs separate authorisation:
+   - push the candidate correction `1c73f21` and this report update (fast-forward, after a fresh complete-history scan);
+   - CI 3/3 on the new head;
+   - a vc8 APK;
+   - a short Pixel retest: the burst once, then paced Back, Hub and Save & Exit;
+   - independent approval.
+2. **Accept F-18R-1 as a known development-build limitation.** Record the owner disposition, then get independent approval on `54c951a`.
+
+**Remaining open items** (not blocking development integration): F-15-1, F-17-2, PC-1, L-1 (characterised), L-15-1. TalkBack: deferred. Lenovo: not tested.
+
+Educational acceptance: **NO-GO**. Public release: **NO-GO**.
+
+# Part A — MI-PRODUCT-18 (PR head `e36f6ac`, vc6)
 
 ## 1. Gate 1 (publication): PASS
 
