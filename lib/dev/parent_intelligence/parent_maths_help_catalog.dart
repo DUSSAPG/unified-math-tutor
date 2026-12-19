@@ -126,8 +126,8 @@ final List<ParentMathsHelp> parentMathsHelp = validateParentHelpCatalog([
           'A letter can stand for an unknown number. An equation says two expressions have the same value. Solving means finding a value that makes the statement true, while keeping both sides equal.',
       how: [
         'Say what the letter means: one unknown number, with the same value each time.',
-        'Explain that 3x means three times x, not the two-digit number 3x.',
-        'Undo the outside addition on both sides, then undo multiplication on both sides. Check the result in the original equation.'
+        'Explain that 3x means 3 × x. If x = 5, then 3x = 15; it is not the two-digit number 35.',
+        'To solve 3x + 4 = 19, first subtract 4 from both sides to undo the addition, then divide both sides by 3 to undo the multiplication. Check the result in the original equation.'
       ],
       coaching: [
         'What does the equals sign tell us?',
@@ -139,13 +139,14 @@ final List<ParentMathsHelp> parentMathsHelp = validateParentHelpCatalog([
         'If 3x + 4 is treated as 7x, try x = 2: 3 × 2 + 4 = 10, while 7 × 2 = 14. A constant is not the same as copies of x.'
       ],
       materials: [
-        'Paper',
-        'Three identical drawn bags and four drawn counters'
+        'Paper and pencil',
+        'Three identical drawn bags, each hiding the same unknown number of counters',
+        '23 counters or paper marks: 4 for the left side and 19 for the right side'
       ],
       activity: [
-        'Represent 3x + 4 = 19 using three identical drawn bags and four counters on one side.',
-        'Cross out four counters from both equal totals, leaving 15 shared equally across the three bags.',
-        'Find the number in one bag and check it in the original equation.'
+        'Draw a line down the middle of the paper. On the left, put three identical bags and 4 counters to show 3x + 4. On the right, put 19 counters to show 19.',
+        'Remove 4 counters from each side. The three bags on the left now balance 15 counters on the right.',
+        'Share the 15 counters equally among the three bags. Check your answer in the original equation: 3 × (counters in one bag) + 4 should equal 19.'
       ],
       prompt: 'Which change keeps the two totals equal, and why?',
       refresher:
@@ -161,7 +162,7 @@ final List<ParentMathsHelp> parentMathsHelp = validateParentHelpCatalog([
         'values': {'a': 3, 'b': 4, 'c': 19},
         'claims': {'remaining': 15, 'answer': 5}
       }),
-  _draft('geometry_measures', 'KS3', 'Geometry and measurement',
+  _draft('geometry_measures', 'KS2', 'Geometry and measurement',
       explanation:
           'Perimeter measures the distance around a boundary. Area measures the surface inside it. A rectangle can be covered by rows of equal unit squares, with no gaps or overlaps.',
       how: [

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unified_math_tutor/core/config/build_flags.dart';
+import 'package:unified_math_tutor/dev/parent_intelligence/parent_guide_mapping.dart';
 import 'package:unified_math_tutor/dev/parent_intelligence/parent_intelligence_screen.dart';
 import 'package:unified_math_tutor/dev/parent_intelligence/parent_maths_help.dart';
 import 'package:unified_math_tutor/dev/parent_intelligence/parent_maths_help_catalog.dart';
@@ -41,6 +42,9 @@ ParentSupportRecommendation activeFor(ParentMathsHelp guide) =>
     fixtures.recommend(
         cp: fixtures.checkpoint(topic: guide.topicId, stage: guide.stageId),
         content: fixtures.pack(topic: guide.topicId, stage: guide.stageId));
+
+final mappedGuides =
+    parentMathsHelp.where((g) => parentGuideMappingFor(g.id) != null).toList();
 
 final _algebra = parentMathsHelp.singleWhere((g) => g.topicId == 'algebra');
 
@@ -139,8 +143,8 @@ void main() {
   setUp(support.prepare);
 
   group('fixture contract', () {
-    test('each of the five guides has a matching active fixture', () {
-      for (final guide in parentMathsHelp) {
+    test('each mapped guide has a matching active fixture', () {
+      for (final guide in mappedGuides) {
         final r = activeFor(guide);
         expect(r.state, ParentEvidenceState.active, reason: guide.id);
         expect(r.guideId, guide.id);
@@ -148,7 +152,8 @@ void main() {
     });
   });
 
-  for (final guide in parentMathsHelp) {
+  // MI-PARENT-08: geometry is browse-only (parent_guide_mapping_test.dart).
+  for (final guide in mappedGuides) {
     testWidgets(
         '${guide.topicId}: evidence → guide → example → coaching → activity → return',
         (t) async {
@@ -349,7 +354,8 @@ void main() {
       'ambiguous',
       () => fixtures.recommend(records: [
             fixtures.completion(session: 'done-1'),
-            fixtures.completion(lesson: 'lesson-ratio', session: 'done-2'),
+            fixtures.completion(
+                lesson: 'lc1_ks3_ratio_foundations', session: 'done-2'),
           ]),
       ParentEvidenceState.ambiguous,
       null

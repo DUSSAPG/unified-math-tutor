@@ -22,7 +22,10 @@ class ParentMathsHelp {
     'percentages': 'KS2',
     'ratio_proportion': 'KS3',
     'algebra': 'KS3',
-    'geometry_measures': 'KS3',
+    // MI-PARENT-08 (ED-07-3): the rectangle area/perimeter refresher matches
+    // Year 4-6 Measurement statements, so its proposed audience is KS2. It
+    // is browse-only: see parent_guide_mapping.dart.
+    'geometry_measures': 'KS2',
   };
   final Map<String, Object?> _json;
   final ParentHelpExample example;

@@ -15,6 +15,7 @@ import '../../widgets/settings/parent_gate.dart';
 import '../../widgets/shared/route_link_card.dart';
 import 'parent_content.dart';
 import 'parent_progress.dart';
+import 'parent_guide_mapping.dart';
 import 'parent_maths_help.dart' show parentStageLabel;
 import 'parent_maths_help_catalog.dart';
 import 'parent_maths_help_view.dart';
@@ -469,7 +470,10 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
             'or a diagnosis. Different questions and assistance are not comparable attainment measures.'),
       ]),
       for (final guide in parentMathsHelp.where(
-          (g) => data.topicStages[g.topicId]?.contains(g.stageId) ?? false))
+          // MI-PARENT-08: browse-only guides never get a record-derived link.
+          (g) =>
+              parentGuideMappingFor(g.id) != null &&
+              (data.topicStages[g.topicId]?.contains(g.stageId) ?? false)))
         OutlinedButton(
           key: ValueKey('parentHelpLink:${guide.topicId}'),
           onPressed: () => _openGuide(guide.id, _GuideOrigin.refresher),

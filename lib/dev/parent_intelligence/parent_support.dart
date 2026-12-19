@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../core/practice_topic_mapping.dart' show canonicalTopicIds;
 import '../../models/continue_learning_checkpoint.dart';
 import '../../models/practice_session_restoration_payload.dart';
+import 'parent_guide_mapping.dart';
 import 'parent_maths_help_catalog.dart';
 
 enum ParentEvidenceState {
@@ -124,6 +125,29 @@ ParentSupportRecommendation recommendParentSupport({
           'A similarly named topic or another stage is not substituted.',
           evidence: e);
     }
+    // MI-PARENT-08: topic and stage are necessary, not sufficient.
+    final mapping = parentGuideMappingFor(guides.single.id);
+    if (mapping == null) {
+      return result(
+          ParentEvidenceState.unsupported,
+          'The parent guide for this topic is browse-only: it does not teach '
+          'what this practice covers. No personalised guide is selected.',
+          evidence: e);
+    }
+    final covered = e.active
+        ? e.subtopics.isNotEmpty &&
+            e.subtopics.every(mapping.practiceSubtopics.contains)
+        : mapping.lessonIds.contains(e.lessonId);
+    if (!covered) {
+      return result(
+          ParentEvidenceState.unsupported,
+          e.active
+              ? 'This practice covers part of the topic that the parent guide '
+                  'does not teach. No personalised guide is selected.'
+              : 'This lesson is not one the parent guide is mapped to. No '
+                  'personalised guide is selected.',
+          evidence: e);
+    }
     return result(
         e.active ? ParentEvidenceState.active : ParentEvidenceState.completed,
         e.active
@@ -221,7 +245,11 @@ ParentSupportRecommendation recommendParentSupport({
                   evidence: e);
             }
           }
-          final matched = match(e);
+          final matched = match(_Evidence(
+              e.source, e.session, e.stage, e.topic, e.time, true, subtopics: {
+            for (final id in payload.questionIds)
+              byId[id]!.single['subtopicId'] as String?
+          }));
           if (matched.state != ParentEvidenceState.stale) return matched;
           activeFailure = matched;
         }
@@ -327,7 +355,8 @@ ParentSupportRecommendation recommendParentSupport({
       stage,
       topic,
       _utcTimestamp(latest['timestamp'])!,
-      false));
+      false,
+      lessonId: lesson as String));
 }
 
 DateTime? _utcTimestamp(Object? value) {
@@ -362,10 +391,17 @@ DateTime? _utcTimestamp(Object? value) {
 }
 
 class _Evidence {
-  const _Evidence(this.source, this.session, this.stage, this.topic, this.time,
-      this.active);
+  const _Evidence(
+      this.source, this.session, this.stage, this.topic, this.time, this.active,
+      {this.subtopics = const {}, this.lessonId});
   final String source, session, stage;
   final String? topic;
   final DateTime time;
   final bool active;
+
+  /// MI-PARENT-08: `subtopicId` of every saved question (unfinished only).
+  final Set<String?> subtopics;
+
+  /// MI-PARENT-08: lesson of a completed session.
+  final String? lessonId;
 }

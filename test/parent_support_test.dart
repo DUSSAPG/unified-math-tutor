@@ -33,21 +33,31 @@ Map<String, dynamic> checkpoint(
         'unknownFeedbackMetadata': {'preserve': true}
       }
     };
+
+/// MI-PARENT-08: rows carry the current pack's guide-covered subtopic by
+/// default, so matching exercises the real subtopic contract.
+const fixtureSubtopics = {
+  'fractions': 'fractions_of_amount',
+  'percentages': 'percentages',
+  'ratio_proportion': 'ratio_proportion',
+  'algebra': 'linear_equations_basic',
+};
 List<Map<String, dynamic>> pack(
-        {String stage = 'KS3', String topic = 'algebra'}) =>
+        {String stage = 'KS3', String topic = 'algebra', String? subtopic}) =>
     [
       for (final id in ['q1', 'q2'])
         {
           'id': id,
           'stage': stage,
           'topicId': topic,
+          'subtopicId': subtopic ?? fixtureSubtopics[topic] ?? topic,
           'options': ['1', '2'],
           'correct_index': 0
         }
     ];
 Map<String, dynamic> completion(
         {String learner = 'synthetic-a',
-        String lesson = 'lesson-algebra',
+        String lesson = 'lc3_ks3_linear_equations',
         String session = 'done-1',
         int age = 1}) =>
     {
@@ -80,12 +90,18 @@ ParentSupportRecommendation recommend(
         packRecords: content ?? pack(),
         lessonTopics: topics ??
             const {
-              'lesson-algebra': 'algebra',
-              'lesson-ratio': 'ratio_proportion'
+              'lc3_ks3_linear_equations': 'algebra',
+              'lc1_ks3_ratio_foundations': 'ratio_proportion'
             },
-        lessonStages:
-            stages ?? const {'lesson-algebra': 'KS3', 'lesson-ratio': 'KS3'},
-        lessonVersions: const {'lesson-algebra': 1, 'lesson-ratio': 1});
+        lessonStages: stages ??
+            const {
+              'lc3_ks3_linear_equations': 'KS3',
+              'lc1_ks3_ratio_foundations': 'KS3'
+            },
+        lessonVersions: const {
+          'lc3_ks3_linear_equations': 1,
+          'lc1_ks3_ratio_foundations': 1
+        });
 
 class DeferredSupportSource implements ParentProgressSource {
   final calls = <Completer<ParentProgressSnapshot>>[];
@@ -125,7 +141,7 @@ void main() {
       () {
     final r = recommend(
         cp: checkpoint(age: 2),
-        records: [completion(lesson: 'lesson-ratio', age: 0)]);
+        records: [completion(lesson: 'lc1_ks3_ratio_foundations', age: 0)]);
     expect(r.state, ParentEvidenceState.active);
     expect(r.topicId, 'algebra');
     expect(r.guideId,
@@ -143,7 +159,7 @@ void main() {
   test('most recent completed lesson binds exact version topic and stage', () {
     final r = recommend(records: [
       completion(age: 3),
-      completion(lesson: 'lesson-ratio', session: 'new', age: 1)
+      completion(lesson: 'lc1_ks3_ratio_foundations', session: 'new', age: 1)
     ]);
     expect(r.state, ParentEvidenceState.completed);
     expect(r.topicId, 'ratio_proportion');
@@ -155,7 +171,6 @@ void main() {
     ('percentages', 'KS2'),
     ('ratio_proportion', 'KS3'),
     ('algebra', 'KS3'),
-    ('geometry_measures', 'KS3')
   ]) {
     test('exact proposed guide pair ${pair.$1}/${pair.$2}', () {
       final r = recommend(
@@ -166,6 +181,14 @@ void main() {
           parentMathsHelp.singleWhere((g) => g.topicId == pair.$1).id);
     });
   }
+  test('MI-PARENT-08: geometry guide is browse-only at its KS2 audience', () {
+    final r = recommend(
+        cp: checkpoint(stage: 'KS2', topic: 'geometry_measures'),
+        content: pack(stage: 'KS2', topic: 'geometry_measures'));
+    expect(r.state, ParentEvidenceState.unsupported);
+    expect(r.guideId, isNull);
+    expect(r.explanation, contains('browse-only'));
+  });
   test('compatible topic at incompatible stage is not transferred', () {
     final r =
         recommend(cp: checkpoint(stage: 'KS4'), content: pack(stage: 'KS4'));
@@ -192,7 +215,8 @@ void main() {
   });
   test('stale active falls back to recent completed evidence', () {
     final r = recommend(
-        cp: checkpoint(age: 31), records: [completion(lesson: 'lesson-ratio')]);
+        cp: checkpoint(age: 31),
+        records: [completion(lesson: 'lc1_ks3_ratio_foundations')]);
     expect(r.state, ParentEvidenceState.completed);
     expect(r.topicId, 'ratio_proportion');
   });
@@ -226,12 +250,14 @@ void main() {
     expect(
         recommend(records: [
           completion(),
-          completion(session: 'second', lesson: 'lesson-ratio')
+          completion(session: 'second', lesson: 'lc1_ks3_ratio_foundations')
         ]).state,
         ParentEvidenceState.ambiguous);
     expect(
-        recommend(records: [completion(), completion(lesson: 'lesson-ratio')])
-            .guideId,
+        recommend(records: [
+          completion(),
+          completion(lesson: 'lc1_ks3_ratio_foundations')
+        ]).guideId,
         isNull);
   });
   test('future dates, missing IDs and undated records are rejected', () {
@@ -276,7 +302,7 @@ void main() {
     expect(
         recommend(
             records: [completion()],
-            topics: const {'lesson-algebra': 'Algebra'}).guideId,
+            topics: const {'lc3_ks3_linear_equations': 'Algebra'}).guideId,
         isNull);
   });
   test('corrupted JSON or future checkpoint schema is never repaired or used',

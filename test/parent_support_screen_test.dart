@@ -58,7 +58,9 @@ Future<void> realCheckpoint(
   final pack = await PackRegistryService.instance.forStage(stage);
   final rows = await JsonlPackLoader.instance.load(pack);
   final ids = rows
-      .where((r) => r['topicId'] == topic)
+      // MI-PARENT-08: a guide-covered subtopic, not merely the topic tag.
+      .where((r) =>
+          r['topicId'] == topic && r['subtopicId'] == 'linear_equations_basic')
       .take(2)
       .map((r) => r['id'] as String)
       .toList();
