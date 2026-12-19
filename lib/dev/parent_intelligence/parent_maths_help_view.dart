@@ -72,7 +72,7 @@ class _ParentMathsHelpViewState extends State<ParentMathsHelpView>
                 key: const Key('parentHelpTitle'),
                 style: Theme.of(context).textTheme.titleLarge)),
         Text(
-            'Proposed refresher audience: ${guide.stageId}. Stage suitability pending review; no curriculum objective has been assigned.'),
+            'Proposed refresher audience: ${parentStageLabel(guide.stageId)}. Stage suitability pending review; no curriculum objective has been assigned.'),
         Text(guide.requiresMathematicalReview
             ? 'Independent arithmetic checks passed. This geometry candidate still requires mathematical review.'
             : 'Exact worked-example checks passed. Teaching, activities and explanations still need educator review.'),

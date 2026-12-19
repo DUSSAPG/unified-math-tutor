@@ -2,6 +2,17 @@ import '../../models/exact_fraction.dart';
 import '../../models/lesson/algebra_assessment_contract.dart';
 import '../../models/lesson/lesson_assessment.dart' show simplestRatio;
 
+/// MI-PARENT-07: readable curriculum-stage label for parent-facing text.
+/// Unknown identifiers are shown unchanged rather than guessed.
+String parentStageLabel(String stage) => switch (stage) {
+      'KS1' => 'Key Stage 1 (KS1)',
+      'KS2' => 'Key Stage 2 (KS2)',
+      'KS3' => 'Key Stage 3 (KS3)',
+      'KS4' => 'Key Stage 4 (KS4)',
+      'KS5' => 'Key Stage 5 (KS5)',
+      _ => stage,
+    };
+
 /// A bounded authoring contract, not a question generator or approval ledger.
 class ParentMathsHelp {
   ParentMathsHelp._(this._json, this.example);

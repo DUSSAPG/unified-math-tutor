@@ -185,7 +185,13 @@ void main() {
     await area(t, 'Maths Help');
     expect(find.byKey(const Key('parentHelpTitle')), findsNothing);
     await chooseTopic(t, 'Fractions');
+    // MI-PARENT-07: Back from an area returns to the workspace overview
+    // first; Back from the overview leaves the workspace.
     await t.ensureVisible(find.byType(BackButton));
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    expect(find.text('Open developer workspace'), findsNothing);
+    expect(find.byKey(const Key('parentHelpTitle')), findsNothing);
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(find.text('Open developer workspace'), findsOneWidget);

@@ -136,6 +136,10 @@ const _topicNames = {
   'statistics': 'Statistics',
 };
 
+/// MI-PARENT-07: parent-facing topic name; unknown IDs are never guessed.
+String parentTopicLabel(String? topicId) =>
+    _topicNames[topicId] ?? 'an unrecognised topic';
+
 ParentProgressSnapshot projectParentProgress({
   required String learnerId,
   required List<String> records,
