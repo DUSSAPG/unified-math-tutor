@@ -1,6 +1,7 @@
 import java.io.FileInputStream
 import java.util.Base64
 import java.util.Properties
+import org.gradle.api.tasks.Copy
 
 plugins {
     id("com.android.application")
@@ -178,6 +179,46 @@ if (miParent03) {
 
 flutter {
     source = "../.."
+}
+
+// MI-PARENT-11B: pubspec directory assets have no build-mode filter. Filter
+// only Flutter's generated release copy, before AGP compresses/signs it. The
+// source bundle and debug/profile outputs are never edited. Every release
+// invocation uses the trusted production approval policy, even with ENV=dev.
+// The task name/destination are pinned Flutter 3.47.7 integration points.
+tasks.withType<Copy>().configureEach {
+    if (name == "copyFlutterAssetsRelease") {
+        outputs.upToDateWhen { false } // never reuse an unsanitised/stale copy
+        doLast {
+            val appRoot = rootProject.projectDir.parentFile
+            val python = if (System.getProperty("os.name").startsWith("Windows")) {
+                listOf("py", "-3")
+            } else {
+                listOf("python3")
+            }
+            val staged = providers.exec {
+                isIgnoreExitValue = true
+                commandLine(python + listOf(
+                    "-I", "-B", File(appRoot, "scripts/production_asset_policy.py").path,
+                    "--root", appRoot.path,
+                    "--bundle", File(destinationDir, "flutter_assets").path,
+                ))
+            }
+            logger.lifecycle(staged.standardOutput.asText.get())
+            if (staged.result.get().exitValue != 0) {
+                throw GradleException("MI-PARENT-11B: " + staged.standardError.asText.get())
+            }
+        }
+    }
+}
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project == project && it.name == "assembleRelease" } ||
+        allTasks.any { it.project == project && it.name == "bundleRelease" }
+    ) {
+        if (allTasks.none { it.project == project && it.name == "copyFlutterAssetsRelease" }) {
+            throw GradleException("MI-PARENT-11B: release asset boundary task missing")
+        }
+    }
 }
 
 // MI-PRODUCT-04: the isolated build must never carry the production identity.

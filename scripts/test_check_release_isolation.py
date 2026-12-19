@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -30,14 +31,28 @@ class CheckReleaseIsolationTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self._tmp.name)
+        # Isolate the pre-existing AOT/marker controls here. The real policy
+        # gets byte/ZIP tests in test_production_asset_policy and CI's APK scan.
+        self.policy_patch = patch.object(cri.production_asset_policy, "check_apk", return_value=[])
+        self.asset_policy = self.policy_patch.start()
 
     def tearDown(self):
+        self.policy_patch.stop()
         self._tmp.cleanup()
+
+    def test_artifact_policy_is_mandatory_for_all_entrypoints(self):
+        apk = _apk(self.dir, {cri.LIBAPP: GOOD_SNAPSHOT})
+        self.asset_policy.return_value = ["unauthorised curriculum asset"]
+        self.assertIn("unauthorised curriculum asset", cri.check(apk))
+        self.assertEqual(cri.main([str(apk)]), 1)
+        self.asset_policy.assert_called_with(apk, Path(cri.__file__).resolve().parents[1])
 
     def test_isolated_release_passes(self):
         apk = _apk(self.dir, {cri.LIBAPP: GOOD_SNAPSHOT}, "com.example.prod")
         self.assertEqual(cri.check(apk, "com.example.prod"), [])
-        self.assertEqual(cri.main(["--expect-package", "com.example.prod", str(apk)]), 0)
+        with patch.object(cri.production_asset_policy, "check_apk", return_value=[]) as assets:
+            self.assertEqual(cri.main(["--expect-package", "com.example.prod", str(apk)]), 0)
+            assets.assert_called_once_with(apk, Path(cri.__file__).resolve().parents[1])
 
     def test_debug_build_fails(self):
         apk = _apk(self.dir, {cri.DEBUG_KERNEL: b"k"})
@@ -60,6 +75,14 @@ class CheckReleaseIsolationTest(unittest.TestCase):
                      "assets/research_private/x.txt"):
             apk = _apk(self.dir, {cri.LIBAPP: GOOD_SNAPSHOT, name: b"x"})
             self.assertTrue(any("forbidden entry" in f for f in cri.check(apk)), name)
+
+    def test_parent_and_developer_markers_in_alternate_assets_fail(self):
+        for markers in cri.ABSENT_MARKERS.values():
+            for marker in markers:
+                for encoding in ("latin-1", "utf-16-le"):
+                    apk = _apk(self.dir, {cri.LIBAPP: GOOD_SNAPSHOT,
+                               "assets/flutter_assets/packages/other/renamed.bin": marker.encode(encoding)})
+                    self.assertTrue(any("marker in release asset" in f for f in cri.check(apk)))
 
     def test_missing_control_invalidates_search(self):
         apk = _apk(self.dir, {cri.LIBAPP: b"nothing useful"})

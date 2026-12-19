@@ -106,7 +106,7 @@ jobs:
       # scripts/asset_pipeline package, which needs Pillow.
       - name: Gate unit tests
         working-directory: scripts
-        run: python3 -B -m unittest -v test_l10n_approval_gate test_check_flutter_gpu_apk test_check_release_isolation
+        run: python3 -B -m unittest -v test_l10n_approval_gate test_check_flutter_gpu_apk test_check_release_isolation test_production_asset_policy
 
   release-isolation:
     name: Release build isolation (throwaway signing)
