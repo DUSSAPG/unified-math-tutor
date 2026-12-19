@@ -3,6 +3,12 @@ if (project.findProperty('miParent03') != 'true') {
     throw new GradleException('MI-PARENT-03: debug settings require the isolated identity')
 }
 android {
+    // MI-PARENT-09B: isolated lab version only (in-place update of vc1).
+    // Normal builds never apply this file; pubspec version is unchanged.
+    defaultConfig {
+        versionCode 2
+        versionName '1.0.09b'
+    }
     sourceSets {
         debug {
             manifest.srcFile 'src/miParent03/AndroidManifest.xml'

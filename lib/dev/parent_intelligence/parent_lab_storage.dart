@@ -20,6 +20,26 @@ const parentLabProfiles = [
   LearnerProfile(id: 'parent03_ben', name: 'Ben (synthetic)'),
 ];
 
+/// MI-PARENT-09B: additional synthetic owners whose only records are
+/// evidence that no parent guide teaches. IDs use the existing `synthetic-`
+/// convention, so no recommendation rule changes. Cy has a completed KS3
+/// coordinates lesson; Dee and Eve each have one unfinished KS3 algebra
+/// practice session drawn from a single unmapped subtopic.
+const parentLabNoGuideProfiles = [
+  LearnerProfile(id: 'synthetic-p09b_cy', name: 'Cy (synthetic)'),
+  LearnerProfile(id: 'synthetic-p09b_dee', name: 'Dee (synthetic)'),
+  LearnerProfile(id: 'synthetic-p09b_eve', name: 'Eve (synthetic)'),
+];
+const parentLabNoGuideLesson = 'lc4_ks3_coordinates_translation';
+const parentLabNoGuideSubtopics = {
+  'synthetic-p09b_dee': 'sequences_linear',
+  'synthetic-p09b_eve': 'algebra_simplify_substitute',
+};
+const parentLabAllProfiles = [
+  ...parentLabProfiles,
+  ...parentLabNoGuideProfiles,
+];
+
 /// Only the dedicated native package may prepare these disposable fixtures.
 /// A marker is a compatibility guard, not authentication or tamper resistance.
 class ParentLabStorage {
@@ -34,12 +54,21 @@ class ParentLabStorage {
     }
     final prefs = await SharedPreferences.getInstance();
     final fresh = prefs.getKeys().isEmpty;
+    // A v1.ready store is extended once, additively: existing Ada/Ben records
+    // are validated first and never rewritten. An interrupted extension is
+    // refused and preserved, like an interrupted first seed.
+    final extend = !fresh && prefs.getString(parentLabMarker) == 'v1.ready';
     if (fresh) {
-      await prefs.setString(parentLabMarker, 'v1.preparing');
+      await prefs.setString(parentLabMarker, 'v2.preparing');
       await prefs.setString('learner_profiles',
-          jsonEncode(parentLabProfiles.map((p) => p.toJson()).toList()));
+          jsonEncode(parentLabAllProfiles.map((p) => p.toJson()).toList()));
       await prefs.setString('active_learner_id', parentLabProfiles.first.id);
       await prefs.setString('onboarding_user_type', 'parent');
+    } else if (extend) {
+      _validateExisting(prefs, version: 1);
+      await prefs.setString(parentLabMarker, 'v2.extending');
+      await prefs.setString('learner_profiles',
+          jsonEncode(parentLabAllProfiles.map((p) => p.toJson()).toList()));
     } else {
       _validateExisting(prefs);
     }
@@ -54,17 +83,21 @@ class ParentLabStorage {
     if (fresh) {
       await access.setParentToolsEnabled(true);
       await _seed(prefs);
-      await prefs.setString(parentLabMarker, 'v1.ready');
+    }
+    if (fresh || extend) {
+      await _seedNoGuide(prefs);
+      await prefs.setString(parentLabMarker, 'v2.ready');
     }
     _validateExisting(prefs);
   }
 
-  void _validateExisting(SharedPreferences prefs) {
-    if (prefs.getString(parentLabMarker) != 'v1.ready') {
+  void _validateExisting(SharedPreferences prefs, {int version = 2}) {
+    if (prefs.getString(parentLabMarker) != 'v$version.ready') {
       throw StateError(
           'Incomplete or unsupported synthetic fixture; data preserved');
     }
-    const allowed = {
+    final roster = version == 1 ? parentLabProfiles : parentLabAllProfiles;
+    final allowed = {
       parentLabMarker,
       'learner_profiles',
       'active_learner_id',
@@ -79,21 +112,25 @@ class ParentLabStorage {
       'theme_mode',
       'text_scale',
       'reduce_motion',
+      if (version == 2) ...{
+        'lesson_evidence_v1_learner:synthetic-p09b_cy',
+        for (final id in parentLabNoGuideSubtopics.keys)
+          'continue_learning_checkpoint_v1_learner:$id',
+      },
     };
     if (prefs.getKeys().difference(allowed).isNotEmpty) {
       throw StateError('Unexpected storage namespace; no import or reset');
     }
-    final roster = jsonDecode(prefs.getString('learner_profiles') ?? 'null');
-    final expected = parentLabProfiles.map((p) => p.toJson()).toList();
-    if (jsonEncode(roster) != jsonEncode(expected) ||
-        !parentLabProfiles
-            .any((p) => p.id == prefs.getString('active_learner_id')) ||
+    final stored = jsonDecode(prefs.getString('learner_profiles') ?? 'null');
+    final expected = roster.map((p) => p.toJson()).toList();
+    if (jsonEncode(stored) != jsonEncode(expected) ||
+        !roster.any((p) => p.id == prefs.getString('active_learner_id')) ||
         !['student', 'parent', 'teacher']
             .contains(prefs.getString('onboarding_user_type'))) {
       throw StateError('Unexpected synthetic identities; data preserved');
     }
     final name = prefs.getString('onboarding_child_name');
-    if (name != null && !parentLabProfiles.any((p) => p.name == name)) {
+    if (name != null && !roster.any((p) => p.name == name)) {
       throw StateError('Unexpected display identity; data preserved');
     }
   }
@@ -175,6 +212,82 @@ class ParentLabStorage {
         'continue_learning_checkpoint_v1_${checkpoint.learnerScopeId}',
         jsonEncode(checkpoint.toJson()));
     await profiles.setActiveLearner(parentLabProfiles.first.id);
+    await writer.refreshForScopeChange();
+  }
+  /// MI-PARENT-09B fixtures. Uses the same writers and wire shapes as
+  /// [_seed]; content is read from the existing lesson catalogue and KS3
+  /// pack, never modified. The previously active learner is restored.
+  Future<void> _seedNoGuide(SharedPreferences prefs) async {
+    final profiles = LearnerProfilesService.instance;
+    final writer = LessonProgressService.instance;
+    await writer.init();
+    final previous = profiles.activeLearnerId.value;
+    final current = await LessonCatalogService.instance
+        .load(parentLabNoGuideLesson, const Locale('en', 'GB'));
+    final pack = await PackRegistryService.instance.forStage('KS3');
+    final rows = await JsonlPackLoader.instance.load(pack);
+    final cy = parentLabNoGuideProfiles.first.id;
+    await profiles.setActiveLearner(cy);
+    await writer.refreshForScopeChange();
+    final results = [true, false];
+    for (var i = 0; i < results.length; i++) {
+      await writer.recordQuestionAnswered(
+        lessonId: parentLabNoGuideLesson,
+        contentVersion: current.contentVersion,
+        objectiveId: 'synthetic-fixture-not-curriculum-evidence',
+        contentRef: 'parent09b.synthetic.cy.$i',
+        correct: results[i],
+        sessionInstanceId: 'parent09b.cy.0',
+      );
+    }
+    await writer.recordPracticeSessionCompleted(
+      lessonId: parentLabNoGuideLesson,
+      contentVersion: current.contentVersion,
+      setId: 'parent09b.synthetic',
+      sessionIndex: 0,
+      correctCount: 1,
+      questionCount: results.length,
+      sessionInstanceId: 'parent09b.cy.0',
+    );
+    final now = DateTime.now().toUtc();
+    for (final entry in parentLabNoGuideSubtopics.entries) {
+      final questionIds = rows
+          .where((r) =>
+              r['stage'] == 'KS3' &&
+              r['topicId'] == 'algebra' &&
+              r['subtopicId'] == entry.value)
+          .take(3)
+          .map((r) => r['id'] as String)
+          .toList();
+      if (questionIds.length != 3) {
+        throw StateError('Synthetic practice content unavailable');
+      }
+      final checkpoint = ContinueLearningCheckpoint(
+        schemaVersion: 1,
+        checkpointId: 'parent09b.synthetic.${entry.value}',
+        learnerScopeId: LearnerScopeId.learnerProfile(entry.key).value,
+        activityType: ContinueLearningActivityType.practiceSession,
+        contentVersion: 'ks3',
+        curriculumLevel: 'KS3',
+        topicId: 'algebra',
+        currentStep: 1,
+        totalSteps: 3,
+        startedAtUtc: now,
+        updatedAtUtc: now,
+        resumeCount: 0,
+        restorationPayload: {
+          'questionIds': questionIds,
+          'selectedIndices': [0],
+        },
+      );
+      await prefs.setString(
+          'continue_learning_checkpoint_v1_${checkpoint.learnerScopeId}',
+          jsonEncode(checkpoint.toJson()));
+    }
+    await profiles.setActiveLearner(
+        parentLabAllProfiles.any((p) => p.id == previous)
+            ? previous!
+            : parentLabProfiles.first.id);
     await writer.refreshForScopeChange();
   }
 }

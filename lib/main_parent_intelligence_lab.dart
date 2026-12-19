@@ -152,7 +152,8 @@ class _LabHomeState extends State<_LabHome> {
           Text('Synthetic profiles and disposable data only',
               style: Theme.of(context).textTheme.titleLarge),
           const Text(
-              'Ada and Ben are fixtures. No real learner records or private books are used.'),
+              'Ada, Ben, Cy, Dee and Eve are fixtures. No real learner records or '
+              'private books are used.'),
           const Text(
               'Educator review pending. Local roles and the shared PIN do not '
               'establish an authenticated parental relationship.'),
@@ -207,7 +208,10 @@ class _LabHomeState extends State<_LabHome> {
           const Text(
               'Expected fixtures: Ada — 2 completed sessions, 5 recorded answers, '
               '3 correct. Ben — 0 completed sessions, 1 recorded answer, 0 correct; '
-              'one unfinished checkpoint at 1 of 3 steps.'),
+              'one unfinished checkpoint at 1 of 3 steps. Cy — 1 completed '
+              'coordinates session, 2 recorded answers, 1 correct. Dee and Eve — '
+              'one unfinished algebra checkpoint each (sequences; simplifying and '
+              'substitution), with no parent guide expected.'),
           const Text(
               'Restart keeps these synthetic records and the PIN, but requires unlocking again. '
               'There is no reset, import, account sign-in or production navigation.'),

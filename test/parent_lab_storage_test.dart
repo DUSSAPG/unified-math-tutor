@@ -31,13 +31,13 @@ void main() {
     expect(p.getKeys(), {'real_profile'});
   });
   test(
-      'fresh dedicated storage seeds exactly two synthetic owners and existing records',
+      'fresh dedicated storage seeds exactly the synthetic owners and existing records',
       () async {
     await ParentLabStorage().prepare(nativePackageName: parentLabAppId);
     final p = await SharedPreferences.getInstance();
-    expect(p.getString(parentLabMarker), 'v1.ready');
+    expect(p.getString(parentLabMarker), 'v2.ready');
     expect(jsonDecode(p.getString('learner_profiles')!),
-        parentLabProfiles.map((p) => p.toJson()).toList());
+        parentLabAllProfiles.map((p) => p.toJson()).toList());
     expect(LocalPreferencesService.instance.parentAccessGranted, isFalse);
     expect(LocalPreferencesService.instance.hasParentPin, isFalse);
     final source = LocalParentProgressSource();
@@ -65,7 +65,7 @@ void main() {
     expect(access.parentAccessGranted, isFalse);
     expect(access.verifyParentPin('1234'), isTrue);
   });
-  for (final state in ['v1.preparing', 'v2.ready', 'corrupt']) {
+  for (final state in ['v1.preparing', 'v3.ready', 'corrupt']) {
     test('incomplete/future fixture $state fails without erasing stored state',
         () async {
       SharedPreferences.setMockInitialValues(
