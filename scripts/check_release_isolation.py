@@ -57,6 +57,14 @@ ABSENT_MARKERS = {
         "Enter a bearing as a number of degrees, for example 045.",
         "Enter a distance in kilometres, for example 6.",
     ),
+    "Parent Intelligence pilot": (
+        "/dev/parent-intelligence",
+        "Open Parent Maths Guide",
+        "MI.PARENT05.FRACTIONS.V1",
+        "MI.PARENT01.COACH.01",
+        "mi_parent03_synthetic_fixture_state",
+        "synthetic-p09b_dee",
+    ),
     "verified-tutor boundary": (
         "InMemoryAttemptRecorder",
         "PracticeItemResult",

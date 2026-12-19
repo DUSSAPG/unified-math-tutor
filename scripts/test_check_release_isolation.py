@@ -72,6 +72,23 @@ class CheckReleaseIsolationTest(unittest.TestCase):
         failures = cri.check(apk, "com.quantumlab.mathtutor.gb")
         self.assertTrue(any("applicationId" in f for f in failures))
 
+    def test_parent_markers_are_required_isolation_checks(self):
+        markers = cri.ABSENT_MARKERS["Parent Intelligence pilot"]
+        self.assertEqual(len(markers), 6)
+        self.assertIn("/dev/parent-intelligence", markers)
+        self.assertIn("mi_parent03_synthetic_fixture_state", markers)
+        self.assertIn("synthetic-p09b_dee", markers)
+        # test_every_marker_is_detected_latin1_and_utf16 injects each marker
+        # into otherwise-valid release APKs: controls prevent false passes.
+
+    def test_ci_exercises_enabled_parent_and_refusal_states(self):
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/flutter-ci.yml").read_text(encoding="utf-8")
+        self.assertIn("Parent Intelligence pilot matrix", workflow)
+        self.assertIn("Parent Intelligence isolated lab matrix", workflow)
+        self.assertIn("--dart-define=MI_PARENT_ANDROID_LAB=true", workflow)
+        self.assertIn("for environment in prod uat; do", workflow)
+        self.assertIn("scripts/check_release_isolation.py --expect-package", workflow)
     def test_missing_apk_is_usage_error(self):
         self.assertEqual(cri.main([str(self.dir / "absent.apk")]), 2)
 

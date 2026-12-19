@@ -81,6 +81,18 @@ jobs:
       - name: Test
         run: flutter test --no-pub
 
+      # MI-PARENT-11: the default suite intentionally refuses the opt-in pilot.
+      # Exercise its enabled states and explicit prod/UAT refusal separately.
+      - name: Parent Intelligence pilot matrix
+        run: flutter test --no-pub --dart-define=ENV=dev --dart-define=MI_PARENT_PILOT=true test/parent*_test.dart
+      - name: Parent Intelligence isolated lab matrix
+        run: flutter test --no-pub --dart-define=ENV=dev --dart-define=MI_PARENT_PILOT=true --dart-define=MI_PARENT_ANDROID_LAB=true test/parent*_test.dart
+      - name: Parent Intelligence production and UAT refusal
+        run: |
+          for environment in prod uat; do
+            flutter test --no-pub --dart-define=ENV="$environment" --dart-define=MI_PARENT_PILOT=true --dart-define=MI_PARENT_ANDROID_LAB=true test/parent*_test.dart
+          done
+
   python-gates:
     name: Release and localisation gate scripts
     runs-on: ubuntu-latest
