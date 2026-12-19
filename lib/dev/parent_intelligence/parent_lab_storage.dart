@@ -6,6 +6,10 @@ import '../../models/continue_learning_checkpoint.dart';
 import '../../services/learner_profiles_service.dart';
 import '../../services/learner_scope_resolver.dart';
 import '../../services/lesson_progress_service.dart';
+import '../../services/lesson_catalog_service.dart';
+import '../../services/jsonl_pack_loader.dart';
+import '../../services/pack_registry_service.dart';
+import 'dart:ui' show Locale;
 import '../../services/local_preferences_service.dart';
 import '../../services/onboarding_profile_service.dart';
 
@@ -99,12 +103,26 @@ class ParentLabStorage {
     final writer = LessonProgressService.instance;
     await writer.init();
     const lesson = 'lc1_ks3_ratio_foundations';
+    // Only a fresh dedicated synthetic store is seeded. Existing ready stores
+    // are never upgraded or rewritten to make evidence match.
+    final current = await LessonCatalogService.instance
+        .load(lesson, const Locale('en', 'GB'));
+    final pack = await PackRegistryService.instance.forStage('KS3');
+    final rows = await JsonlPackLoader.instance.load(pack);
+    final questionIds = rows
+        .where((r) => r['topicId'] == 'ratio_proportion')
+        .take(3)
+        .map((r) => r['id'] as String)
+        .toList();
+    if (questionIds.length != 3) {
+      throw StateError('Synthetic practice content unavailable');
+    }
     for (final session in [0, 1]) {
       final results = session == 0 ? [true, false, true] : [false, true];
       for (var i = 0; i < results.length; i++) {
         await writer.recordQuestionAnswered(
           lessonId: lesson,
-          contentVersion: 1,
+          contentVersion: current.contentVersion,
           objectiveId: 'synthetic-fixture-not-curriculum-evidence',
           contentRef: 'parent03.synthetic.$session.$i',
           correct: results[i],
@@ -113,7 +131,7 @@ class ParentLabStorage {
       }
       await writer.recordPracticeSessionCompleted(
         lessonId: lesson,
-        contentVersion: 1,
+        contentVersion: current.contentVersion,
         setId: 'parent03.synthetic',
         sessionIndex: session,
         correctCount: results.where((r) => r).length,
@@ -125,7 +143,7 @@ class ParentLabStorage {
     await writer.refreshForScopeChange();
     await writer.recordQuestionAnswered(
       lessonId: lesson,
-      contentVersion: 1,
+      contentVersion: current.contentVersion,
       objectiveId: 'synthetic-fixture-not-curriculum-evidence',
       contentRef: 'parent03.synthetic.ben.0',
       correct: false,
@@ -138,7 +156,7 @@ class ParentLabStorage {
       learnerScopeId:
           LearnerScopeId.learnerProfile(parentLabProfiles.last.id).value,
       activityType: ContinueLearningActivityType.practiceSession,
-      contentVersion: '1',
+      contentVersion: 'ks3',
       curriculumLevel: 'KS3',
       topicId: 'ratio_proportion',
       currentStep: 1,
@@ -146,8 +164,8 @@ class ParentLabStorage {
       startedAtUtc: now,
       updatedAtUtc: now,
       resumeCount: 0,
-      restorationPayload: const {
-        'questionIds': ['synthetic.1', 'synthetic.2', 'synthetic.3'],
+      restorationPayload: {
+        'questionIds': questionIds,
         'selectedIndices': [0],
       },
     );

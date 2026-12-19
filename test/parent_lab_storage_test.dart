@@ -106,7 +106,8 @@ void main() {
   }
   if (BuildFlags.parentAndroidLab) {
     testWidgets('lab PIN flow opens preview and returns safely', (t) async {
-      await ParentLabStorage().prepare(nativePackageName: parentLabAppId);
+      await t.runAsync(
+          () => ParentLabStorage().prepare(nativePackageName: parentLabAppId));
       await t.pumpWidget(const ParentIntelligenceLabApp());
       await t.pumpAndSettle();
       expect(find.text('Synthetic profiles and disposable data only'),
@@ -131,7 +132,8 @@ void main() {
   if (BuildFlags.parentAndroidLab) {
     testWidgets('legacy route is not registered in the isolated router',
         (t) async {
-      await ParentLabStorage().prepare(nativePackageName: parentLabAppId);
+      await t.runAsync(
+          () => ParentLabStorage().prepare(nativePackageName: parentLabAppId));
       await t.pumpWidget(const ParentIntelligenceLabApp());
       await t.pumpAndSettle();
       final context =
@@ -156,7 +158,8 @@ void main() {
           t.view.physicalSize = size;
           addTearDown(t.view.resetPhysicalSize);
           addTearDown(t.view.resetDevicePixelRatio);
-          await ParentLabStorage().prepare(nativePackageName: parentLabAppId);
+          await t.runAsync(() =>
+              ParentLabStorage().prepare(nativePackageName: parentLabAppId));
           t.platformDispatcher.textScaleFactorTestValue = scale;
           addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
           await t.pumpWidget(const ParentIntelligenceLabApp());

@@ -7,6 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/continue_learning_checkpoint.dart';
 import '../../services/learner_scope_resolver.dart';
 import '../../services/lesson_catalog_service.dart';
+import '../../core/config/build_flags.dart';
+import '../../services/jsonl_pack_loader.dart';
+import '../../services/pack_registry_service.dart';
+import 'parent_support.dart';
 
 /// Read-only projection of existing storage, never device-wide legacy history.
 class ParentProgressSnapshot {
@@ -20,9 +24,11 @@ class ParentProgressSnapshot {
     this.days = const {},
     this.unfinished,
     this.incompleteRecords = false,
+    this.support,
   });
 
   final String learnerId;
+  final ParentSupportRecommendation? support;
   final int completedSessions;
   final int answered;
   final int correct;
@@ -43,11 +49,18 @@ abstract interface class ParentProgressSource {
 }
 
 class LocalParentProgressSource implements ParentProgressSource {
+  LocalParentProgressSource({this.clock});
+  final DateTime Function()? clock;
   @override
   Future<ParentProgressSnapshot> load(String learnerId) async {
     final prefs = await SharedPreferences.getInstance();
-    final index = await LessonCatalogService.instance.index();
     final scope = LearnerScopeId.learnerProfile(learnerId).value;
+    // Freeze this explicit scope before asynchronous content reads.
+    final records = List<String>.of(
+        prefs.getStringList('lesson_evidence_v1_$scope') ?? const []);
+    final checkpoint =
+        prefs.getString('continue_learning_checkpoint_v1_$scope');
+    final index = await LessonCatalogService.instance.index();
     final versions = <String, int>{};
     for (final entry in index) {
       try {
@@ -59,10 +72,51 @@ class LocalParentProgressSource implements ParentProgressSource {
         // read-only count projection still follows its established contract.
       }
     }
+    final topics = {for (final entry in index) entry.lessonId: entry.topicId};
+    final stages = {for (final entry in index) entry.lessonId: entry.stage};
+    List<Map<String, dynamic>>? packRecords;
+    final supportAllowed = BuildFlags.parentIntelligencePilot &&
+        isParentSupportSyntheticProfile(learnerId);
+    if (supportAllowed && checkpoint != null) {
+      try {
+        final parsed =
+            ContinueLearningCheckpoint.tryDecode(jsonDecode(checkpoint));
+        if (parsed != null &&
+            parsed.learnerScopeId == scope &&
+            PackRegistryService.practiceStages
+                .contains(parsed.curriculumLevel)) {
+          final pack = await PackRegistryService.instance
+              .forStage(parsed.curriculumLevel);
+          packRecords = await JsonlPackLoader.instance.load(pack);
+          final ids = parsed.restorationPayload['questionIds'];
+          if (ids is List &&
+              JsonlPackLoader.instance
+                  .quarantineFor(pack.path)
+                  .any((d) => ids.contains(d.rawId))) {
+            packRecords = null;
+          }
+        }
+      } catch (_) {
+        // Preserve the checkpoint. Never invoke resume/init/quarantine services.
+      }
+    }
+    final support = supportAllowed
+        ? recommendParentSupport(
+            learnerId: learnerId,
+            nowUtc: (clock ?? DateTime.now)().toUtc(),
+            records: records,
+            checkpoint: checkpoint,
+            lessonTopics: topics,
+            lessonStages: stages,
+            lessonVersions: versions,
+            packRecords: packRecords,
+          )
+        : ParentSupportRecommendation.unavailable(learnerId);
     return projectParentProgress(
       learnerId: learnerId,
-      records: prefs.getStringList('lesson_evidence_v1_$scope') ?? const [],
-      checkpoint: prefs.getString('continue_learning_checkpoint_v1_$scope'),
+      support: support,
+      records: records,
+      checkpoint: checkpoint,
       lessonTopics: {for (final entry in index) entry.lessonId: entry.topicId},
       lessonStages: {for (final entry in index) entry.lessonId: entry.stage},
       lessonVersions: versions,
@@ -89,6 +143,7 @@ ParentProgressSnapshot projectParentProgress({
   required Map<String, String> lessonTopics,
   Map<String, String> lessonStages = const {},
   Map<String, int> lessonVersions = const {},
+  ParentSupportRecommendation? support,
 }) {
   if (learnerId.trim().isEmpty) throw const FormatException('Missing learner');
   final scope = LearnerScopeId.learnerProfile(learnerId).value;
@@ -215,6 +270,7 @@ ParentProgressSnapshot projectParentProgress({
   }
   return ParentProgressSnapshot(
     learnerId: learnerId,
+    support: support,
     completedSessions: completions.length,
     answered: answers.length,
     correct: answers.values.where((a) => a['result'] == 'correct').length,

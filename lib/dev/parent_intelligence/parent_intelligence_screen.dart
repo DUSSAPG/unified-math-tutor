@@ -16,6 +16,7 @@ import 'parent_content.dart';
 import 'parent_progress.dart';
 import 'parent_maths_help_catalog.dart';
 import 'parent_maths_help_view.dart';
+import 'parent_support_view.dart';
 
 const parentIntelligenceLocation = '/dev/parent-intelligence';
 
@@ -114,7 +115,7 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
 
   void _rosterChanged() {
     if (!profiles.profiles.value.any((p) => p.id == controller.learnerId)) {
-      unawaited(controller.select(null));
+      _identityChanged();
     }
     setState(() {});
   }
@@ -277,6 +278,16 @@ class _WorkspaceState extends State<_Workspace> with WidgetsBindingObserver {
     final data = controller.snapshot;
     if (data == null) return [const Text('No records available.')];
     return [
+      ParentSupportView(
+        key: ValueKey('support:${controller.learnerId}'),
+        learnerId: controller.learnerId!,
+        recommendation: data.support,
+        onOpenGuide: (id) => setState(() {
+          section = 3;
+          _helpId = id;
+        }),
+      ),
+      const SizedBox(height: 16),
       if (data.completedSessions == 0 && data.answered == 0)
         const Text(
             'No usable lesson practice records yet. Choose a suitable reviewed activity '
