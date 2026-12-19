@@ -74,6 +74,10 @@ class ParentSupportRecommendation {
 /// Pure projection of a single explicit profile's existing wire records.
 /// [packRecords] must come from the checkpoint's exact stage registry entry.
 /// No resume service, migration, quarantine, answer write or fuzzy label lookup.
+/// MI-PARENT-11A: [committedPracticeSessionIds] are this profile's session IDs
+/// with a committed practice-history completion (see
+/// [parentCommittedPracticeSessionIds]); [practiceHistoryReadable] is false
+/// when that history could not be decoded.
 ParentSupportRecommendation recommendParentSupport({
   required String learnerId,
   required DateTime nowUtc,
@@ -83,6 +87,8 @@ ParentSupportRecommendation recommendParentSupport({
   required Map<String, String> lessonStages,
   required Map<String, int> lessonVersions,
   List<Map<String, dynamic>>? packRecords,
+  Set<String> committedPracticeSessionIds = const {},
+  bool practiceHistoryReadable = true,
 }) {
   if (!isParentSupportSyntheticProfile(learnerId)) {
     return ParentSupportRecommendation.unavailable(learnerId);
@@ -178,81 +184,121 @@ ParentSupportRecommendation recommendParentSupport({
             'The unfinished record is corrupted, incompatible or belongs to '
             'another profile. It was not changed.');
       }
-      if (c.currentStep < c.totalSteps) {
-        final payload =
-            PracticeSessionRestorationPayload.tryDecode(c.restorationPayload);
-        if (payload == null ||
-            payload.questionIds.length != c.totalSteps ||
-            payload.selectedIndices.length != c.currentStep ||
-            payload.questionIds.toSet().length != payload.questionIds.length) {
+      // MI-PARENT-11A: every step count up to the total is classified here,
+      // so a saved checkpoint can never fall through to older history by
+      // omission. Only a checkpoint over 30 days old may yield to completions.
+      final payload =
+          PracticeSessionRestorationPayload.tryDecode(c.restorationPayload);
+      if (payload == null ||
+          payload.questionIds.length != c.totalSteps ||
+          payload.selectedIndices.length != c.currentStep ||
+          payload.questionIds.toSet().length != payload.questionIds.length) {
+        return result(
+            ParentEvidenceState.unavailable,
+            'The unfinished record has invalid or duplicate question references. '
+            'It was not changed.');
+      }
+      final e = _Evidence('continue_learning_checkpoint_v1', c.checkpointId,
+          c.curriculumLevel, c.topicId, c.updatedAtUtc, true);
+      final fresh = now.difference(c.updatedAtUtc) <=
+          ParentSupportRecommendation.staleAfter;
+      // At the final step, PR #16 saves the last answer with its feedback
+      // showing (answerChecked) before committing completion to practice
+      // history and clearing the checkpoint. Only history can distinguish an
+      // unfinished final question from a committed but uncleared completion.
+      // Resumable sessions cannot complete before the final step.
+      final finalStep = c.currentStep == c.totalSteps;
+      if (finalStep && !practiceHistoryReadable) {
+        if (fresh) {
           return result(
               ParentEvidenceState.unavailable,
-              'The unfinished record has invalid or duplicate question references. '
-              'It was not changed.');
-        }
-        final e = _Evidence('continue_learning_checkpoint_v1', c.checkpointId,
-            c.curriculumLevel, c.topicId, c.updatedAtUtc, true);
-        if (!const {'KS2', 'KS3', 'KS4', 'KS5'}.contains(c.curriculumLevel) ||
-            c.contentVersion != c.curriculumLevel.toLowerCase() ||
-            c.topicId == null ||
-            !canonicalTopicIds.contains(c.topicId)) {
-          activeFailure = result(
-              ParentEvidenceState.unsupported,
-              'The unfinished session has no supported exact topic/stage '
-              'coordinate. No topic is inferred from labels or an unfiltered session.',
+              'Practice history cannot be read, so it cannot be established '
+              'whether this saved session was completed. No guide is selected '
+              'and no older topic is substituted.',
               evidence: e);
-        } else if (packRecords == null) {
-          activeFailure = result(
+        }
+        activeFailure = match(e);
+      } else if (finalStep &&
+          committedPracticeSessionIds.contains(c.checkpointId)) {
+        // Completion was committed but the checkpoint was not yet cleared.
+        // It is not unfinished practice: treat it exactly as the cleared
+        // checkpoint that Home and the resolver already treat it as.
+      } else if (finalStep && !payload.answerChecked) {
+        if (fresh) {
+          return result(
               ParentEvidenceState.unavailable,
-              'Current practice content is unavailable. The unfinished record '
-              'was preserved without attempting to resume it.',
+              'Every answer in the saved session is recorded, but its completion '
+              'was not committed and no feedback is showing. It is neither '
+              'resumable nor completed, so no guide is selected and no older '
+              'topic is substituted.',
               evidence: e);
-        } else {
-          final byId = <String, List<Map<String, dynamic>>>{};
-          for (final row in packRecords) {
-            if (row['id'] is String) {
-              byId.putIfAbsent(row['id'] as String, () => []).add(row);
-            }
-          }
-          for (var i = 0; i < payload.questionIds.length; i++) {
-            final rows = byId[payload.questionIds[i]];
-            if (rows == null || rows.length != 1) {
-              return result(
-                  rows == null
-                      ? ParentEvidenceState.unavailable
-                      : ParentEvidenceState.ambiguous,
-                  'A saved question reference is missing or duplicated in current '
-                  'content. No guide is selected and no record was changed.',
-                  evidence: e);
-            }
-            final row = rows.single;
-            final options = row['options'];
-            final correctIndex = row['correct_index'] ?? row['answer_index'];
-            if (row['stage'] != c.curriculumLevel ||
-                row['topicId'] != c.topicId ||
-                options is! List ||
-                options.isEmpty ||
-                options.any((o) => o is! String) ||
-                correctIndex is! int ||
-                correctIndex < 0 ||
-                correctIndex >= options.length ||
-                (i < payload.selectedIndices.length &&
-                    payload.selectedIndices[i] >= options.length)) {
-              return result(
-                  ParentEvidenceState.ambiguous,
-                  'Saved practice and current content do not agree on one topic '
-                  'or a valid saved answer index. No guide is selected.',
-                  evidence: e);
-            }
-          }
-          final matched = match(_Evidence(
-              e.source, e.session, e.stage, e.topic, e.time, true, subtopics: {
-            for (final id in payload.questionIds)
-              byId[id]!.single['subtopicId'] as String?
-          }));
-          if (matched.state != ParentEvidenceState.stale) return matched;
-          activeFailure = matched;
         }
+        activeFailure = match(e);
+      } else if (!fresh) {
+        activeFailure = match(e);
+      } else if (!const {'KS2', 'KS3', 'KS4', 'KS5'}
+              .contains(c.curriculumLevel) ||
+          c.contentVersion != c.curriculumLevel.toLowerCase() ||
+          c.topicId == null ||
+          !canonicalTopicIds.contains(c.topicId)) {
+        return result(
+            ParentEvidenceState.unsupported,
+            'The unfinished session has no supported exact topic/stage '
+            'coordinate. No topic is inferred from labels or an unfiltered '
+            'session, and no older topic is substituted.',
+            evidence: e);
+      } else if (packRecords == null) {
+        return result(
+            ParentEvidenceState.unavailable,
+            'Current practice content is unavailable. The unfinished record '
+            'was preserved without attempting to resume it, and no older '
+            'topic is substituted.',
+            evidence: e);
+      } else {
+        final byId = <String, List<Map<String, dynamic>>>{};
+        for (final row in packRecords) {
+          if (row['id'] is String) {
+            byId.putIfAbsent(row['id'] as String, () => []).add(row);
+          }
+        }
+        for (var i = 0; i < payload.questionIds.length; i++) {
+          final rows = byId[payload.questionIds[i]];
+          if (rows == null || rows.length != 1) {
+            return result(
+                rows == null
+                    ? ParentEvidenceState.unavailable
+                    : ParentEvidenceState.ambiguous,
+                'A saved question reference is missing or duplicated in current '
+                'content. No guide is selected and no record was changed.',
+                evidence: e);
+          }
+          final row = rows.single;
+          final options = row['options'];
+          final correctIndex = row['correct_index'] ?? row['answer_index'];
+          if (row['stage'] != c.curriculumLevel ||
+              row['topicId'] != c.topicId ||
+              options is! List ||
+              options.isEmpty ||
+              options.any((o) => o is! String) ||
+              correctIndex is! int ||
+              correctIndex < 0 ||
+              correctIndex >= options.length ||
+              (i < payload.selectedIndices.length &&
+                  payload.selectedIndices[i] >= options.length)) {
+            return result(
+                ParentEvidenceState.ambiguous,
+                'Saved practice and current content do not agree on one topic '
+                'or a valid saved answer index. No guide is selected.',
+                evidence: e);
+          }
+        }
+        final matched = match(_Evidence(
+            e.source, e.session, e.stage, e.topic, e.time, true, subtopics: {
+          for (final id in payload.questionIds)
+            byId[id]!.single['subtopicId'] as String?
+        }));
+        if (matched.state != ParentEvidenceState.stale) return matched;
+        activeFailure = matched;
       }
     } catch (_) {
       return result(ParentEvidenceState.unavailable,
@@ -357,6 +403,33 @@ ParentSupportRecommendation recommendParentSupport({
       _utcTimestamp(latest['timestamp'])!,
       false,
       lessonId: lesson as String));
+}
+
+/// MI-PARENT-11A: session IDs with a committed completion in the raw
+/// `practice_session_history` value, for exactly [learnerScopeId]. Entries of
+/// other profiles and legacy entries without both IDs are ignored. Returns
+/// `null` when the value cannot be decoded (completion status unknown).
+/// Read-only; never repairs or rewrites the history.
+Set<String>? parentCommittedPracticeSessionIds(
+    String? rawHistory, String learnerScopeId) {
+  if (rawHistory == null) return <String>{};
+  try {
+    final list = jsonDecode(rawHistory);
+    if (list is! List) return null;
+    final ids = <String>{};
+    for (final entry in list) {
+      if (entry is! Map) return null;
+      final id = entry['sessionId'];
+      if (entry['learnerScopeId'] == learnerScopeId &&
+          id is String &&
+          id.isNotEmpty) {
+        ids.add(id);
+      }
+    }
+    return ids;
+  } catch (_) {
+    return null;
+  }
 }
 
 DateTime? _utcTimestamp(Object? value) {

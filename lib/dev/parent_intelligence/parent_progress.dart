@@ -60,6 +60,11 @@ class LocalParentProgressSource implements ParentProgressSource {
         prefs.getStringList('lesson_evidence_v1_$scope') ?? const []);
     final checkpoint =
         prefs.getString('continue_learning_checkpoint_v1_$scope');
+    // MI-PARENT-11A: only this profile's committed session IDs are read from
+    // the shared practice history, to tell a committed completion from an
+    // unfinished checkpoint. Its answers and counts are never projected.
+    final committed = parentCommittedPracticeSessionIds(
+        prefs.getString('practice_session_history'), scope);
     final index = await LessonCatalogService.instance.index();
     final versions = <String, int>{};
     for (final entry in index) {
@@ -110,6 +115,8 @@ class LocalParentProgressSource implements ParentProgressSource {
             lessonStages: stages,
             lessonVersions: versions,
             packRecords: packRecords,
+            committedPracticeSessionIds: committed ?? const {},
+            practiceHistoryReadable: committed != null,
           )
         : ParentSupportRecommendation.unavailable(learnerId);
     return projectParentProgress(
@@ -120,6 +127,7 @@ class LocalParentProgressSource implements ParentProgressSource {
       lessonTopics: {for (final entry in index) entry.lessonId: entry.topicId},
       lessonStages: {for (final entry in index) entry.lessonId: entry.stage},
       lessonVersions: versions,
+      committedPracticeSessionIds: committed ?? const {},
     );
   }
 }
@@ -148,6 +156,7 @@ ParentProgressSnapshot projectParentProgress({
   Map<String, String> lessonStages = const {},
   Map<String, int> lessonVersions = const {},
   ParentSupportRecommendation? support,
+  Set<String> committedPracticeSessionIds = const {},
 }) {
   if (learnerId.trim().isEmpty) throw const FormatException('Missing learner');
   final scope = LearnerScopeId.learnerProfile(learnerId).value;
@@ -264,7 +273,11 @@ ParentProgressSnapshot projectParentProgress({
       final parsed =
           ContinueLearningCheckpoint.tryDecode(jsonDecode(checkpoint));
       if (parsed != null && parsed.learnerScopeId == scope) {
-        unfinished = parsed;
+        // MI-PARENT-11A: a committed completion is not unfinished practice.
+        if (parsed.currentStep != parsed.totalSteps ||
+            !committedPracticeSessionIds.contains(parsed.checkpointId)) {
+          unfinished = parsed;
+        }
       } else {
         incomplete = true;
       }
