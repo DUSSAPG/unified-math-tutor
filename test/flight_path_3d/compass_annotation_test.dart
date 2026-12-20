@@ -8,6 +8,7 @@
 // These tests use the real camera (SceneFlightRenderer.camera), a real world
 // root (flutter_scene Node.globalTransform) and flutter_scene's own
 // Camera.worldToScreen. Screen convention: logical pixels, y down.
+import 'dart:convert';
 import 'dart:io' show File;
 import 'dart:math' as math;
 
@@ -52,8 +53,25 @@ double screenAngle(Offset from, Offset to) {
 }
 
 /// Terrain tile under a layout (x, z), or null in a gap between tiles.
-TerrainTile? tileAt(double x, double z) {
-  for (final t in FlightSceneLayout.terrain()) {
+TerrainTile? tileAt(double x, double z, {bool historical = false}) {
+  final data = jsonDecode(
+      File('test/flight_path_3d/fixtures/mi_3d02_baseline.json')
+          .readAsStringSync()) as Map;
+  final tiles = historical
+      ? [
+          for (final row in data['terrain_tiles'] as List)
+            TerrainTile(
+                WorldPoint(
+                    (row['x'] as num).toDouble(),
+                    (row['top'] as num).toDouble() -
+                        (row['thickness'] as num).toDouble() / 2,
+                    (row['z'] as num).toDouble()),
+                (row['size'] as num).toDouble(),
+                (row['thickness'] as num).toDouble(),
+                TerrainKind.values.byName(row['kind'] as String))
+        ]
+      : FlightSceneLayout.terrain();
+  for (final t in tiles) {
     if ((x - t.centre.x).abs() <= t.size / 2 &&
         (z - t.centre.z).abs() <= t.size / 2) {
       return t;
@@ -64,19 +82,36 @@ TerrainTile? tileAt(double x, double z) {
 
 void main() {
   group('O-4 root cause', () {
-    test('the south tick lies inside a raised terrain tile; N/E/W do not', () {
+    test(
+        'original terrain buried the south tick; historical root cause remains pinned',
+        () {
       final ticks = FlightSceneLayout.cardinalTicks();
       bool buried(SceneSegment s) {
         // Tick cuboid: height width/2 about its centre (placeSegment).
         final top = s.a.y + s.width * .25;
         for (final p in [s.a, s.b]) {
-          final t = tileAt(p.x, p.z);
+          final t = tileAt(p.x, p.z, historical: true);
           if (t == null || t.centre.y + t.height / 2 <= top) return false;
         }
         return true;
       }
 
       expect([for (final t in ticks) buried(t)], [false, false, true, false]);
+    });
+
+    test('continuous terrain still needs a depth-independent compass layer',
+        () {
+      for (final segment in FlightSceneLayout.cardinalTicks()) {
+        final tickTop = segment.a.y + segment.width * .25;
+        for (final point in [segment.a, segment.b]) {
+          final tile = tileAt(point.x, point.z)!;
+          expect(tile.centre.y + tile.height / 2, greaterThan(tickTop));
+        }
+      }
+      final annotation = CompassAnnotation.project(
+          SceneFlightRenderer.camera(1), const Size(400, 400));
+      expect(annotation.ticks, hasLength(4));
+      expect(annotation.ring, hasLength(FlightSceneConfig.compassSegments));
     });
 
     test('the scene builds no compass meshes; only the layer draws it', () {
@@ -102,8 +137,7 @@ void main() {
       final c = CompassAnnotation.project(cam, size);
       final centre = project(ground(0, 0));
 
-      test('same positions as the scene: every end through the world root',
-          () {
+      test('same positions as the scene: every end through the world root', () {
         final ring = FlightSceneLayout.compassRing();
         final ticks = FlightSceneLayout.cardinalTicks();
         expect(c.ring, hasLength(ring.length));
@@ -113,8 +147,10 @@ void main() {
           expect((c.ring[i].$2 - project(ring[i].b)).distance, lessThan(1e-3));
         }
         for (var i = 0; i < 4; i++) {
-          expect((c.ticks[i].$1 - project(ticks[i].a)).distance, lessThan(1e-3));
-          expect((c.ticks[i].$2 - project(ticks[i].b)).distance, lessThan(1e-3));
+          expect(
+              (c.ticks[i].$1 - project(ticks[i].a)).distance, lessThan(1e-3));
+          expect(
+              (c.ticks[i].$2 - project(ticks[i].b)).distance, lessThan(1e-3));
         }
       });
 
@@ -145,14 +181,15 @@ void main() {
       });
 
       for (var h = 0.0; h < 360; h += 45) {
-        test('heading ${FlightPathMath.threeFigureBearing(h)}: the flight '
+        test(
+            'heading ${FlightPathMath.threeFigureBearing(h)}: the flight '
             'path crosses the ring on its bearing', () {
           final model = FlightPathLabModel()..setHeading(h);
           final layout = FlightSceneLayout.of(model);
           // The path, dropped to the ring's height, projected like the ring.
           final far = layout.dashes.last.b;
-          final p0 = project(WorldPoint(layout.start.x, ringHeight,
-              layout.start.z));
+          final p0 =
+              project(WorldPoint(layout.start.x, ringHeight, layout.start.z));
           final p1 = project(WorldPoint(far.x, ringHeight, far.z));
           final dir = p1 - p0;
           final crossing = [
@@ -200,8 +237,9 @@ void main() {
     expect(layer, findsOneWidget);
     expect(tester.getSize(layer), views['pixel 6a 02G']);
     // Above the scene: later in the Stack's paint order.
-    final stack = tester.widget<Stack>(find.ancestor(
-        of: find.byKey(sceneKey), matching: find.byType(Stack)).first);
+    final stack = tester.widget<Stack>(find
+        .ancestor(of: find.byKey(sceneKey), matching: find.byType(Stack))
+        .first);
     expect(stack.children.first.key, sceneKey);
     expect(
         find.descendant(
@@ -235,9 +273,13 @@ void main() {
 
   test('repaints only when the aspect changes', () {
     final a = CompassAnnotationPainter(SceneFlightRenderer.camera(1), 1);
-    expect(a.shouldRepaint(CompassAnnotationPainter(
-        SceneFlightRenderer.camera(1), 1)), isFalse);
-    expect(a.shouldRepaint(CompassAnnotationPainter(
-        SceneFlightRenderer.camera(1.5), 1.5)), isTrue);
+    expect(
+        a.shouldRepaint(
+            CompassAnnotationPainter(SceneFlightRenderer.camera(1), 1)),
+        isFalse);
+    expect(
+        a.shouldRepaint(
+            CompassAnnotationPainter(SceneFlightRenderer.camera(1.5), 1.5)),
+        isTrue);
   });
 }

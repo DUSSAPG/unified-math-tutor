@@ -29,7 +29,8 @@ const views = {
 
 WorldPoint get start => FlightSceneLayout.of(FlightPathLabModel()).start;
 
-double get padBottom => R.startMarkerPosition(start).y - R.startMarkerScale.y / 2;
+double get padBottom =>
+    R.startMarkerPosition(start).y - R.startMarkerScale.y / 2;
 double get padTop => R.startMarkerPosition(start).y + R.startMarkerScale.y / 2;
 
 /// Engine-space point of a layout-space position, through the real root.
@@ -50,8 +51,12 @@ double trainerMinY() {
   final accessors = j['accessors'] as List, meshes = j['meshes'] as List;
   var minY = double.infinity;
   for (final node in (j['nodes'] as List).cast<Map>()) {
-    expect(node.containsKey('rotation') || node.containsKey('scale') ||
-        node.containsKey('matrix'), isFalse, reason: 'bounds assume translation only');
+    expect(
+        node.containsKey('rotation') ||
+            node.containsKey('scale') ||
+            node.containsKey('matrix'),
+        isFalse,
+        reason: 'bounds assume translation only');
     final mesh = node['mesh'];
     if (mesh == null) continue;
     final ty = ((node['translation'] as List?)?[1] as num?)?.toDouble() ?? 0;
@@ -79,13 +84,18 @@ void main() {
       expect(R.startMarkerScale, vm.Vector3(.5, .06, .5));
       final src = File('lib/features/flight_path_3d/scene_flight_renderer.dart')
           .readAsStringSync();
-      expect(src, contains('_mesh(.12, .35, .9), vm.Vector3.zero(), startMarkerScale.clone())'));
-      expect(src, contains('_start.position = startMarkerPosition(layout.start);'));
+      expect(
+          src,
+          contains(
+              '_mesh(.12, .35, .9), vm.Vector3.zero(), startMarkerScale.clone())'));
+      expect(src,
+          contains('_start.position = startMarkerPosition(layout.start);'));
     });
 
     test('stays native scene geometry, not in the overlay', () {
       final overlay =
-          File('lib/features/flight_path_3d/compass_annotation.dart').readAsStringSync();
+          File('lib/features/flight_path_3d/compass_annotation.dart')
+              .readAsStringSync();
       expect(overlay, isNot(contains('startMarker')));
       expect(overlay, isNot(contains('.start')));
     });
@@ -111,7 +121,8 @@ void main() {
 
     test('aircraft occlusion: the waiting aircraft stays above the pad', () {
       const h = FlightSceneConfig.pathHeight;
-      final trainerBottom = h + trainerMinY() * R.aircraftScale;
+      final trainerBottom =
+          h + R.modelTransform().transform3(vm.Vector3(0, trainerMinY(), 0)).y;
       expect(trainerBottom, closeTo(.2255, 1e-4));
       expect(trainerBottom - padTop, greaterThan(.04));
       // Placeholder fuselage: 0.16 high, centred on the flight height.
@@ -127,7 +138,8 @@ void main() {
         final pad = cam.worldToScreen(engine(0, padTop, 0), e.value)!;
         expect((aircraft - pad).distance, lessThan(12), reason: e.key);
         expect(eye.distanceTo(engine(0, h, 0)),
-            lessThan(eye.distanceTo(engine(0, padTop, 0))), reason: e.key);
+            lessThan(eye.distanceTo(engine(0, padTop, 0))),
+            reason: e.key);
       }
     });
 
@@ -138,14 +150,18 @@ void main() {
         final pts = [for (final (a, _) in c.ring) a];
         final cx = pts.map((p) => p.dx).reduce((a, b) => a + b) / pts.length;
         final cy = pts.map((p) => p.dy).reduce((a, b) => a + b) / pts.length;
-        final r = pts.map((p) => (p - Offset(cx, cy)).distance).reduce((a, b) => a < b ? a : b);
+        final r = pts
+            .map((p) => (p - Offset(cx, cy)).distance)
+            .reduce((a, b) => a < b ? a : b);
         final m = R.startMarkerPosition(start);
         final pad = cam.worldToScreen(engine(m.x, padTop, m.z), e.value)!;
-        expect((pad - Offset(cx, cy)).distance, lessThan(r * .25), reason: e.key);
+        expect((pad - Offset(cx, cy)).distance, lessThan(r * .25),
+            reason: e.key);
         // Every top corner projects inside the view.
         for (final dx in [-.25, .25]) {
           for (final dz in [-.25, .25]) {
-            final q = cam.worldToScreen(engine(m.x + dx, padTop, m.z + dz), e.value)!;
+            final q =
+                cam.worldToScreen(engine(m.x + dx, padTop, m.z + dz), e.value)!;
             expect(Offset.zero & e.value, predicate<Rect>((v) => v.contains(q)),
                 reason: e.key);
           }
@@ -155,12 +171,14 @@ void main() {
 
     test('no Z-fighting: pad underside and tile top resolve in depth', () {
       for (final e in views.entries) {
-        final vp = R.camera(e.value.width / e.value.height).getViewTransform(e.value);
+        final vp =
+            R.camera(e.value.width / e.value.height).getViewTransform(e.value);
         double depth(double y) {
           final v = vp.transform(vm.Vector4(
               engine(0, y, 0).x, engine(0, y, 0).y, engine(0, y, 0).z, 1));
           return v.z / v.w;
         }
+
         final gap = (depth(R.terrainTopAt(start)) - depth(padBottom)).abs();
         // The authored near plane (0.1), the worst case: flutter_scene's
         // fitted near plane is far larger and separates them further. Still

@@ -1,0 +1,154 @@
+{
+  "buffer_payload_bytes": 203112,
+  "decorations": [
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 1.168883014585857,
+      "x": -11,
+      "z": -9
+    },
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 1.2414982889447292,
+      "x": -8,
+      "z": -12
+    },
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 1.766558985205386,
+      "x": -10,
+      "z": 10
+    },
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 1.601271883168757,
+      "x": 12,
+      "z": 7
+    },
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 1.1771185332963616,
+      "x": 12,
+      "z": -8
+    },
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 1.7924704025989686,
+      "x": -12,
+      "z": 9
+    },
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 1.301777578658781,
+      "x": 9,
+      "z": -12
+    },
+    {
+      "kind": "tree",
+      "radius": 0.46,
+      "top": 2.6376935475572845,
+      "x": 12,
+      "z": 11
+    },
+    {
+      "kind": "rocks",
+      "radius": 0.6,
+      "top": -0.30131886713000994,
+      "x": -12,
+      "z": -10
+    },
+    {
+      "kind": "rocks",
+      "radius": 0.6,
+      "top": 0.28470694087007026,
+      "x": 10,
+      "z": 10
+    },
+    {
+      "kind": "rocks",
+      "radius": 0.6,
+      "top": -0.2875964766191396,
+      "x": 11,
+      "z": -11
+    },
+    {
+      "kind": "vegetation",
+      "radius": 0.3,
+      "top": -0.15264426358507344,
+      "x": -11,
+      "z": -8
+    },
+    {
+      "kind": "vegetation",
+      "radius": 0.3,
+      "top": -0.1326629477675102,
+      "x": -8,
+      "z": -11
+    },
+    {
+      "kind": "vegetation",
+      "radius": 0.3,
+      "top": -0.2665589852053859,
+      "x": 10,
+      "z": -10
+    },
+    {
+      "kind": "vegetation",
+      "radius": 0.3,
+      "top": 0.33111698541414286,
+      "x": 11,
+      "z": 9
+    },
+    {
+      "kind": "vegetation",
+      "radius": 0.3,
+      "top": 0.22821304351096094,
+      "x": -12,
+      "z": 7
+    },
+    {
+      "kind": "vegetation",
+      "radius": 0.3,
+      "top": 0.18533546538723922,
+      "x": 7,
+      "z": 12
+    },
+    {
+      "kind": "vegetation",
+      "radius": 0.3,
+      "top": -0.12821304351096097,
+      "x": 12,
+      "z": -7
+    }
+  ],
+  "extent": 13.5,
+  "generator": "tools/build_flight_diorama.py",
+  "glb_bytes": 204232,
+  "glb_sha256": "00cad33311887394ae7fa120a6523c67c9e11726ae1c64ea590b1e44337f47b0",
+  "materials": 1,
+  "meshes": 1,
+  "original": true,
+  "primitives": 1,
+  "route_clearance_radius": 12.0,
+  "route_ground_ceiling": 0.15,
+  "schemaVersion": 1,
+  "sections": {
+    "banks": 96,
+    "boundary": 180,
+    "land": 960,
+    "rocks": 36,
+    "trees": 160,
+    "vegetation": 84,
+    "water": 96
+  },
+  "textures": 0,
+  "triangles": 1612,
+  "vertices": 4836
+}

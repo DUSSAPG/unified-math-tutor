@@ -87,6 +87,13 @@ jobs:
       - name: Test
         run: flutter test --no-pub
 
+      - name: Verify deterministic flight diorama and aircraft assets
+        run: |
+          python3 -B -m unittest discover -s tools -p test_build_flight_diorama.py
+          python3 -B -m unittest discover -s tools -p test_refine_flight_trainer_materials.py
+          python3 -B tools/build_flight_diorama.py --check
+          python3 -B tools/refine_flight_trainer_materials.py --check
+
       # MI-PARENT-11: the default suite intentionally refuses the opt-in pilot.
       # Exercise its enabled states and explicit prod/UAT refusal separately.
       - name: Parent Intelligence pilot matrix
