@@ -1,3 +1,6 @@
+import '../l10n/app_localizations.dart';
+import '../services/continue_learning_destination_resolver.dart';
+import '../services/continue_learning_service.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -752,8 +755,8 @@ final GoRouter appRouter = GoRouter(
                           path: 'examples',
                           builder: (context, state) =>
                               LessonWorkedExamplesScreen(
-                                lessonId: state.pathParameters['lessonId']!,
-                              ),
+                            lessonId: state.pathParameters['lessonId']!,
+                          ),
                         ),
                         GoRoute(
                           path: 'practice',
@@ -787,6 +790,23 @@ final GoRouter appRouter = GoRouter(
               path: '/practice',
               builder: (context, state) {
                 final extra = state.extra;
+                if (extra is ResolvedPracticeResume) {
+                  final service = ContinueLearningService.instance;
+                  if (extra.learnerScopeId != service.currentLearnerScopeId ||
+                      extra.checkpointId !=
+                          service.currentCheckpoint?.checkpointId) {
+                    return Scaffold(
+                        body: SafeArea(
+                            child: Center(
+                                child: Text(AppLocalizations.of(context)
+                                    .homeResumeUnavailable))));
+                  }
+                  return PracticeScreen(
+                    key: ValueKey(
+                        'resume::${extra.checkpointId}::${extra.resumeCount}'),
+                    resumeFrom: extra,
+                  );
+                }
                 final topic = extra is Map<String, dynamic>
                     ? extra['topic'] as String?
                     : null;

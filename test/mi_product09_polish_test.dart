@@ -118,18 +118,19 @@ Future<void> _pumpHome(WidgetTester tester) async {
   _setView(tester, const Size(412, 915));
   await tester.pumpWidget(_app(const Scaffold(body: HomeTabContent())));
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text('Solving equations'));
+  await tester.ensureVisible(find.byType(ContinueLearningCard));
   await tester.pumpAndSettle();
 }
 
 Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)));
+  await tester
+      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
   await tester.pumpAndSettle();
 }
 
 Finder _stage(String s) => find.byKey(ValueKey('curriculumSettingsStage-$s'));
-Finder _section(String t) => find.byKey(ValueKey('curriculumSettingsSection-$t'));
+Finder _section(String t) =>
+    find.byKey(ValueKey('curriculumSettingsSection-$t'));
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -154,14 +155,13 @@ void main() {
     });
 
     test('a fully answered session reports 10 of 10, never more', () {
-      final p = ContinueLearningProgress.fromSummary(
-          _summary(step: 10, total: 10))!;
+      final p =
+          ContinueLearningProgress.fromSummary(_summary(step: 10, total: 10))!;
       expect(p.fraction, 1.0);
     });
 
     test('unusable counts make no claim instead of a guessed value', () {
-      expect(
-          ContinueLearningProgress.fromSummary(_summary(step: 0, total: 0)),
+      expect(ContinueLearningProgress.fromSummary(_summary(step: 0, total: 0)),
           isNull);
       expect(
           ContinueLearningProgress.fromSummary(_summary(step: 11, total: 10)),
@@ -459,12 +459,13 @@ void main() {
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
       for (final text in [1.0, 2.0]) {
         for (final (name, size) in _viewports) {
-          testWidgets('${mode.name}, $name, text ${text}x: top-aligned, '
+          testWidgets(
+              '${mode.name}, $name, text ${text}x: top-aligned, '
               'one shared responsive width', (tester) async {
             await tester.runAsync(() => _restartWith({_stageKey: 'ks3'}));
             _setView(tester, size, text: text);
-            await tester.pumpWidget(
-                _app(const CurriculumSettingsScreen(), mode: mode));
+            await tester
+                .pumpWidget(_app(const CurriculumSettingsScreen(), mode: mode));
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
 

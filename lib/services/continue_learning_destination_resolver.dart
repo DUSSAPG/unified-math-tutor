@@ -22,6 +22,8 @@ class ResolvedPracticeResume {
     required this.currentStep,
     required this.selectedIndices,
     this.topicIdsByQuestionId = const <String, String>{},
+    this.learnerScopeId,
+    this.answerChecked = false,
   });
 
   /// Carried through so the resumer never needs to re-read
@@ -29,6 +31,8 @@ class ResolvedPracticeResume {
   /// principle have changed between resolve-time and construct-time, e.g.
   /// a scope change) — this object is self-contained.
   final String checkpointId;
+  final String? learnerScopeId;
+  final bool answerChecked;
   final DateTime startedAtUtc;
   final int resumeCount;
 
@@ -42,10 +46,11 @@ class ResolvedPracticeResume {
   final List<QuestionItem> questions;
   final Map<String, GraphQuestion> graphsByQuestionId;
 
-  /// Index of the next unanswered question — where the session resumes.
+  /// Visible question index. When answerChecked is true, this is the last
+  /// submitted question and its feedback, not a new attempt.
   final int currentStep;
 
-  /// One entry per already-answered question (`questions[0..currentStep)`),
+  /// One entry per already-answered question (including checked feedback),
   /// in the same order — the learner's recorded choice for each.
   final List<int> selectedIndices;
 
@@ -92,6 +97,14 @@ class ContinueLearningDestinationResolver {
     if (payload == null) return null;
     if (payload.questionIds.length != checkpoint.totalSteps) return null;
     if (payload.selectedIndices.length != checkpoint.currentStep) return null;
+    if (checkpoint.currentStep >= checkpoint.totalSteps &&
+        !payload.answerChecked) {
+      return null;
+    }
+    if (checkpoint.contentVersion.toLowerCase() !=
+        checkpoint.curriculumLevel.toLowerCase()) {
+      return null;
+    }
 
     try {
       final pack = await PackRegistryService.instance.forStage(
@@ -115,7 +128,17 @@ class ContinueLearningDestinationResolver {
           // different question while pretending it's the original one.
           return null;
         }
-        questions.add(questionFromPackJson(record));
+        if (checkpoint.topicId != null &&
+            topicIdFromPackJson(record) != checkpoint.topicId) {
+          return null;
+        }
+        final question = questionFromPackJson(record);
+        final answeredIndex = questions.length;
+        if (answeredIndex < payload.selectedIndices.length &&
+            payload.selectedIndices[answeredIndex] >= question.options.length) {
+          return null;
+        }
+        questions.add(question);
         final graph = GraphQuestion.fromQuestionJson(record);
         if (graph != null) graphs[id] = graph;
         final topicId = topicIdFromPackJson(record);
@@ -124,13 +147,17 @@ class ContinueLearningDestinationResolver {
 
       return ResolvedPracticeResume(
         checkpointId: checkpoint.checkpointId,
+        learnerScopeId: checkpoint.learnerScopeId,
+        answerChecked: payload.answerChecked,
         startedAtUtc: checkpoint.startedAtUtc,
         resumeCount: checkpoint.resumeCount,
         stage: checkpoint.curriculumLevel,
         topicId: checkpoint.topicId,
         questions: questions,
         graphsByQuestionId: graphs,
-        currentStep: checkpoint.currentStep,
+        currentStep: payload.answerChecked
+            ? checkpoint.currentStep - 1
+            : checkpoint.currentStep,
         selectedIndices: payload.selectedIndices,
         topicIdsByQuestionId: topicIds,
       );

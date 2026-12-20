@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app/reading_size_text_scaler.dart';
 import 'app/router.dart';
+import 'app/system_back_claims.dart';
 import 'core/bootstrap.dart';
 import 'l10n/app_localizations.dart';
 import 'services/locale_service.dart';
@@ -100,6 +101,9 @@ class _UnifiedMathTutorAppState extends State<UnifiedMathTutorApp>
               title: 'Math Intelligence',
               debugShowCheckedModeBanner: false,
               routerConfig: appRouter,
+              // F-18-1: keeps Android Back reaching Flutter while a screen
+              // (an active practice session) has claimed it.
+              onNavigationNotification: SystemBackClaims.onNavigationNotification,
               theme: AppTheme.light(),
               darkTheme: AppTheme.dark(),
               themeMode: themeMode,

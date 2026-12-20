@@ -13,6 +13,7 @@ import 'learner_scope_resolver.dart';
 import 'local_account_service.dart';
 import 'local_account_scope_token_store.dart';
 import 'onboarding_profile_service.dart';
+import 'session_history_service.dart';
 
 /// The single authoritative owner of Continue Learning persistence.
 ///
@@ -39,6 +40,7 @@ class ContinueLearningService {
 
   SharedPreferences? _prefs;
   bool _initialized = false;
+  int _identityRevision = 0;
   String? _localAccountScopeToken;
   LearnerScopeId _currentScope = LearnerScopeId.deviceGuest;
   ContinueLearningCheckpoint? _currentCheckpoint;
@@ -109,6 +111,7 @@ class ContinueLearningService {
   void _onIdentityMaybeChanged() {
     final nextScope = _resolveScope();
     if (nextScope == _currentScope) return;
+    _identityRevision++;
     _currentScope = nextScope;
     _loadForCurrentScope();
     updateSerial.value++;
@@ -174,7 +177,13 @@ class ContinueLearningService {
     if (!_initialized) return false;
     if (checkpoint.learnerScopeId != _currentScope.value) return false;
     final prefs = _prefs!;
-    await prefs.setString(_currentKey, jsonEncode(checkpoint.toJson()));
+    final revision = _identityRevision;
+    final key = _currentKey;
+    await prefs.setString(key, jsonEncode(checkpoint.toJson()));
+    if (revision != _identityRevision ||
+        checkpoint.learnerScopeId != _currentScope.value) {
+      return false;
+    }
     _currentCheckpoint = checkpoint;
     updateSerial.value++;
     return true;
@@ -193,7 +202,13 @@ class ContinueLearningService {
   Future<void> _remove(String checkpointId) async {
     if (!_initialized) return;
     if (_currentCheckpoint?.checkpointId != checkpointId) return;
+    final checkpoint = _currentCheckpoint;
+    final revision = _identityRevision;
     await _prefs!.remove(_currentKey);
+    if (revision != _identityRevision ||
+        !identical(checkpoint, _currentCheckpoint)) {
+      return;
+    }
     _currentCheckpoint = null;
     updateSerial.value++;
   }
@@ -212,10 +227,12 @@ class ContinueLearningService {
     try {
       final checkpoint = currentCheckpoint;
       if (checkpoint == null) return const ContinueLearningResumeNone();
-      final resolved =
-          await ContinueLearningDestinationResolver.resolvePracticeSession(
-        checkpoint,
-      );
+      final revision = _identityRevision;
+      final resolved = await previewPracticeResume();
+      if (revision != _identityRevision ||
+          !identical(checkpoint, currentCheckpoint)) {
+        return const ContinueLearningResumeNone();
+      }
       if (resolved != null) {
         return ContinueLearningResumeAvailable(resolved);
       }
@@ -223,6 +240,31 @@ class ContinueLearningService {
       return const ContinueLearningResumeUnavailable();
     } catch (_) {
       return const ContinueLearningResumeUnavailable();
+    }
+  }
+
+  /// Read-only Home validation; rejects a stale identity/content handoff.
+  Future<ResolvedPracticeResume?> previewPracticeResume() async {
+    final checkpoint = currentCheckpoint;
+    final revision = _identityRevision;
+    if (checkpoint == null) return null;
+    try {
+      final history = await SessionHistoryService.instance.load();
+      if (history.any((s) =>
+          s.sessionId == checkpoint.checkpointId &&
+          s.learnerScopeId == checkpoint.learnerScopeId)) {
+        return null;
+      }
+      final resolved =
+          await ContinueLearningDestinationResolver.resolvePracticeSession(
+              checkpoint);
+      if (revision != _identityRevision ||
+          !identical(checkpoint, currentCheckpoint)) {
+        return null;
+      }
+      return resolved;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -235,6 +277,7 @@ class ContinueLearningService {
   Future<void> refreshForScopeChange() async {
     if (!_initialized) return;
     _prefs = await SharedPreferences.getInstance();
+    _identityRevision++;
     _currentScope = _resolveScope();
     _loadForCurrentScope();
     updateSerial.value++;
@@ -246,6 +289,7 @@ class ContinueLearningService {
   void resetForTests() {
     _identitySources?.removeListener(_onIdentityMaybeChanged);
     _identitySources = null;
+    _identityRevision++;
     _prefs = null;
     _initialized = false;
     _localAccountScopeToken = null;

@@ -95,8 +95,11 @@ void main() {
     test('carries the topicId through unchanged', () async {
       final pack = await PackRegistryService.instance.forStage('KS2');
       final records = await JsonlPackLoader.instance.load(pack);
-      final id =
-          records.map((r) => r['id'] as String?).whereType<String>().first;
+      final id = records
+          .where((r) => r['topicId'] == 'fractions')
+          .map((r) => r['id'] as String?)
+          .whereType<String>()
+          .first;
 
       final checkpoint = _checkpoint(
         stage: 'KS2',
@@ -132,8 +135,11 @@ void main() {
         () async {
       final pack = await PackRegistryService.instance.forStage('KS2');
       final records = await JsonlPackLoader.instance.load(pack);
-      final realId =
-          records.map((r) => r['id'] as String?).whereType<String>().first;
+      final realId = records
+          .where((r) => r['topicId'] == 'fractions')
+          .map((r) => r['id'] as String?)
+          .whereType<String>()
+          .first;
 
       final checkpoint = _checkpoint(
         stage: 'KS2',
@@ -189,8 +195,11 @@ void main() {
         'persisted question id count', () async {
       final pack = await PackRegistryService.instance.forStage('KS2');
       final records = await JsonlPackLoader.instance.load(pack);
-      final id =
-          records.map((r) => r['id'] as String?).whereType<String>().first;
+      final id = records
+          .where((r) => r['topicId'] == 'fractions')
+          .map((r) => r['id'] as String?)
+          .whereType<String>()
+          .first;
 
       final checkpoint = _checkpoint(
         stage: 'KS2',
