@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:label="MI Parent Lab 03"
+        android:allowBackup="false" android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/mi_parent03_data_extraction_rules"
+        android:usesCleartextTraffic="false"
+        tools:replace="android:label" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+</manifest>

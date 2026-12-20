@@ -45,6 +45,23 @@ class BuildFlags {
   }) =>
       optInFlag && !releaseMode;
 
+  /// MI-PARENT-02: debug + exact dev environment + explicit opt-in only.
+  static const bool parentIntelligencePilotFlag =
+      bool.fromEnvironment('MI_PARENT_PILOT', defaultValue: false);
+  static const bool parentIntelligencePilot = kDebugMode &&
+      parentIntelligencePilotFlag &&
+      String.fromEnvironment('ENV', defaultValue: 'dev') == 'dev';
+
+  static bool parentIntelligencePilotAllowed({
+    required bool debugMode,
+    required bool optInFlag,
+    required String environment,
+  }) =>
+      debugMode && optInFlag && environment == 'dev';
+
+  static const bool parentAndroidLab = parentIntelligencePilot &&
+      bool.fromEnvironment('MI_PARENT_ANDROID_LAB', defaultValue: false);
+
   static bool get enableAllLocales => _enableAllLocales;
   static bool get enableUatLocales => Env.isUat && _enableAllLocales;
 }

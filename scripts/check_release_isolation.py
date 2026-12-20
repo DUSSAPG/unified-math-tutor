@@ -31,6 +31,9 @@ import sys
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import production_asset_policy  # noqa: E402
+
 LIBAPP = "lib/arm64-v8a/libapp.so"
 DEBUG_KERNEL = "assets/flutter_assets/kernel_blob.bin"
 
@@ -41,6 +44,9 @@ FORBIDDEN_ENTRY_FRAGMENTS = (
     "mi_curr",
     "research_private",
     "qa_evidence_private",
+    "parent_intelligence/",
+    "parent_guides/",
+    "mi_parent",
 )
 
 # Strings defined only in developer-only or unconnected code.
@@ -56,6 +62,14 @@ ABSENT_MARKERS = {
     "flight maths challenges": (
         "Enter a bearing as a number of degrees, for example 045.",
         "Enter a distance in kilometres, for example 6.",
+    ),
+    "Parent Intelligence pilot": (
+        "/dev/parent-intelligence",
+        "Open Parent Maths Guide",
+        "MI.PARENT05.FRACTIONS.V1",
+        "MI.PARENT01.COACH.01",
+        "mi_parent03_synthetic_fixture_state",
+        "synthetic-p09b_dee",
     ),
     "verified-tutor boundary": (
         "InMemoryAttemptRecorder",
@@ -78,7 +92,7 @@ def _contains(blob: bytes, text: str) -> bool:
     )
 
 
-def check(apk: Path, expect_package: str | None = None) -> list[str]:
+def check(apk: Path, expect_package: str | None = None, *, root: Path | None = None) -> list[str]:
     """Returns the list of failures (empty when isolated)."""
     failures: list[str] = []
     with zipfile.ZipFile(apk) as z:
@@ -93,6 +107,15 @@ def check(apk: Path, expect_package: str | None = None) -> list[str]:
                 if frag in low:
                     failures.append(f"forbidden entry packaged: {name}")
         blob = z.read(LIBAPP) if LIBAPP in names else b""
+        # Parent resources must not move from tree-shaken Dart into bundled
+        # JSON/text/package assets as a way around the compiled-code check.
+        for name in names:
+            if name.startswith("assets/") and not name.endswith("/"):
+                data = z.read(name)
+                for feature, markers in ABSENT_MARKERS.items():
+                    for marker in markers:
+                        if _contains(data, marker):
+                            failures.append(f"{feature} marker in release asset {name}: {marker!r}")
     if blob:
         for feature, markers in ABSENT_MARKERS.items():
             for marker in markers:
@@ -109,6 +132,9 @@ def check(apk: Path, expect_package: str | None = None) -> list[str]:
             app_id = json.loads(meta.read_text(encoding="utf-8")).get("applicationId")
             if app_id != expect_package:
                 failures.append(f"applicationId {app_id!r} != {expect_package!r}")
+    # Every entrypoint enforces the policy, including programmatic callers.
+    failures.extend(production_asset_policy.check_apk(
+        apk, root or Path(__file__).resolve().parents[1]))
     return failures
 
 
@@ -120,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.apk.is_file():
         print(f"usage error: {args.apk} is not a file", file=sys.stderr)
         return 2
-    failures = check(args.apk, args.expect_package)
+    failures = check(args.apk, args.expect_package, root=Path(__file__).resolve().parents[1])
     for f in failures:
         print(f"FAIL  {f}")
     markers = sum(len(m) for m in ABSENT_MARKERS.values())
@@ -129,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         f"RESULT: PASS - release AOT, no forbidden entries, {markers} developer-only "
-        f"markers absent, {len(PRESENT_CONTROLS)} controls present"
+        f"markers absent, {len(PRESENT_CONTROLS)} controls present; trusted curriculum asset policy PASS"
     )
     return 0
 

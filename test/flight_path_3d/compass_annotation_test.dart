@@ -82,8 +82,11 @@ void main() {
     test('the scene builds no compass meshes; only the layer draws it', () {
       // fs.Scene needs a GPU, so the scene's construction is checked at
       // source level: a depth-tested compass would be buried again.
+      // MI-PARENT-11A: normalise line endings; the checkout may be CRLF
+      // (core.autocrlf=true, no .gitattributes) while blobs are LF.
       final src = File('lib/features/flight_path_3d/scene_flight_renderer.dart')
-          .readAsStringSync();
+          .readAsStringSync()
+          .replaceAll('\r\n', '\n');
       expect(src, isNot(contains('compassRing()')));
       expect(src, isNot(contains('cardinalTicks()')));
       expect(src, contains('withCompassLayer(\n      fs.SceneView('));

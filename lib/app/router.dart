@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/config/build_flags.dart';
 import '../dev/curriculum_candidates/curriculum_candidates_screen.dart';
+import '../dev/parent_intelligence/parent_intelligence_screen.dart';
 import '../models/family_activity.dart';
 import '../screens/home/home_shell.dart';
 import '../screens/interactive_studios/interactive_studios_screen.dart';
@@ -665,6 +666,12 @@ final GoRouter appRouter = GoRouter(
       GoRoute(
         path: curriculumCandidatesLocation,
         builder: (context, state) => const CurriculumCandidatesScreen(),
+      ),
+
+    if (BuildFlags.parentIntelligencePilot)
+      GoRoute(
+        path: parentIntelligenceLocation,
+        builder: (context, state) => const ParentIntelligenceScreen(),
       ),
 
     // ── Main shell (StatefulShellRoute keeps per-tab back stacks) ─────────────

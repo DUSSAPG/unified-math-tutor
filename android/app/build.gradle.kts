@@ -1,6 +1,7 @@
 import java.io.FileInputStream
 import java.util.Base64
 import java.util.Properties
+import org.gradle.api.tasks.Copy
 
 plugins {
     id("com.android.application")
@@ -41,6 +42,35 @@ val allDartDefines = (providers.gradleProperty("dart-defines").orNull ?: "")
 if (!miProduct01 && allDartDefines.any { it.startsWith("MI_CURR_") }) {
     throw GradleException("MI_CURR_* defines are allowed only in the isolated MI-PRODUCT-01 build")
 }
+// MI-PARENT-03: a synthetic-data-only, debug-only identity and entrypoint.
+val miParent03Flag = providers.gradleProperty("miParent03").orNull
+if (miParent03Flag != null && miParent03Flag != "true") {
+    throw GradleException("MI-PARENT-03: miParent03 must be omitted or exactly true")
+}
+val miParent03 = miParent03Flag == "true"
+val miParent03AppId = "com.quantumlab.mathtutor.gb.parentlab03"
+if (miParent03 && miProduct01) {
+    throw GradleException("MI-PARENT-03: isolated identities are mutually exclusive")
+}
+if (!miParent03 && allDartDefines.any { it.startsWith("MI_PARENT_") }) {
+    throw GradleException("MI-PARENT-03: MI_PARENT_* defines require the isolated parent identity")
+}
+if (miParent03) {
+    val tasks = gradle.startParameter.taskNames
+    if (tasks.size != 1 || tasks.single().substringAfterLast(':') != "assembleDebug") {
+        throw GradleException("MI-PARENT-03: assembleDebug only; no profile, release or install tasks. Requested: ${tasks.joinToString()}")
+    }
+    val target = providers.gradleProperty("target").orNull
+    val requiredTarget = rootProject.file("../lib/main_parent_intelligence_lab.dart").canonicalFile
+    if (target == null || rootProject.file("..").resolve(target).canonicalFile != requiredTarget) {
+        throw GradleException("MI-PARENT-03: dedicated lib/main_parent_intelligence_lab.dart required")
+    }
+    val expected = listOf("ENV=dev", "MI_PARENT_PILOT=true", "MI_PARENT_ANDROID_LAB=true")
+    if (allDartDefines.sorted() != expected.sorted()) {
+        throw GradleException("MI-PARENT-03: exactly ENV=dev, MI_PARENT_PILOT=true and MI_PARENT_ANDROID_LAB=true required")
+    }
+}
+
 if (miProduct01) {
     val tasks = gradle.startParameter.taskNames
     val allowedTasks = setOf("assembleDebug", "assembleProfile")
@@ -119,7 +149,7 @@ android {
     defaultConfig {
         // TODO: set per-flavor applicationId before release (see docs/store_readiness/PACKAGE_ID_PLAN.md)
         applicationId =
-            if (miProduct01) "com.quantumlab.mathtutor.gb.product01" else "com.quantumlab.mathtutor.gb"
+            if (miParent03) miParent03AppId else if (miProduct01) "com.quantumlab.mathtutor.gb.product01" else "com.quantumlab.mathtutor.gb"
         minSdk = 24     // flutter.minSdkVersion in Flutter 3.41.2
         targetSdk = 36  // flutter.targetSdkVersion in Flutter 3.41.2
         versionCode = flutter.versionCode
@@ -142,13 +172,62 @@ android {
     }
 }
 
+// Isolated debug settings are separate from the existing GPU variant contract.
+if (miParent03) {
+    apply(from = "mi_parent03_debug.gradle")
+}
+
 flutter {
     source = "../.."
+}
+
+// MI-PARENT-11B: pubspec directory assets have no build-mode filter. Filter
+// only Flutter's generated release copy, before AGP compresses/signs it. The
+// source bundle and debug/profile outputs are never edited. Every release
+// invocation uses the trusted production approval policy, even with ENV=dev.
+// The task name/destination are pinned Flutter 3.47.7 integration points.
+tasks.withType<Copy>().configureEach {
+    if (name == "copyFlutterAssetsRelease") {
+        outputs.upToDateWhen { false } // never reuse an unsanitised/stale copy
+        doLast {
+            val appRoot = rootProject.projectDir.parentFile
+            val python = if (System.getProperty("os.name").startsWith("Windows")) {
+                listOf("py", "-3")
+            } else {
+                listOf("python3")
+            }
+            val staged = providers.exec {
+                isIgnoreExitValue = true
+                commandLine(python + listOf(
+                    "-I", "-B", File(appRoot, "scripts/production_asset_policy.py").path,
+                    "--root", appRoot.path,
+                    "--bundle", File(destinationDir, "flutter_assets").path,
+                ))
+            }
+            logger.lifecycle(staged.standardOutput.asText.get())
+            if (staged.result.get().exitValue != 0) {
+                throw GradleException("MI-PARENT-11B: " + staged.standardError.asText.get())
+            }
+        }
+    }
+}
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project == project && it.name == "assembleRelease" } ||
+        allTasks.any { it.project == project && it.name == "bundleRelease" }
+    ) {
+        if (allTasks.none { it.project == project && it.name == "copyFlutterAssetsRelease" }) {
+            throw GradleException("MI-PARENT-11B: release asset boundary task missing")
+        }
+    }
 }
 
 // MI-PRODUCT-04: the isolated build must never carry the production identity.
 if (miProduct01 && android.defaultConfig.applicationId != miProduct01AppId) {
     throw GradleException("MI-PRODUCT-01 must build $miProduct01AppId")
+}
+
+if (miParent03 && android.defaultConfig.applicationId != miParent03AppId) {
+    throw GradleException("MI-PARENT-03: independent application ID required")
 }
 
 // MI-INT-02E (D-1): Flutter GPU opt-in for the Flight Path Lab 3D prototype.
@@ -173,6 +252,7 @@ val flightPath3dPrototype = decodedDartDefines()["FLIGHT_PATH_3D_PROTOTYPE"] == 
 
 androidComponents {
     onVariants { variant ->
+
         if (flightPath3dPrototype && variant.buildType in flutterGpuBuildTypes) {
             variant.sources.manifests.addStaticManifestFile(flutterGpuOverlayManifest)
         }
