@@ -112,6 +112,37 @@ class CheckReleaseIsolationTest(unittest.TestCase):
         self.assertIn("--dart-define=MI_PARENT_ANDROID_LAB=true", workflow)
         self.assertIn("for environment in prod uat; do", workflow)
         self.assertIn("scripts/check_release_isolation.py --expect-package", workflow)
+
+    def test_ci_verifies_exact_head_and_parent_contracts(self):
+        # MI-PARENT-12: exact pull-request head in every required job, the
+        # shared progress/resume/profile contracts with the pilot compiled in,
+        # and the isolated parentlab03 Gradle identity guard.
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/flutter-ci.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}",
+            workflow)
+        self.assertEqual(workflow.count("ref: ${{ env.EXPECTED_HEAD }}"), 3)
+        self.assertEqual(workflow.count(
+            'run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"'), 3)
+        for job in ("Analyze and test (Flutter 3.47.7)",
+                    "Release and localisation gate scripts",
+                    "Release build isolation (throwaway signing)"):
+            self.assertIn("name: " + job, workflow)
+        self.assertIn(
+            "Learner progress, resume and profile isolation with the pilot enabled",
+            workflow)
+        for test in ("mi_product15_parent_progress_compat_test.dart",
+                     "mi_product14_session_resume_test.dart",
+                     "mi_product17_system_back_test.dart",
+                     "mi_product18_framework_back_test.dart"):
+            self.assertIn("test/" + test, workflow)
+        self.assertIn("-PmiParent03=false help", workflow)
+        self.assertIn("MI_PARENT_* defines require the isolated parent identity",
+                      workflow)
+        # Existing required steps are kept.
+        self.assertIn("run: flutter test --no-pub\n", workflow.replace("\r\n", "\n"))
+        self.assertIn("miProduct01 must be omitted or exactly true", workflow)
     def test_missing_apk_is_usage_error(self):
         self.assertEqual(cri.main([str(self.dir / "absent.apk")]), 2)
 

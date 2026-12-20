@@ -29,6 +29,9 @@ env:
   APP_DIR: apps/edex/unified_math_tutor
   # Immutable revision of the private shared-packages mirror; bump deliberately.
   SHARED_PACKAGES_REV: fa43770a6f9f4525f89391e7fd18c394025fd6a4
+  # MI-PARENT-12: test the exact pull-request head, not a synthetic merge ref.
+  # The target ruleset requires the head to be up to date with its base.
+  EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   analyze-and-test:
@@ -43,7 +46,10 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: apps/edex/unified_math_tutor
+          ref: ${{ env.EXPECTED_HEAD }}
           persist-credentials: false
+      - name: Verify exact candidate head
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
       - name: Check out shared packages (private, read-only)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -92,6 +98,21 @@ jobs:
           for environment in prod uat; do
             flutter test --no-pub --dart-define=ENV="$environment" --dart-define=MI_PARENT_PILOT=true --dart-define=MI_PARENT_ANDROID_LAB=true test/parent*_test.dart
           done
+      # MI-PARENT-12: the shared progress, resume and profile contracts that
+      # Parent Intelligence reads, re-run with the pilot compiled in.
+      - name: Learner progress, resume and profile isolation with the pilot enabled
+        run: >-
+          flutter test --no-pub --dart-define=ENV=dev --dart-define=MI_PARENT_PILOT=true
+          test/continue_learning_checkpoint_test.dart
+          test/continue_learning_service_test.dart
+          test/continue_learning_destination_resolver_test.dart
+          test/mi_product14_session_resume_test.dart
+          test/mi_product15_parent_progress_compat_test.dart
+          test/mi_product15_resume_usability_test.dart
+          test/mi_product17_system_back_test.dart
+          test/mi_product18_framework_back_test.dart
+          test/practice_screen_continue_learning_test.dart
+          test/practice_screen_continue_learning_resume_test.dart
 
   python-gates:
     name: Release and localisation gate scripts
@@ -101,7 +122,10 @@ jobs:
       - name: Check out app
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ env.EXPECTED_HEAD }}
           persist-credentials: false
+      - name: Verify exact candidate head
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
       # Named modules, not `discover`: discovery also imports the unrelated
       # scripts/asset_pipeline package, which needs Pillow.
       - name: Gate unit tests
@@ -120,7 +144,10 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: apps/edex/unified_math_tutor
+          ref: ${{ env.EXPECTED_HEAD }}
           persist-credentials: false
+      - name: Verify exact candidate head
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
       - name: Check out shared packages (private, read-only)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -170,3 +197,16 @@ jobs:
             echo "guard did not reject miProduct01=false"; exit 1
           fi
           grep -q "miProduct01 must be omitted or exactly true" "$RUNNER_TEMP/guard.txt"
+      - name: Isolated parentlab03 identity guard rejects invalid values
+        working-directory: apps/edex/unified_math_tutor/android
+        run: |
+          test -f gradlew
+          if bash ./gradlew -q -PmiParent03=false help > "$RUNNER_TEMP/parent-guard.txt" 2>&1; then
+            echo "guard did not reject miParent03=false"; exit 1
+          fi
+          grep -qF "miParent03 must be omitted or exactly true" "$RUNNER_TEMP/parent-guard.txt"
+          pilot=$(printf 'MI_PARENT_PILOT=true' | base64 | tr -d '\n')
+          if bash ./gradlew -q -Pdart-defines="$pilot" help > "$RUNNER_TEMP/parent-define.txt" 2>&1; then
+            echo "guard did not reject MI_PARENT_* without the isolated identity"; exit 1
+          fi
+          grep -qF "MI_PARENT_* defines require the isolated parent identity" "$RUNNER_TEMP/parent-define.txt"
