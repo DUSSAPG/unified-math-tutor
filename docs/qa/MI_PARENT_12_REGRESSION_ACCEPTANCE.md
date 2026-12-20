@@ -78,13 +78,21 @@ The full proposed publication range `6cf6674..<final head>` scans at **0** (re-r
 
 | Item | Result |
 |---|---|
-| Protected checkout | Fingerprint `6ffe17451c970287`, HEAD `5f49c50`, 24 dirty: unchanged |
+| Protected checkout | HEAD `5f49c50`, 24 dirty, contents unchanged: fingerprint **`6ffe17451c970287`** when computed with the historical `core.autocrlf=true`. See the note below. |
 | WIP `wip/fmiv2-5f49c50-20261216` | `4f7d9f4`, 24/24 blob parity |
 | Source branches | `integration/mi-parent-09-pixel` `9c9c534`, `-10-readiness` `dc5faef`, `-11a-last-question` `9053284`, `codex/mi-parent-11-integration-candidate` `78612df`, `codex/mi-parent-11b-asset-exclusion` `9b0a157`: unchanged |
 | Remote | Target `fc4eb96` and PR #16 `6cf6674` unchanged; no remote branch created |
 | Previous APKs | Accepted 09B lab APK `2d747a90…`, MI-11 (`e114644c…`) and 11B release APKs not modified |
 | Assets and exports | Source assets, pinned exports, approvals, `pubspec.lock` and generated l10n unchanged; `untranslated_messages.txt` restored to committed bytes after tool runs |
 | Learner data | No device and no learner data touched |
+
+**Note: the protected repository config was changed outside this milestone.**
+
+- The shared `.git/config` of the protected checkout, which all these worktrees use, was last written 2026-12-19 18:01:30 local time. That is after MI-PARENT-11A completed and before this milestone started.
+- It now contains `core.autocrlf false` and `extensions.worktreeconfig true`.
+- MI-PARENT-12 ran no `git config` command and left the file untouched; reverting it would itself modify the protected checkout.
+- Effect: the documented fingerprint formula, run with the new effective config, yields `40e46937cfdc9c84`, because `git diff` output for the CRLF-dirty files changes. With `-c core.autocrlf=true` it reproduces `6ffe17451c970287` exactly. Status is 24 entries under both settings. The protected working files are therefore unchanged.
+- The owner should confirm whether the change was intended. Until then, compute the fingerprint with `-c core.autocrlf=true` for comparability.
 
 ## 5. Decision
 
