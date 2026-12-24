@@ -29,9 +29,20 @@ class SceneFlightRenderer implements FlightSceneRenderer {
   /// Cockpit Math's original CC0 trainer (see assets/flight_path_3d/).
   static const defaultAircraftAsset = 'assets/flight_path_3d/trainer.glb';
   static const textureCap = 1024;
+  static const dioramaAsset = 'assets/flight_path_3d/diorama.glb';
 
-  /// Trainer span is 9.56 model units (metres); 0.1 gives about 1 world unit.
-  static const aircraftScale = 0.1;
+  /// Display scale only: the trainer is an illustrative aircraft, not a
+  /// world-distance ruler. Its span is ~1.91 units instead of ~0.96 so the
+  /// high wing, cabin and conventional tail read at the fixed overview camera.
+  static const aircraftScale = 0.2;
+
+  /// The unchanged trainer's lowest vertex (validated against GLB bounds).
+  static const aircraftModelMinY = -1.245;
+
+  /// Enlarge around the wheel-contact height, retaining the original lower
+  /// bound and start-pad clearance. The flight holder/path coordinates do not
+  /// move. No yaw, bearing, camera or challenge mathematics is changed.
+  static const aircraftVisualLift = -aircraftModelMinY * (aircraftScale - 0.1);
 
   final String aircraftAsset;
   final scene = fs.Scene();
@@ -53,8 +64,7 @@ class SceneFlightRenderer implements FlightSceneRenderer {
   @override
   bool ready = false;
 
-  fs.Mesh _mesh(double r, double g, double b, {double rough = .95}) =>
-      fs.Mesh(
+  fs.Mesh _mesh(double r, double g, double b, {double rough = .95}) => fs.Mesh(
         _unit,
         fs.PhysicallyBasedMaterial()
           ..baseColorFactor = vm.Vector4(r, g, b, 1)
@@ -91,27 +101,32 @@ class SceneFlightRenderer implements FlightSceneRenderer {
     if (_disposed) return;
     await probe.phase('scene_construction', () async {
       scene.add(worldRoot);
-      final kinds = {
-        TerrainKind.grass: _mesh(.36, .62, .32),
-        TerrainKind.field: _mesh(.70, .74, .38),
-        TerrainKind.hill: _mesh(.30, .50, .28),
-        TerrainKind.river: _mesh(.22, .55, .85, rough: .4),
-      };
-      for (final t in FlightSceneLayout.terrain()) {
-        _node(kinds[t.kind]!, _v(t.centre), vm.Vector3(t.size, t.height, t.size));
-      }
+      // Decorative geometry is static and independent of navigation elevation.
+      // The importer normally reflects glTF Z. Like the aircraft, retain the
+      // original layout axes here and let worldRoot perform the single conversion.
+      final terrain = await probe.phase('diorama_asset', () async {
+        final bytes = await rootBundle.load(dioramaAsset);
+        return fs.Node.fromGlbBytes(
+            bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+            maxTextureSize: textureCap);
+      });
+      if (_disposed) return;
+      terrain.localTransform = vm.Matrix4.identity();
+      worldRoot.add(terrain);
       // The compass ring and ticks are drawn by the annotation layer over
       // the view (see viewport and compass_annotation.dart), not as scene
       // meshes: raised terrain buried them (MI-INT-02H O-4).
-      final yellow = _mesh(1, .82, .1, rough: .6);
+      final yellow = _mesh(.95, .64, .08, rough: .65);
       final white = _mesh(1, 1, 1, rough: .6);
       _start = _node(
           _mesh(.12, .35, .9), vm.Vector3.zero(), startMarkerScale.clone());
-      _target = _node(yellow, vm.Vector3.zero(), vm.Vector3(.08, .7, .08));
-      _targetTop = _node(yellow, vm.Vector3.zero(), vm.Vector3.all(.26));
-      _landing = _node(white, vm.Vector3.zero(), vm.Vector3(.06, .5, .06))
+      _target = _node(
+          yellow, vm.Vector3.zero(), vm.Vector3(.035, targetStemHeight, .035));
+      _targetTop = _node(yellow, vm.Vector3.zero(), vm.Vector3(.24, .16, .04));
+      _landing = _node(
+          white, vm.Vector3.zero(), vm.Vector3(.03, landingStemHeight, .03))
         ..visible = false;
-      _landingTop = _node(white, vm.Vector3.zero(), vm.Vector3.all(.2))
+      _landingTop = _node(white, vm.Vector3.zero(), vm.Vector3(.18, .12, .03))
         ..visible = false;
       // Fixed dash pool: dashFractions never returns more than maxDashes.
       for (var i = 0; i < FlightSceneConfig.maxDashes; i++) {
@@ -185,9 +200,11 @@ class SceneFlightRenderer implements FlightSceneRenderer {
   static fs.Node createWorldRoot() =>
       fs.Node(name: 'world', localTransform: SceneAxes.layoutToEngine());
 
-  /// The aircraft model's transform under [aircraftHolder]: uniform scale.
+  /// Uniform visual enlargement with an anchored gear height under the
+  /// unchanged flight pose. No reflection or change to model -Z nose direction.
   static vm.Matrix4 modelTransform() =>
-      vm.Matrix4.diagonal3Values(aircraftScale, aircraftScale, aircraftScale);
+      vm.Matrix4.diagonal3Values(aircraftScale, aircraftScale, aircraftScale)
+        ..setTranslation(vm.Vector3(0, aircraftVisualLift, 0));
 
   /// Sun direction in layout space: from high in the south-east, over the
   /// viewer's right shoulder (the R2 light, mirrored with the camera).
@@ -199,8 +216,8 @@ class SceneFlightRenderer implements FlightSceneRenderer {
     const yaw = .62, pitch = .78;
     const radius = 12.6, fov = 45 * math.pi / 180;
     final d = radius / math.sin(fov / 2) * .78 * math.max(1, 1 / aspect);
-    return vm.Vector3(d * math.sin(yaw) * math.cos(pitch),
-        d * math.sin(pitch), d * math.cos(yaw) * math.cos(pitch));
+    return vm.Vector3(d * math.sin(yaw) * math.cos(pitch), d * math.sin(pitch),
+        d * math.cos(yaw) * math.cos(pitch));
   }
 
   /// Fixed isometric-style camera. Frames a 12-unit radius (the longest
@@ -244,6 +261,19 @@ class SceneFlightRenderer implements FlightSceneRenderer {
       terrainTopAt(start) + startMarkerClearance + startMarkerScale.y / 2,
       start.z);
 
+  // Slim location markers reuse the same four cuboids. Their X/Z anchors are
+  // the exact mathematical endpoints: no inset, offset or decorative distance.
+  static const targetStemHeight = .45;
+  static const landingStemHeight = .34;
+  static vm.Vector3 targetStemPosition(WorldPoint p) =>
+      _v(p) + vm.Vector3(0, targetStemHeight / 2, 0);
+  static vm.Vector3 targetHeadPosition(WorldPoint p) =>
+      _v(p) + vm.Vector3(0, .52, 0);
+  static vm.Vector3 landingStemPosition(WorldPoint p) =>
+      _v(p) + vm.Vector3(0, landingStemHeight / 2, 0);
+  static vm.Vector3 landingHeadPosition(WorldPoint p) =>
+      _v(p) + vm.Vector3(0, .37, 0);
+
   @override
   void apply(FlightSceneLayout layout) {
     if (!ready || _disposed) return;
@@ -253,14 +283,14 @@ class SceneFlightRenderer implements FlightSceneRenderer {
       if (show) placeSegment(_dashes[i], layout.dashes[i]);
     }
     _start.position = startMarkerPosition(layout.start);
-    _target.position = _v(layout.target) + vm.Vector3(0, .35, 0);
-    _targetTop.position = _v(layout.target) + vm.Vector3(0, .78, 0);
+    _target.position = targetStemPosition(layout.target);
+    _targetTop.position = targetHeadPosition(layout.target);
     _landing
       ..visible = layout.showLanding
-      ..position = _v(layout.predictedEnd) + vm.Vector3(0, .25, 0);
+      ..position = landingStemPosition(layout.predictedEnd);
     _landingTop
       ..visible = layout.showLanding
-      ..position = _v(layout.predictedEnd) + vm.Vector3(0, .56, 0);
+      ..position = landingHeadPosition(layout.predictedEnd);
     aircraftHolder
       ..position = _v(layout.aircraft)
       ..rotation = vm.Quaternion.axisAngle(

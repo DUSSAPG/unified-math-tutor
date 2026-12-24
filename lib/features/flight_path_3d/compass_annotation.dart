@@ -60,7 +60,9 @@ class CompassAnnotationPainter extends CustomPainter {
   static const ringColor = Color(0xF2FFFFFF);
   static const northColor = Color(0xFFD9261F);
   static const tickColor = Color(0xFF262E38);
-  static const ringWidth = 2.5, tickWidth = 6.0;
+  // Keep the annotation legible without letting thick strokes read as
+  // extensions of the aircraft wings. Projection/radius/positions are unchanged.
+  static const ringWidth = 1.5, tickWidth = 3.5;
 
   @override
   void paint(Canvas canvas, Size size) {

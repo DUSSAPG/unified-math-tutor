@@ -70,7 +70,8 @@ class FlightSceneLayout {
 
   /// [flightFraction] is the animation progress of a Test Flight, 0..1.
   /// Without a result the aircraft waits at the start.
-  static FlightSceneLayout of(FlightPathLabModel m, {double flightFraction = 0}) {
+  static FlightSceneLayout of(FlightPathLabModel m,
+      {double flightFraction = 0}) {
     const s = FlightSceneConfig.scale;
     const h = FlightSceneConfig.pathHeight;
     final p = m.result?.prediction ?? m.prediction;
@@ -133,30 +134,34 @@ class FlightSceneLayout {
         final x = i * size, z = j * size;
         // River: a gentle fixed curve crossing the map north-south.
         final riverX = 4.2 + 1.6 * math.sin(z * 0.28);
+        // Coherent land parcels instead of unrelated colour per grid cell.
+        // River membership and every mathematical X/Z coordinate are retained.
         final kind = (x - riverX).abs() < size * 0.55
             ? TerrainKind.river
-            : _hash(i, j) % 7 == 0
+            : _hash(i ~/ 3, j ~/ 3) % 7 == 0
                 ? TerrainKind.hill
-                : _hash(i, j) % 3 == 0
+                : _hash(i ~/ 3, j ~/ 3) % 3 == 0
                     ? TerrainKind.field
                     : TerrainKind.grass;
         // Tile top height; every tile stands on the same base, and every
         // top stays below the flight path.
         final top = switch (kind) {
-          TerrainKind.river => -0.08,
-          TerrainKind.hill => 0.10 + (_hash(j, i) % 4) * 0.04,
-          TerrainKind.field => 0.02,
-          TerrainKind.grass => (_hash(i + 3, j) % 3) * 0.02,
+          TerrainKind.river => 0.045,
+          TerrainKind.hill => 0.10,
+          TerrainKind.field => 0.065,
+          TerrainKind.grass => 0.07,
         };
         final height = top - terrainBase;
-        tiles.add(TerrainTile(WorldPoint(x, terrainBase + height / 2, z),
-            size * 0.98, height, kind));
+        tiles.add(TerrainTile(
+            WorldPoint(x, terrainBase + height / 2, z), size, height, kind));
       }
     }
     return tiles;
   }
 
-  static const terrainBase = -0.3;
+  // Thin decorative ground; X/Z grid centres, spacing and route units stay
+  // unchanged. Contiguous tiles avoid dark gaps and oversized cliff faces.
+  static const terrainBase = 0.04;
 
   static int _hash(int a, int b) {
     var h = (a * 73856093) ^ (b * 19349663);
