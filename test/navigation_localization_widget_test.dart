@@ -89,7 +89,7 @@ void main() {
         // Profile / Tutor / Help collapse behind the "More" sheet on phones.
         final moreDestinations = <(String, String)>[
           (l10n.navProfile, '/profile'),
-          (l10n.navTutor, '/tutor'),
+          (l10n.availabilityNavTutor, '/tutor'),
           (l10n.navHelp, '/help'),
         ];
         for (final destination in moreDestinations) {

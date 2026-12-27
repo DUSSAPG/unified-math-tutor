@@ -69,15 +69,17 @@ class ReleaseNotesScreen extends StatelessWidget {
                       ),
                       _ReleaseItem(
                         icon: Icons.star_outline,
-                        text: 'Premium upgrade placeholder screens',
+                        text:
+                            'Feature availability information; no subscription unlock',
                       ),
                       _ReleaseItem(
                         icon: Icons.smart_toy_outlined,
-                        text: 'AI Tutor with free guest tips and credit system',
+                        text:
+                            'AI Tutor is not yet available; no tips or credits consumed',
                       ),
                       _ReleaseItem(
                         icon: Icons.school_outlined,
-                        text: 'Oxford Track placeholder with premium gating',
+                        text: 'Oxford Track is not yet available',
                       ),
                       _ReleaseItem(
                         icon: Icons.palette_outlined,

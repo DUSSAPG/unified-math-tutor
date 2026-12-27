@@ -1,3 +1,4 @@
+import '../../widgets/shared/session_history_scope.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -61,6 +62,15 @@ class _JourneyActivity {
 /// launch pad while progress tracking gets a dedicated, revisitable place.
 class JourneyScreen extends StatelessWidget {
   const JourneyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => SessionHistoryScope(
+        builder: (_) => const _JourneyScreenContent(),
+      );
+}
+
+class _JourneyScreenContent extends StatelessWidget {
+  const _JourneyScreenContent();
 
   @override
   Widget build(BuildContext context) {

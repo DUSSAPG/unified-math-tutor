@@ -55,7 +55,8 @@ void main() {
 
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Practice'), findsOneWidget);
-    expect(find.text('Recommended'), findsOneWidget);
+    expect(find.text('Recommended'),
+        findsNothing); // No evidence-based recommendations yet.
     expect(find.text('More'), findsOneWidget);
     // GCSE isn't a directly-tappable chip until More is opened.
     expect(find.text('GCSE'), findsNothing);

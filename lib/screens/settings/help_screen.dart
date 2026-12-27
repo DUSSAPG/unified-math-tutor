@@ -141,7 +141,7 @@ class _HelpContent extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 _Bullet(l10n.helpParentalBullet1),
-                _Bullet(l10n.helpParentalBullet2),
+                _Bullet(l10n.availabilityHelpTopicPracticeBullet),
                 _Bullet(l10n.helpParentalBullet3),
                 _Bullet(l10n.helpParentalBullet4),
               ],

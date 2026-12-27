@@ -33,17 +33,9 @@ import 'streak_service.dart';
 ///   have their current value available synchronously once initialised —
 ///   [_recomputeSync] rebuilds the snapshot from these instantly, driven by
 ///   a merged listener, with no polling and no timers.
-/// * `SessionHistoryService` (no notifier, no synchronous cache — every
-///   call re-reads `SharedPreferences`) and `RecallCardCatalogService` (the
-///   full card list requires an async asset load, cached only after the
-///   first successful load) cannot be observed reactively without
-///   refactoring services this task is explicitly scoped not to touch.
-///   [refreshEvidence] pulls both on demand — call it after any action that
-///   changes session history (already wired into `SignOutService` and
-///   `LocalDataResetService`) — and their derived fields stay `null`
-///   ("not yet loaded") until the first successful pull. `RecallCardsProgressService.updateSerial`
-///   does fire on every recall attempt, so that one *is* wired reactively:
-///   its listener calls [refreshEvidence] again automatically.
+/// * Completed history and recall data are read asynchronously. Identity changes
+///   clear cached totals immediately; revision checks reject stale reads. History
+///   writes and recall updates both trigger a fresh, owner-filtered evidence pull.
 class CanonicalLearnerStateService {
   CanonicalLearnerStateService._();
   static final instance = CanonicalLearnerStateService._();
@@ -75,6 +67,8 @@ class CanonicalLearnerStateService {
 
   Listenable? _syncSources;
   bool _initialized = false;
+  String? _historyIdentity;
+  int _evidenceRevision = 0;
 
   /// Whether [init] has run. `SignOutService` and `LocalDataResetService`
   /// check this before calling [refreshEvidence] so that a caller which
@@ -104,6 +98,7 @@ class CanonicalLearnerStateService {
       ContinueLearningService.instance.updateSerial,
     ]);
     _syncSources!.addListener(_recomputeSync);
+    SessionHistoryService.instance.updates.addListener(_onRecallChanged);
     RecallCardsProgressService.instance.updateSerial
         .addListener(_onRecallChanged);
 
@@ -123,6 +118,10 @@ class CanonicalLearnerStateService {
     final learnerProfiles = LearnerProfilesService.instance;
     final account = LocalAccountService.instance.state;
     final previous = snapshot.value;
+    final identity = SessionHistoryService.instance.identityKey;
+    final changedOwner = identity != _historyIdentity;
+    _historyIdentity = identity;
+    if (changedOwner) _evidenceRevision++;
 
     final resolvedName = resolveLearnerFacingName(
       userType: onboarding.userType.value,
@@ -144,18 +143,21 @@ class CanonicalLearnerStateService {
       // Evidence fields are owned by refreshEvidence(), not this sync pass —
       // carry them forward unchanged so a sync-only update (e.g. the
       // learner's name changing) never resets them to "not yet loaded".
-      completedSessionCount: previous.completedSessionCount,
-      answeredQuestionCount: previous.answeredQuestionCount,
-      correctQuestionCount: previous.correctQuestionCount,
-      recallDueCount: previous.recallDueCount,
-      recallLearningCount: previous.recallLearningCount,
-      recallMasteredCount: previous.recallMasteredCount,
+      completedSessionCount:
+          changedOwner ? null : previous.completedSessionCount,
+      answeredQuestionCount:
+          changedOwner ? null : previous.answeredQuestionCount,
+      correctQuestionCount: changedOwner ? null : previous.correctQuestionCount,
+      recallDueCount: changedOwner ? null : previous.recallDueCount,
+      recallLearningCount: changedOwner ? null : previous.recallLearningCount,
+      recallMasteredCount: changedOwner ? null : previous.recallMasteredCount,
       dailyMissionProgress:
           MascotFuelService.instance.dailyMissionProgress.value,
       dailyMissionTarget: MascotFuelService.missionTarget,
       continueLearningStatus: ContinueLearningService.instance.status,
       resumableActivity: ContinueLearningService.instance.currentSummary,
     );
+    if (changedOwner) unawaited(refreshEvidence());
   }
 
   void _onRecallChanged() {
@@ -171,6 +173,8 @@ class CanonicalLearnerStateService {
   /// history (sign-out and full reset already do); recall changes trigger
   /// it automatically via `RecallCardsProgressService.updateSerial`.
   Future<void> refreshEvidence() async {
+    final revision = ++_evidenceRevision;
+    final identity = SessionHistoryService.instance.identityKey;
     final sessions = await SessionHistoryService.instance.load();
     var answered = 0;
     var correct = 0;
@@ -215,6 +219,10 @@ class CanonicalLearnerStateService {
       mastered = null;
     }
 
+    if (revision != _evidenceRevision ||
+        identity != SessionHistoryService.instance.identityKey) {
+      return;
+    }
     final previous = snapshot.value;
     snapshot.value = CanonicalLearnerState(
       schemaVersion: _schemaVersion,
@@ -243,10 +251,13 @@ class CanonicalLearnerStateService {
   /// the app's process lifetime like every other service here.
   void resetForTests() {
     _syncSources?.removeListener(_recomputeSync);
+    SessionHistoryService.instance.updates.removeListener(_onRecallChanged);
     _syncSources = null;
     RecallCardsProgressService.instance.updateSerial
         .removeListener(_onRecallChanged);
     _initialized = false;
+    _historyIdentity = null;
+    _evidenceRevision++;
     snapshot.value = _emptySnapshot;
   }
 }

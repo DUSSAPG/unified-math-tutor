@@ -851,6 +851,12 @@ final GoRouter appRouter = GoRouter(
                 // behaviour: same key, State reused, nothing reset.
                 final hubNavNonce =
                     extra is Map<String, dynamic> ? extra['hubNavNonce'] : null;
+                // MI-PRODUCT-23: set only by the ALI recommendation's action
+                // on the practice summary (see PracticeScreen.
+                // autoStartTopicDrill). Always paired with a fresh nonce.
+                final autoStartTopicDrill = extra is Map<String, dynamic>
+                    ? extra['autoStartTopicDrill'] as bool? ?? false
+                    : false;
                 return PracticeScreen(
                   key: ValueKey(
                     'practice::${topicId ?? topic ?? ''}::${stage ?? ''}::'
@@ -862,6 +868,7 @@ final GoRouter appRouter = GoRouter(
                   initialStage: stage,
                   preselectQuickStart: preselectQuickStart,
                   returnToHubTopicId: returnToHubTopicId,
+                  autoStartTopicDrill: autoStartTopicDrill,
                 );
               },
             ),

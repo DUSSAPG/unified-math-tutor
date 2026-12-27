@@ -223,6 +223,9 @@ class ContinueLearningService {
   /// "Continue" affordance never lingers indefinitely — see
   /// [ContinueLearningResumeOutcome] for why this returns a closed, typed
   /// result rather than a nullable value or a caught exception.
+  /// Exception (MI-CURR-20B): a checkpoint whose saved questions include one
+  /// held for integrity review is kept as saved and reported as
+  /// [ContinueLearningResumeOnHold], never invalidated.
   Future<ContinueLearningResumeOutcome> attemptResumePracticeSession() async {
     try {
       final checkpoint = currentCheckpoint;
@@ -236,11 +239,26 @@ class ContinueLearningService {
       if (resolved != null) {
         return ContinueLearningResumeAvailable(resolved);
       }
+      // MI-CURR-20B: a session paused on content that is now held for
+      // integrity review is preserved exactly as saved, never invalidated.
+      if (ContinueLearningDestinationResolver.referencesIntegrityHold(
+          checkpoint)) {
+        return const ContinueLearningResumeOnHold();
+      }
       await invalidate(checkpoint.checkpointId);
       return const ContinueLearningResumeUnavailable();
     } catch (_) {
       return const ContinueLearningResumeUnavailable();
     }
+  }
+
+  /// MI-CURR-20B: whether the current scope's saved practice session
+  /// references a question held for integrity review. Read-only.
+  bool get currentCheckpointReferencesIntegrityHold {
+    final checkpoint = currentCheckpoint;
+    return checkpoint != null &&
+        ContinueLearningDestinationResolver.referencesIntegrityHold(
+            checkpoint);
   }
 
   /// Read-only Home validation; rejects a stale identity/content handoff.

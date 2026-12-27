@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MI-DEVICE-12: launcher label for the isolated family-test identity
+     (com.quantumlab.mathtutor.gb.family01) only.
+
+     This is NOT a source set. build.gradle.kts merges this file only into the
+     debug variant built with -PmiFamily01=true.
+     Do not add activities, intent filters or permissions here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="MI Family Test"
+        tools:replace="android:label" />
+</manifest>

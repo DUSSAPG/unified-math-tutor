@@ -68,10 +68,12 @@ void main() {
         contains('variant.sources.manifests.addStaticManifestFile(flutterGpuOverlayManifest)'));
     // Exactly one place adds the overlay, and the overlay is not a source set.
     // (MI-PRODUCT-01 adds a second, label-only overlay for its isolated
-    // identity; it is covered by test/mi_product01_gating_test.dart.)
+    // identity; it is covered by test/mi_product01_gating_test.dart.
+    // MI-DEVICE-12 adds a third, label-only overlay for the family-test
+    // identity; covered by test/mi_device12_family_identity_test.dart.)
     expect('addStaticManifestFile(flutterGpuOverlayManifest)'.allMatchesIn(gradle),
         1);
-    expect('addStaticManifestFile'.allMatchesIn(gradle), 2);
+    expect('addStaticManifestFile'.allMatchesIn(gradle), 3);
     expect(gradle, isNot(contains('sourceSets')));
     // The key itself lives only in the overlay manifest, never in code.
     final code = gradle

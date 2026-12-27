@@ -138,7 +138,7 @@ class AppShell extends StatelessWidget {
       l10n.navJourney,
       l10n.homeFormulaLibraryTitle,
       l10n.navProfile,
-      l10n.navTutor,
+      l10n.availabilityNavTutor,
       l10n.navHelp,
     ];
     final currentIndex =
@@ -190,7 +190,7 @@ class AppShell extends StatelessWidget {
       NavigationRailDestination(
         icon: const Icon(LucideIcons.brain, size: 24),
         selectedIcon: const Icon(LucideIcons.brain, size: 24),
-        label: railLabel(l10n.navTutor),
+        label: railLabel(l10n.availabilityNavTutor),
       ),
       NavigationRailDestination(
         icon: const Icon(LucideIcons.helpCircle, size: 24),
@@ -505,7 +505,7 @@ class _MoreSheet extends StatelessWidget {
                     ),
                     _MoreSheetTile(
                       icon: LucideIcons.brain,
-                      label: l10n.navTutor,
+                      label: l10n.availabilityNavTutor,
                       onTap: () => onSelected(_MoreSheetAction.tutor),
                     ),
                     _MoreSheetTile(
@@ -1361,8 +1361,11 @@ class _ContinueLearningCardState extends State<ContinueLearningCard> {
             service.currentCheckpoint?.checkpointId) {
       context.go('/practice', extra: outcome.resume);
     } else {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AppLocalizations.of(context).homeResumeUnavailable)));
+          content: Text(outcome is ContinueLearningResumeOnHold
+              ? l10n.homeResumeOnHold
+              : l10n.homeResumeUnavailable)));
     }
   }
 
@@ -1417,9 +1420,19 @@ class _ContinueLearningCardState extends State<ContinueLearningCard> {
                               child: Text(l10n.loading));
                         }
                         if (result.data == null) {
+                          // MI-CURR-20B: a session paused on a held question
+                          // is kept; say so rather than the generic copy.
+                          final onHold =
+                              service.currentCheckpointReferencesIntegrityHold;
                           return Padding(
                               padding: const EdgeInsets.all(AppSpacing.md),
-                              child: Text(l10n.homeResumeUnavailable));
+                              child: Text(
+                                  onHold
+                                      ? l10n.homeResumeOnHold
+                                      : l10n.homeResumeUnavailable,
+                                  key: ValueKey(onHold
+                                      ? 'homeResumeOnHold'
+                                      : 'homeResumeUnavailable')));
                         }
                         return Padding(
                             padding: const EdgeInsets.all(AppSpacing.md),
@@ -1733,7 +1746,7 @@ class _OxfordTrackCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                l10n.homePremiumRequired,
+                                l10n.availabilityHomePremiumRequired,
                                 style: const TextStyle(
                                   fontSize: 8,
                                   fontWeight: FontWeight.bold,
@@ -1746,7 +1759,7 @@ class _OxfordTrackCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          l10n.homeOxfordTrackSubtitle,
+                          l10n.availabilityHomeOxfordTrackSubtitle,
                           style: TextStyle(
                               fontSize: 13, color: colors.secondaryText),
                         ),
@@ -2027,7 +2040,7 @@ class _WhatsNewCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.homeWhatsNewBody,
+                  l10n.availabilityHomeWhatsNewBody,
                   style: TextStyle(
                     color: colors.secondaryText,
                     fontSize: 12,

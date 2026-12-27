@@ -239,7 +239,9 @@ class RepositoryGateTest(unittest.TestCase):
     # lessonTypedUnitNotAccepted; its 7 redrafted keys were already pending),
     # + MI-PRODUCT-09 (2 per locale: homeContinueSessionProgress,
     # homeContinueNoSession).
-    EXPECTED_PENDING = {"de_CH": 568, "fr_CH": 546, "it_CH": 470}
+    # MI-PRODUCT-22: 25 unapproved availability fallbacks per locale.
+    # MI-DEVICE-12 adds 3 explicitly unapproved English fallbacks per locale.
+    EXPECTED_PENDING = {"de_CH": 597, "fr_CH": 575, "it_CH": 499}
 
     def _counts(self, pairs) -> dict[str, int]:
         counts: dict[str, int] = {}

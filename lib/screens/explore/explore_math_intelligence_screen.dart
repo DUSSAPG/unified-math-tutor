@@ -74,7 +74,7 @@ class ExploreMathIntelligenceScreen extends StatelessWidget {
                     icon: LucideIcons.calculator,
                     iconColor: const Color(0xFF3D7EFF),
                     title: l10n.explorePersonalisedPracticeTitle,
-                    body: l10n.explorePersonalisedPracticeBody,
+                    body: l10n.availabilityExplorePracticeBody,
                     onTap: () => context.go('/practice'),
                   ),
                   const SizedBox(height: 10),
@@ -174,7 +174,7 @@ class ExploreMathIntelligenceScreen extends StatelessWidget {
                   _AtelierFeatureCard(
                     icon: LucideIcons.brain,
                     title: l10n.exploreTutorConversationsTitle,
-                    body: l10n.exploreTutorConversationsBody,
+                    body: l10n.availabilityExploreTutorConversationsBody,
                     badge: l10n.exploreInAtelierBadge,
                     note: l10n.exploreInDevelopmentNote,
                   ),

@@ -36,12 +36,13 @@ void main() {
 
   test(
       'KS4: the loader quarantines the 3 known malformed generator-template '
-      'rows (insufficient options) and the 538 audited inexact Percentage '
-      'rows — nothing is quarantined for id reasons', () async {
+      'rows (insufficient options), the 538 audited inexact Percentage '
+      'rows and the 36 MI-CURR-20B integrity holds — nothing is '
+      'quarantined for id reasons', () async {
     final pack = await PackRegistryService.instance.forStage('KS4');
     await JsonlPackLoader.instance.load(pack);
     final diagnostics = JsonlPackLoader.instance.quarantineFor(pack.path);
-    expect(diagnostics, hasLength(541));
+    expect(diagnostics, hasLength(577));
     expect(
       diagnostics
           .where((d) => d.reason == QuarantineReason.insufficientOptions),
@@ -50,6 +51,10 @@ void main() {
     expect(
       diagnostics.where((d) => d.reason == QuarantineReason.knownInexactAnswer),
       hasLength(538),
+    );
+    expect(
+      diagnostics.where((d) => d.reason == QuarantineReason.integrityHold),
+      hasLength(36),
     );
     expect(
       diagnostics.any((d) =>

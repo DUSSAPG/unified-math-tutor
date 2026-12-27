@@ -1105,7 +1105,60 @@ class AppLocalizationsFr extends AppLocalizations {
       'Great work! Keep practising to improve your score.';
 
   @override
+  String get practiceSummaryEncouragementLow =>
+      'Not quite this time. Every question you try helps, so have another go.';
+
+  @override
+  String get practiceSummaryEncouragementFull =>
+      'Great work! You got every question right.';
+
+  @override
   String get practiceSummaryClose => 'Back to Practice';
+
+  @override
+  String get aliRecommendationTitle => 'Suggested next step';
+
+  @override
+  String aliRecommendationPractiseHeading(String topic) {
+    return 'Practise $topic';
+  }
+
+  @override
+  String aliRecommendationPractiseReason(
+      int correct, int answered, String topic) {
+    return 'You answered $correct of your last $answered $topic questions correctly.';
+  }
+
+  @override
+  String get aliRecommendationRepeatedNote =>
+      'Some of these mistakes happened in more than one session.';
+
+  @override
+  String aliRecommendationTryHeading(String topic) {
+    return 'Try $topic next';
+  }
+
+  @override
+  String aliRecommendationTryReason(String topic, String stage) {
+    return 'You have not practised $topic at $stage yet, and practice questions are ready for it.';
+  }
+
+  @override
+  String aliRecommendationStartAction(String topic) {
+    return 'Start $topic practice';
+  }
+
+  @override
+  String get aliRecommendationNeedMoreEvidence =>
+      'Answer a few more questions on a topic and we will suggest what to practise next.';
+
+  @override
+  String get aliRecommendationOnTrack =>
+      'Your recent answers are on track. Keep practising to build up more evidence.';
+
+  @override
+  String get aliRecommendationBasis =>
+      'Based only on your recent practice answers in this app.';
 
   @override
   String get helpFeatureRequestButton => 'Request a Feature';
@@ -6637,11 +6690,118 @@ class AppLocalizationsFr extends AppLocalizations {
       'This saved session cannot be resumed. No new session was started.';
 
   @override
+  String get homeResumeOnHold =>
+      'This saved session includes a question that is being reviewed, so it can\'t be resumed right now. Your saved answers are kept and no new session was started.';
+
+  @override
   String get practiceSaveExit => 'Save & Exit';
 
   @override
   String get practiceSaveExitBody =>
       'Your checked answers will be saved. You can resume this practice session from Home.';
+
+  @override
+  String get availabilityNavTutor => 'Tutor availability';
+
+  @override
+  String get availabilityHomeWhatsNewBody =>
+      'Practice, interactive maths labs and saved-session resume are available. AI Tutor and Oxford Track are not yet available.';
+
+  @override
+  String get availabilityOnboardingTechBadge =>
+      'Local practice and saved progress';
+
+  @override
+  String get availabilityHomePremiumRequired => 'Not yet available';
+
+  @override
+  String get availabilityHomeOxfordTrackSubtitle =>
+      'Oxford Track is not yet available. No subscription unlocks it.';
+
+  @override
+  String get availabilityTopicsTrackOxfordSub =>
+      'Not yet available. No subscription unlocks this track.';
+
+  @override
+  String get availabilityTopicsTrackGcseFoundationSub =>
+      'A separate Foundation tier is not yet available. Practice offers a shared KS4 question pool.';
+
+  @override
+  String get availabilityTopicsTrackGcseHigherSub =>
+      'A separate Higher tier is not yet available. Practice offers the same shared KS4 question pool.';
+
+  @override
+  String get availabilityTopicsPremiumComingSoon => 'Not yet available';
+
+  @override
+  String get availabilityTopicsPremiumLabel => 'NOT YET AVAILABLE';
+
+  @override
+  String get availabilityExamPacksCtaSubtitle =>
+      'KS2-KS5 practice is available. GCSE tier-specific packs, Oxford Track and AI Tutor are not yet available.';
+
+  @override
+  String get availabilityExamPacksIntro =>
+      'Choose an available stage practice pool. Separate GCSE tiers, Oxford Track and Tutor Credits are not yet available.';
+
+  @override
+  String get availabilityExamPackGcseSubtitle =>
+      'Shared KS4 practice pool; not separated or calibrated by GCSE tier.';
+
+  @override
+  String get availabilityExamPackTutorCreditsSubtitle =>
+      'Not yet available. Credits cannot unlock an AI Tutor.';
+
+  @override
+  String get availabilityExamPackTopUp => 'Not yet available';
+
+  @override
+  String get availabilityExamPackIncluded => 'Available';
+
+  @override
+  String get availabilityTutorCreditComingSoon =>
+      'Tutor Credits are not yet available.';
+
+  @override
+  String get availabilityUpgradeBody =>
+      'No subscription currently unlocks AI Tutor, Oxford Track or separate GCSE tiers. Existing stage practice remains available.';
+
+  @override
+  String get availabilityUpgradeTitle => 'Feature availability';
+
+  @override
+  String get availabilityExploreTutorConversationsBody =>
+      'AI Tutor is not yet available.';
+
+  @override
+  String get availabilityTutorTitle => 'AI Tutor - not yet available';
+
+  @override
+  String get availabilityTutorBody =>
+      'An AI mathematics tutor is not available in this app. The previous conversation screen used preset text, not verified answers. No tips or credits are consumed here. Use Practice, worked material where available, or ask your teacher for help.';
+
+  @override
+  String get availabilityGcseFoundationOption =>
+      'Foundation option - shared KS4 pool';
+
+  @override
+  String get availabilityGcseHigherOption =>
+      'Higher option - same shared KS4 pool';
+
+  @override
+  String get availabilitySharedPoolNotice =>
+      'Both options use the same KS4 questions. They are not separate tier papers or exam-board-calibrated assessments.';
+
+  @override
+  String get availabilityExplorePracticeBody =>
+      'Practice sessions for your chosen key stage and topics, with a suggested next step based on your recent answers.';
+
+  @override
+  String get availabilityOnboardingSupportingStatement =>
+      'Practise at your level.\nSee your progress.';
+
+  @override
+  String get availabilityHelpTopicPracticeBullet => 'Topic practice history';
 }
 
 /// The translations for French, as used in Switzerland (`fr_CH`).
@@ -13095,4 +13255,111 @@ class AppLocalizationsFrCh extends AppLocalizationsFr {
   @override
   String get lessonTypedNoLetterNeeded =>
       'Tape seulement le nombre, sans lettre ni signe égal, par exemple −3.';
+
+  @override
+  String get homeResumeOnHold =>
+      'This saved session includes a question that is being reviewed, so it can\'t be resumed right now. Your saved answers are kept and no new session was started.';
+
+  @override
+  String get availabilityNavTutor => 'Tutor availability';
+
+  @override
+  String get availabilityHomeWhatsNewBody =>
+      'Practice, interactive maths labs and saved-session resume are available. AI Tutor and Oxford Track are not yet available.';
+
+  @override
+  String get availabilityOnboardingTechBadge =>
+      'Local practice and saved progress';
+
+  @override
+  String get availabilityHomePremiumRequired => 'Not yet available';
+
+  @override
+  String get availabilityHomeOxfordTrackSubtitle =>
+      'Oxford Track is not yet available. No subscription unlocks it.';
+
+  @override
+  String get availabilityTopicsTrackOxfordSub =>
+      'Not yet available. No subscription unlocks this track.';
+
+  @override
+  String get availabilityTopicsTrackGcseFoundationSub =>
+      'A separate Foundation tier is not yet available. Practice offers a shared KS4 question pool.';
+
+  @override
+  String get availabilityTopicsTrackGcseHigherSub =>
+      'A separate Higher tier is not yet available. Practice offers the same shared KS4 question pool.';
+
+  @override
+  String get availabilityTopicsPremiumComingSoon => 'Not yet available';
+
+  @override
+  String get availabilityTopicsPremiumLabel => 'NOT YET AVAILABLE';
+
+  @override
+  String get availabilityExamPacksCtaSubtitle =>
+      'KS2-KS5 practice is available. GCSE tier-specific packs, Oxford Track and AI Tutor are not yet available.';
+
+  @override
+  String get availabilityExamPacksIntro =>
+      'Choose an available stage practice pool. Separate GCSE tiers, Oxford Track and Tutor Credits are not yet available.';
+
+  @override
+  String get availabilityExamPackGcseSubtitle =>
+      'Shared KS4 practice pool; not separated or calibrated by GCSE tier.';
+
+  @override
+  String get availabilityExamPackTutorCreditsSubtitle =>
+      'Not yet available. Credits cannot unlock an AI Tutor.';
+
+  @override
+  String get availabilityExamPackTopUp => 'Not yet available';
+
+  @override
+  String get availabilityExamPackIncluded => 'Available';
+
+  @override
+  String get availabilityTutorCreditComingSoon =>
+      'Tutor Credits are not yet available.';
+
+  @override
+  String get availabilityUpgradeBody =>
+      'No subscription currently unlocks AI Tutor, Oxford Track or separate GCSE tiers. Existing stage practice remains available.';
+
+  @override
+  String get availabilityUpgradeTitle => 'Feature availability';
+
+  @override
+  String get availabilityExploreTutorConversationsBody =>
+      'AI Tutor is not yet available.';
+
+  @override
+  String get availabilityTutorTitle => 'AI Tutor - not yet available';
+
+  @override
+  String get availabilityTutorBody =>
+      'An AI mathematics tutor is not available in this app. The previous conversation screen used preset text, not verified answers. No tips or credits are consumed here. Use Practice, worked material where available, or ask your teacher for help.';
+
+  @override
+  String get availabilityGcseFoundationOption =>
+      'Foundation option - shared KS4 pool';
+
+  @override
+  String get availabilityGcseHigherOption =>
+      'Higher option - same shared KS4 pool';
+
+  @override
+  String get availabilitySharedPoolNotice =>
+      'Both options use the same KS4 questions. They are not separate tier papers or exam-board-calibrated assessments.';
+
+  @override
+  String get availabilityExplorePracticeBody =>
+      'Practice sessions for your chosen key stage and topics, with a suggested next step based on your recent answers.';
+
+  @override
+  String get availabilityOnboardingSupportingStatement =>
+      'Practise at your level.\nSee your progress.';
+
+  @override
+  String get availabilityHelpTopicPracticeBullet => 'Topic practice history';
 }
