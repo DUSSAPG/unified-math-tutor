@@ -40,3 +40,12 @@ class ContinueLearningResumeUnavailable extends ContinueLearningResumeOutcome {
   static const defaultMessage =
       'This activity is no longer available — start a fresh practice session.';
 }
+
+/// MI-CURR-20B. A checkpoint existed but its saved question list includes a
+/// question now held for integrity review, so it cannot be reopened as it
+/// was. Unlike [ContinueLearningResumeUnavailable] the checkpoint is NOT
+/// invalidated: the learner's saved answers stay exactly as recorded, no
+/// replacement question is substituted, and no new session is started.
+class ContinueLearningResumeOnHold extends ContinueLearningResumeOutcome {
+  const ContinueLearningResumeOnHold();
+}

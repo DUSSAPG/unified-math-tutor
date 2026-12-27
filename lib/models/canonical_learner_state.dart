@@ -106,14 +106,14 @@ class CanonicalLearnerState {
 
   /// Derived from `SessionHistoryService.load()`, the same computation
   /// Journey's `_JourneyActivity.from()` already performs, so this can
-  /// never disagree with what Journey shows. `SessionHistoryService` has no
-  /// synchronous cache and no change notifier, so this field is `null`
+  /// agree with Journey's owned records. History changes trigger a fresh
+  /// asynchronous read, so this field is `null` after an owner switch
   /// until `CanonicalLearnerStateService.refreshEvidence()` has completed
   /// at least once this run — `null` means "not yet loaded", never a real
   /// zero.
   final int? completedSessionCount;
 
-  /// Total questions across all sessions in `SessionHistoryService`. Same
+  /// Total questions across owned sessions returned by `SessionHistoryService`. Same
   /// nullability rule as [completedSessionCount].
   final int? answeredQuestionCount;
 

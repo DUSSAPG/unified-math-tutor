@@ -523,7 +523,7 @@ void main() {
     final global = await PracticeAvailabilityResolver.resolveQuickStart('KS4');
     expectNoInexact(
         (global as PracticeLoadReady).records, 'global Quick Start');
-    expect(global.records, hasLength(17921));
+    expect(global.records, hasLength(17885)); // 36 MI-CURR-20B holds
   });
 
   test('$inexactTitle: Topic Drill for every KS4 topic', () async {

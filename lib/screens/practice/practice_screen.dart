@@ -12,6 +12,7 @@ import '../../models/continue_learning_checkpoint.dart';
 import '../../models/practice_context.dart';
 import '../../models/practice_session_restoration_payload.dart';
 import '../../models/graph_question.dart';
+import '../../services/ali_learning_recommendation.dart';
 import '../../services/continue_learning_destination_resolver.dart';
 import '../../services/continue_learning_service.dart';
 import '../../services/curriculum_service.dart';
@@ -104,9 +105,9 @@ bool _examChoiceAvailable(_ExamChoice exam, String stage) {
 String _examChoiceLabel(AppLocalizations l10n, _ExamChoice exam) {
   switch (exam) {
     case _ExamChoice.gcseFoundation:
-      return l10n.topicsTrackGcseFoundation;
+      return l10n.availabilityGcseFoundationOption;
     case _ExamChoice.gcseHigher:
-      return l10n.topicsTrackGcseHigher;
+      return l10n.availabilityGcseHigherOption;
     case _ExamChoice.oxfordTrack:
       return l10n.topicsTrackOxford;
     case _ExamChoice.swissGymnasium:
@@ -167,6 +168,14 @@ class PracticeScreen extends StatefulWidget {
   /// preserves every non-Hub call site's existing Back behaviour untouched.
   final String? returnToHubTopicId;
 
+  /// MI-PRODUCT-23: starts a Topic Drill for [selectedTopicId] at
+  /// [initialStage] immediately, without the setup screen. Set only by the
+  /// ALI recommendation's action, after it has confirmed the drill is
+  /// available; [_startSession] still fails closed to the unavailable view
+  /// if the content has gone. Ignored unless both [selectedTopicId] and
+  /// [initialStage] are set.
+  final bool autoStartTopicDrill;
+
   const PracticeScreen({
     super.key,
     this.selectedTopic,
@@ -176,6 +185,7 @@ class PracticeScreen extends StatefulWidget {
     this.initialStage,
     this.preselectQuickStart = false,
     this.returnToHubTopicId,
+    this.autoStartTopicDrill = false,
   });
 
   @override
@@ -215,6 +225,11 @@ class _PracticeScreenState extends State<PracticeScreen>
   // progress or analytics, which keep using QuestionItem.topic and
   // widget.selectedTopicId exactly as before.
   final Map<String, String> _topicIdsByQuestionId = {};
+
+  /// MI-PRODUCT-23: the ALI next step for the session just completed,
+  /// computed from the learner's scoped history after this session was
+  /// recorded. `null` outside the summary.
+  Future<AliRecommendation>? _recommendation;
   String? _sessionTopicId;
   int _currentIndex = 0;
   int? _selectedOption;
@@ -251,6 +266,11 @@ class _PracticeScreenState extends State<PracticeScreen>
     final resume = widget.resumeFrom;
     if (resume != null) {
       _restoreFromResolvedResume(resume);
+    } else if (widget.autoStartTopicDrill &&
+        widget.selectedTopicId != null &&
+        widget.initialStage != null) {
+      _selectedMode = _PracticeMode.topicDrill;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startSession());
     } else if (widget.autoStart) {
       _selectedMode = _PracticeMode.quickStart;
       WidgetsBinding.instance.addPostFrameCallback((_) => _startSession());
@@ -397,6 +417,8 @@ class _PracticeScreenState extends State<PracticeScreen>
         selectedIndex: resume.selectedIndices[i],
         topic: question.topic,
         explanation: question.explanation,
+        questionId: question.id.isEmpty ? null : question.id,
+        topicId: _topicIdsByQuestionId[question.id],
       ));
     }
     return attempts;
@@ -616,6 +638,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     setState(() {
       _screenState = _ScreenState.setup;
       _unavailableReason = null;
+      _recommendation = null;
       _questions = [];
       _graphsByQuestionId.clear();
       _topicIdsByQuestionId.clear();
@@ -642,23 +665,23 @@ class _PracticeScreenState extends State<PracticeScreen>
         builder: (dialogContext) {
           _exitDialogBuilt = true;
           return AlertDialog(
-          title: Text(l10n.practiceExitSessionTitle),
-          content: Text(_isResumableMode
-              ? l10n.practiceSaveExitBody
-              : l10n.practiceExitSessionBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(_isResumableMode
-                  ? l10n.practiceSaveExit
-                  : l10n.practiceExit),
-            ),
-          ],
-        );
+            title: Text(l10n.practiceExitSessionTitle),
+            content: Text(_isResumableMode
+                ? l10n.practiceSaveExitBody
+                : l10n.practiceExitSessionBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(_isResumableMode
+                    ? l10n.practiceSaveExit
+                    : l10n.practiceExit),
+              ),
+            ],
+          );
         },
       );
     } finally {
@@ -740,6 +763,24 @@ class _PracticeScreenState extends State<PracticeScreen>
     await service.saveCheckpoint(checkpoint);
   }
 
+  /// MI-PRODUCT-23: opens the recommended Topic Drill as a fresh Practice
+  /// route with `go` (never `push` — a pushed shell-branch route duplicates
+  /// its GlobalKey), the same way the Topic Learning Hub launches a drill.
+  /// The new session records its answers through the normal history path,
+  /// so the next summary's recommendation reflects them.
+  void _startRecommendedDrill(AliRecommendation recommendation) {
+    final stage = recommendation.stage;
+    final topicId = recommendation.topicId;
+    final router = GoRouter.maybeOf(context);
+    if (stage == null || topicId == null || router == null) return;
+    router.go('/practice', extra: <String, dynamic>{
+      'topicId': topicId,
+      'stage': stage,
+      'autoStartTopicDrill': true,
+      'hubNavNonce': 'ali-${DateTime.now().microsecondsSinceEpoch}',
+    });
+  }
+
   Future<void> _finishSession() async {
     if (_finishing ||
         _sessionScope !=
@@ -773,7 +814,16 @@ class _PracticeScreenState extends State<PracticeScreen>
       _continueLearningStartedAtUtc = null;
     }
     if (!mounted) return;
-    setState(() => _screenState = _ScreenState.summary);
+    final scope = _sessionScope;
+    setState(() {
+      _recommendation = scope == null
+          ? null
+          : AliLearningRecommendationService.instance.recommendFor(
+              learnerScopeId: scope,
+              currentStage: _selectedStage,
+            );
+      _screenState = _ScreenState.summary;
+    });
   }
 
   String _examSimulatorSubtitle(AppLocalizations l10n, String effectiveStage) {
@@ -898,6 +948,8 @@ class _PracticeScreenState extends State<PracticeScreen>
         correctCount: _correctCount,
         totalCount: _questions.length,
         onClose: _goBack,
+        recommendation: _recommendation,
+        onStartRecommendation: _startRecommendedDrill,
       );
     }
 
@@ -945,6 +997,11 @@ class _PracticeScreenState extends State<PracticeScreen>
                 selectedIndex: _selectedOption!,
                 topic: _questions[_currentIndex].topic,
                 explanation: _questions[_currentIndex].explanation,
+                questionId: _questions[_currentIndex].id.isEmpty
+                    ? null
+                    : _questions[_currentIndex].id,
+                topicId:
+                    _topicIdsByQuestionId[_questions[_currentIndex].id],
               ));
             });
             await _saveOrUpdateContinueLearningCheckpoint();
@@ -1302,6 +1359,8 @@ class _SetupView extends StatelessWidget {
                 letterSpacing: 1.2,
               ),
             ),
+            const SizedBox(height: 8),
+            Text(l10n.availabilitySharedPoolNotice),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -1356,16 +1415,20 @@ class _SetupView extends StatelessWidget {
                               size: 12, color: Color(0xFFFF9500)),
                           const SizedBox(width: 4),
                         ],
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: sel
-                                ? colors.accent
-                                : (available
-                                    ? colors.secondaryText
-                                    : const Color(0xFFFF9500)),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                              maxWidth: MediaQuery.sizeOf(context).width - 96),
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              color: sel
+                                  ? colors.accent
+                                  : (available
+                                      ? colors.secondaryText
+                                      : const Color(0xFFFF9500)),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -2467,15 +2530,33 @@ class _UnavailableView extends StatelessWidget {
   }
 }
 
+/// MI-PRODUCT-23A: which feedback line the practice summary shows. `full`
+/// only when every answer was correct; `low` when fewer than half were
+/// (including none), so a 0% session is never praised; `partial` otherwise.
+enum PracticeSummaryBand { low, partial, full }
+
+@visibleForTesting
+PracticeSummaryBand practiceSummaryBand(int correctCount, int totalCount) {
+  if (totalCount > 0 && correctCount >= totalCount) {
+    return PracticeSummaryBand.full;
+  }
+  if (correctCount * 2 < totalCount) return PracticeSummaryBand.low;
+  return PracticeSummaryBand.partial;
+}
+
 class _SummaryView extends StatelessWidget {
   final int correctCount;
   final int totalCount;
   final VoidCallback onClose;
+  final Future<AliRecommendation>? recommendation;
+  final void Function(AliRecommendation) onStartRecommendation;
 
   const _SummaryView({
     required this.correctCount,
     required this.totalCount,
     required this.onClose,
+    required this.recommendation,
+    required this.onStartRecommendation,
   });
 
   @override
@@ -2523,13 +2604,21 @@ class _SummaryView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                l10n.practiceSummaryAccuracy(percent),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: colors.success,
-                  fontSize: 44,
-                  fontWeight: FontWeight.w800,
+              // MI-PRODUCT-23A: at large text sizes the 44 pt headline broke
+              // mid-word ("accurac/y"). Lay it out on one line and scale it
+              // down only when it would not fit the width.
+              FittedBox(
+                key: const ValueKey('practiceSummaryAccuracyHeadline'),
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.practiceSummaryAccuracy(percent),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: colors.success,
+                    fontSize: 44,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
@@ -2550,7 +2639,15 @@ class _SummaryView extends StatelessWidget {
                   border: Border.all(color: colors.divider),
                 ),
                 child: Text(
-                  l10n.practiceSummaryEncouragement,
+                  switch (practiceSummaryBand(correctCount, totalCount)) {
+                    PracticeSummaryBand.low =>
+                      l10n.practiceSummaryEncouragementLow,
+                    PracticeSummaryBand.partial =>
+                      l10n.practiceSummaryEncouragement,
+                    PracticeSummaryBand.full =>
+                      l10n.practiceSummaryEncouragementFull,
+                  },
+                  key: const ValueKey('practiceSummaryEncouragement'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colors.secondaryText,
@@ -2559,6 +2656,13 @@ class _SummaryView extends StatelessWidget {
                   ),
                 ),
               ),
+              if (recommendation != null) ...[
+                const SizedBox(height: 16),
+                _AliRecommendationCard(
+                  recommendation: recommendation!,
+                  onStart: onStartRecommendation,
+                ),
+              ],
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
@@ -2597,6 +2701,158 @@ class _SummaryView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// MI-PRODUCT-23: the ALI next step on the practice summary. Shows only
+/// what the deterministic rules in `ali_learning_recommendation.dart`
+/// produced; renders nothing while loading or if the evaluation failed,
+/// and offers an action only for a recommendation whose Topic Drill was
+/// confirmed available.
+class _AliRecommendationCard extends StatefulWidget {
+  const _AliRecommendationCard({
+    required this.recommendation,
+    required this.onStart,
+  });
+
+  final Future<AliRecommendation> recommendation;
+  final void Function(AliRecommendation) onStart;
+
+  @override
+  State<_AliRecommendationCard> createState() => _AliRecommendationCardState();
+}
+
+class _AliRecommendationCardState extends State<_AliRecommendationCard> {
+  AliRecommendation? _value;
+  String? _topicTitle;
+  Locale? _locale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_locale == locale) return;
+    _locale = locale;
+    _resolve(locale);
+  }
+
+  Future<void> _resolve(Locale locale) async {
+    try {
+      final value = await widget.recommendation;
+      final topicId = value.topicId;
+      final title = topicId == null
+          ? null
+          : (await TopicCatalogService.instance.byId(topicId, locale)).title;
+      if (!mounted || _locale != locale) return;
+      setState(() {
+        _value = value;
+        _topicTitle = title;
+      });
+    } catch (_) {
+      // Fail closed: no recommendation rather than a guessed one.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final value = _value;
+    if (value == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final topic = _topicTitle ?? '';
+    final evidence = value.evidence;
+
+    final String? heading;
+    final List<String> lines;
+    switch (value.kind) {
+      case AliRecommendationKind.practiseTopic:
+        heading = l10n.aliRecommendationPractiseHeading(topic);
+        lines = [
+          l10n.aliRecommendationPractiseReason(
+              evidence!.correct, evidence.answered, topic),
+          if (evidence.mistakesRepeated) l10n.aliRecommendationRepeatedNote,
+        ];
+      case AliRecommendationKind.tryNewTopic:
+        heading = l10n.aliRecommendationTryHeading(topic);
+        lines = [l10n.aliRecommendationTryReason(topic, value.stage!)];
+      case AliRecommendationKind.needMoreEvidence:
+        heading = null;
+        lines = [l10n.aliRecommendationNeedMoreEvidence];
+      case AliRecommendationKind.onTrack:
+        heading = null;
+        lines = [l10n.aliRecommendationOnTrack];
+    }
+
+    return Container(
+      key: const Key('aliRecommendationCard'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.cardSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.aliRecommendationTitle,
+              style: TextStyle(
+                color: colors.secondaryText,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          if (heading != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              heading,
+              style: TextStyle(
+                color: colors.primaryText,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          for (final line in lines) ...[
+            const SizedBox(height: 6),
+            Text(
+              line,
+              style: TextStyle(
+                color: colors.primaryText,
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
+          ],
+          if (value.hasAction) ...[
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: OutlinedButton(
+                key: const Key('aliRecommendationStart'),
+                onPressed: () => widget.onStart(value),
+                child: Text(
+                  l10n.aliRecommendationStartAction(topic),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Text(
+            l10n.aliRecommendationBasis,
+            style: TextStyle(
+              color: colors.secondaryText,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

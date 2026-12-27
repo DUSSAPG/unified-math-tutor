@@ -100,6 +100,38 @@ if (miProduct01) {
         )
     }
 }
+// MI-DEVICE-12: isolated family-test identity for a supervised child test.
+// Opt-in only (-PmiFamily01=true); never a default. Its own application id,
+// launcher label and app-private storage, so it never replaces or reads
+// production, product01, MI-19, MI-22 or parentlab03. Child-facing, so it is
+// assembleDebug of lib/main.dart with exactly ENV=prod: no 3D developer
+// preview, no curriculum candidate viewer, no Parent Intelligence defines.
+val miFamily01Flag = providers.gradleProperty("miFamily01").orNull
+if (miFamily01Flag != null && miFamily01Flag != "true") {
+    throw GradleException("MI-DEVICE-12: miFamily01 must be omitted or exactly true")
+}
+val miFamily01 = miFamily01Flag == "true"
+val miFamily01AppId = "com.quantumlab.mathtutor.gb.family01"
+if (miFamily01 && (miProduct01 || miParent03)) {
+    throw GradleException("MI-DEVICE-12: isolated identities are mutually exclusive")
+}
+if (miFamily01) {
+    val tasks = gradle.startParameter.taskNames
+    if (tasks.size != 1 || tasks.single().substringAfterLast(':') != "assembleDebug") {
+        throw GradleException("MI-DEVICE-12: family test requires assembleDebug only")
+    }
+    val target = providers.gradleProperty("target").orNull
+    if (target != null &&
+        rootProject.file("..").resolve(target).canonicalFile !=
+        rootProject.file("../lib/main.dart").canonicalFile
+    ) {
+        throw GradleException("MI-DEVICE-12: family test requires the lib/main.dart entrypoint")
+    }
+    if (allDartDefines != listOf("ENV=prod")) {
+        throw GradleException("MI-DEVICE-12: family test requires exactly ENV=prod")
+    }
+}
+
 // MI-PRODUCT-04: unapproved curriculum candidates must never be bundled as
 // assets (no flavours here, so an asset would reach every APK).
 run {
@@ -149,7 +181,7 @@ android {
     defaultConfig {
         // TODO: set per-flavor applicationId before release (see docs/store_readiness/PACKAGE_ID_PLAN.md)
         applicationId =
-            if (miParent03) miParent03AppId else if (miProduct01) "com.quantumlab.mathtutor.gb.product01" else "com.quantumlab.mathtutor.gb"
+            if (miParent03) miParent03AppId else if (miFamily01) miFamily01AppId else if (miProduct01) "com.quantumlab.mathtutor.gb.product01" else "com.quantumlab.mathtutor.gb"
         minSdk = 24     // flutter.minSdkVersion in Flutter 3.41.2
         targetSdk = 36  // flutter.targetSdkVersion in Flutter 3.41.2
         versionCode = flutter.versionCode
@@ -230,6 +262,10 @@ if (miParent03 && android.defaultConfig.applicationId != miParent03AppId) {
     throw GradleException("MI-PARENT-03: independent application ID required")
 }
 
+if (miFamily01 && android.defaultConfig.applicationId != miFamily01AppId) {
+    throw GradleException("MI-DEVICE-12: family test must build $miFamily01AppId")
+}
+
 // MI-INT-02E (D-1): Flutter GPU opt-in for the Flight Path Lab 3D prototype.
 // flutter_scene needs io.flutter.embedding.android.EnableFlutterGPU=true.
 // It is merged ONLY into debug/profile variants built with
@@ -255,6 +291,12 @@ androidComponents {
 
         if (flightPath3dPrototype && variant.buildType in flutterGpuBuildTypes) {
             variant.sources.manifests.addStaticManifestFile(flutterGpuOverlayManifest)
+        }
+        // MI-DEVICE-12: distinct launcher label for the family-test identity.
+        if (miFamily01 && variant.buildType == "debug") {
+            variant.sources.manifests.addStaticManifestFile(
+                "src/miFamily01/AndroidManifest.xml",
+            )
         }
         // MI-PRODUCT-01: distinct launcher label for the isolated identity.
         if (miProduct01 && variant.buildType in flutterGpuBuildTypes) {

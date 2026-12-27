@@ -83,8 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Math Intelligence'), findsOneWidget);
-    expect(
-        find.text('Powered by Adaptive Learning Intelligence'), findsOneWidget);
+    expect(find.text('Local practice and saved progress'), findsOneWidget);
     expect(
       find.text('Develop mathematical thinking.\nUnlock your potential.'),
       findsOneWidget,

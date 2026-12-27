@@ -72,6 +72,7 @@ void main() {
     await SessionHistoryService.instance.add(
       PracticeSessionResult(
         stage: 'KS2',
+        learnerScopeId: 'device-guest',
         completedAt: DateTime(2026, 6, 29),
         questions: const [
           SessionQuestionResult(

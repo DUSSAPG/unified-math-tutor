@@ -65,7 +65,7 @@ void main() {
           findsOneWidget,
           reason: 'Version line missing or stale for $locale',
         );
-        expect(find.text(l10n.onboardingTechBadge), findsWidgets);
+        expect(find.text(l10n.availabilityOnboardingTechBadge), findsWidgets);
         expect(find.text(l10n.profileCopyright), findsOneWidget);
         expect(tester.takeException(), isNull);
 

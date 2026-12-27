@@ -43,6 +43,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    LocalAccountService.instance.notifier.value = const AccountState.guest();
     await _initAllSources();
   });
 
@@ -189,6 +190,7 @@ void main() {
       await SessionHistoryService.instance.add(
         PracticeSessionResult(
           stage: 'KS2',
+          learnerScopeId: 'device-guest',
           completedAt: DateTime(2026, 1, 1),
           questions: const [
             SessionQuestionResult(
@@ -219,6 +221,7 @@ void main() {
       await SessionHistoryService.instance.add(
         PracticeSessionResult(
           stage: 'KS2',
+          learnerScopeId: 'device-guest',
           completedAt: DateTime(2026, 1, 1),
           questions: const [
             SessionQuestionResult(
@@ -391,6 +394,67 @@ void main() {
     });
   });
 
+  test(
+      'profile switch clears completed totals synchronously and reloads only the owner',
+      () async {
+    await OnboardingProfileService.instance.setUserType('parent');
+    final a = await LearnerProfilesService.instance.addLearner('A');
+    final b = await LearnerProfilesService.instance.addLearner('B');
+    await SessionHistoryService.instance.add(PracticeSessionResult(
+      stage: 'KS3',
+      learnerScopeId: 'learner:$a',
+      completedAt: DateTime.utc(2026),
+      questions: const [
+        SessionQuestionResult(
+            question: 'A only',
+            options: ['0', '1'],
+            correctIndex: 0,
+            selectedIndex: 0),
+      ],
+    ));
+    await SessionHistoryService.instance.add(PracticeSessionResult(
+      stage: 'KS3',
+      learnerScopeId: 'learner:$b',
+      completedAt: DateTime.utc(2026),
+      questions: const [],
+    ));
+    await CanonicalLearnerStateService.instance.init();
+    expect(
+        CanonicalLearnerStateService
+            .instance.snapshot.value.answeredQuestionCount,
+        1);
+    final changing = LearnerProfilesService.instance.setActiveLearner(b);
+    expect(
+        CanonicalLearnerStateService
+            .instance.snapshot.value.answeredQuestionCount,
+        isNull);
+    await changing;
+    await CanonicalLearnerStateService.instance.refreshEvidence();
+    expect(
+        CanonicalLearnerStateService
+            .instance.snapshot.value.completedSessionCount,
+        1);
+    expect(
+        CanonicalLearnerStateService
+            .instance.snapshot.value.answeredQuestionCount,
+        0);
+  });
+
+  test('new owned completion automatically refreshes Home totals', () async {
+    await CanonicalLearnerStateService.instance.init();
+    await SessionHistoryService.instance.add(PracticeSessionResult(
+      stage: 'KS3',
+      learnerScopeId: 'device-guest',
+      completedAt: DateTime.utc(2026),
+      questions: const [],
+    ));
+    await Future<void>.delayed(Duration.zero);
+    expect(
+        CanonicalLearnerStateService
+            .instance.snapshot.value.completedSessionCount,
+        1);
+  });
+
   group('sign-out / reset wiring', () {
     test(
         'SignOutService.signOut() refreshes session evidence when the '
@@ -399,6 +463,7 @@ void main() {
       await SessionHistoryService.instance.add(
         PracticeSessionResult(
           stage: 'KS2',
+          learnerScopeId: 'device-guest',
           completedAt: DateTime(2026, 1, 1),
           questions: const [
             SessionQuestionResult(
@@ -445,6 +510,7 @@ void main() {
       await SessionHistoryService.instance.add(
         PracticeSessionResult(
           stage: 'KS2',
+          learnerScopeId: 'device-guest',
           completedAt: DateTime(2026, 1, 1),
           questions: const [
             SessionQuestionResult(

@@ -268,7 +268,7 @@ class _ProfileContentState extends State<_ProfileContent> {
                 ],
                 const SizedBox(height: 6),
                 Text(
-                  l10n.onboardingTechBadge,
+                  l10n.availabilityOnboardingTechBadge,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: colors.tertiaryText, fontSize: 11),
                 ),

@@ -61,10 +61,17 @@ Future<ContinueLearningCheckpoint?> _parentUnfinished(String learner) async {
 }
 
 /// Completed practice results attributable to [learner] (MI-14 records only).
-Future<List<PracticeSessionResult>> _scopedHistory(String learner) async =>
-    (await SessionHistoryService.instance.load())
-        .where((s) => s.learnerScopeId == _scope(learner))
-        .toList();
+Future<List<PracticeSessionResult>> _scopedHistory(String learner) async {
+  // Parent synthetic projection is explicitly learner-addressed. The normal
+  // history API deliberately exposes only the currently selected learner.
+  final prefs = await SharedPreferences.getInstance();
+  return (jsonDecode(prefs.getString('practice_session_history') ?? '[]')
+          as List)
+      .whereType<Map<String, dynamic>>()
+      .where((s) => s['learnerScopeId'] == _scope(learner))
+      .map(PracticeSessionResult.fromJson)
+      .toList();
+}
 
 Future<void> _init() async {
   await OnboardingProfileService.instance.init();
@@ -237,8 +244,8 @@ void main() {
     expect(doneA, hasLength(1));
     expect(doneA.single.sessionId, 'mi15.a.session');
     expect(doneA.single.stage, 'KS3');
-    expect(doneA.single.questions.map((q) => q.selectedIndex),
-        [0, q2Correct, 0]);
+    expect(
+        doneA.single.questions.map((q) => q.selectedIndex), [0, q2Correct, 0]);
     final incorrect = doneA.single.questions
         .where((q) => q.selectedIndex != q.correctIndex)
         .length;
@@ -254,7 +261,8 @@ void main() {
     expect(find.text(_l10n.homeContinueNoSession), findsOneWidget);
 
     // 10. Switch to B: isolated, and B's own session never touches A.
-    await t.runAsync(() => LearnerProfilesService.instance.setActiveLearner(_b));
+    await t
+        .runAsync(() => LearnerProfilesService.instance.setActiveLearner(_b));
     await _settle(t);
     expect(find.byKey(const ValueKey('homeResumeAction')), findsNothing);
     expect(await _io(t, () => _parentUnfinished(_b)), isNull);
@@ -265,13 +273,14 @@ void main() {
     expect(pausedB.currentStep, 1);
     expect(await _io(t, () => _parentUnfinished(_a)), isNull);
     expect(await _io(t, () => _scopedHistory(_a)), hasLength(1));
-    await t.runAsync(() => LearnerProfilesService.instance.setActiveLearner(_a));
+    await t
+        .runAsync(() => LearnerProfilesService.instance.setActiveLearner(_a));
     await _settle(t);
     expect(_service.currentCheckpoint, isNull,
         reason: "A's completed session stays completed; B's is not shown");
   });
 
-  test('legacy history and checkpoints remain readable by the parent contract',
+  test('legacy history is preserved but withheld; checkpoints remain readable',
       () async {
     final prefs = await SharedPreferences.getInstance();
     // A pre-MI-14 history record: no sessionId or learnerScopeId.
@@ -285,9 +294,9 @@ void main() {
           }
         ]));
     final history = await SessionHistoryService.instance.load();
-    expect(history, hasLength(1));
-    expect(history.single.sessionId, isNull);
-    expect(history.single.learnerScopeId, isNull);
+    expect(history, isEmpty);
+    expect(
+        jsonDecode(prefs.getString('practice_session_history')!), hasLength(1));
     expect(await _scopedHistory(_a), isEmpty,
         reason: 'legacy records are never attributed to a learner');
     // A pre-MI-14 checkpoint payload: no answerChecked flag.
@@ -304,9 +313,7 @@ void main() {
         isFalse);
   });
 
-  test(
-      'characterisation (pre-existing): ParentReportService input is '
-      'device-wide, not learner-scoped', () async {
+  test('ParentReportService input is limited to the active learner', () async {
     for (final (learner, id) in [(_a, 'x.a'), (_b, 'x.b')]) {
       await SessionHistoryService.instance.add(PracticeSessionResult(
         stage: 'KS3',
@@ -318,7 +325,7 @@ void main() {
     }
     // Both learners' results are in the single history list that the
     // Family/Parent screens load; only the MI-14 fields allow scoping.
-    expect(await SessionHistoryService.instance.load(), hasLength(2));
+    expect(await SessionHistoryService.instance.load(), hasLength(1));
     expect(await _scopedHistory(_a), hasLength(1));
     expect(await _scopedHistory(_b), hasLength(1));
   });

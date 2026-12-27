@@ -22,25 +22,26 @@ void main() {
     });
 
     test(
-        'KS4 Quick Start excludes the 3 malformed rows and the 538 audited '
-        'inexact rows — never returns quarantined/invalid content', () async {
+        'KS4 Quick Start excludes the 3 malformed rows, the 538 audited '
+        'inexact rows and the 36 MI-CURR-20B integrity holds — never '
+        'returns quarantined/invalid content', () async {
       final outcome = await PracticeAvailabilityResolver.resolveQuickStart(
         'KS4',
       );
       expect(outcome, isA<PracticeLoadReady>());
-      // 18,462 physical rows minus 3 insufficient-options rows and 538
-      // known-inexact Percentage rows.
-      expect((outcome as PracticeLoadReady).records, hasLength(17921));
+      // 18,462 physical rows minus 3 insufficient-options rows, 538
+      // known-inexact Percentage rows and 36 MI-CURR-20B integrity holds.
+      expect((outcome as PracticeLoadReady).records, hasLength(17885));
     });
 
     test(
-        'KS5 Quick Start returns all 8,987 English questions, matching '
-        'the audited Quick Start reachability figure', () async {
+        'KS5 Quick Start returns the 8,987 English questions minus the 32 '
+        'MI-CURR-20B integrity holds (8,955)', () async {
       final outcome = await PracticeAvailabilityResolver.resolveQuickStart(
         'KS5',
       );
       expect(outcome, isA<PracticeLoadReady>());
-      expect((outcome as PracticeLoadReady).records, hasLength(8987));
+      expect((outcome as PracticeLoadReady).records, hasLength(8955));
     });
   });
 
@@ -167,7 +168,7 @@ void main() {
       'calculus',
     ) as PracticeLoadReady;
 
-    expect(quickStart.records, hasLength(8987));
+    expect(quickStart.records, hasLength(8955)); // 32 MI-CURR-20B holds
     expect(topicDrillCalculus.records, hasLength(6854));
     expect(
         topicDrillCalculus.records.length, lessThan(quickStart.records.length));

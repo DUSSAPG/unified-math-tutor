@@ -1,3 +1,4 @@
+import '../../widgets/shared/session_history_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +13,15 @@ import '../../widgets/shared/route_link_card.dart';
 /// summarises for the PDF report, shown here as a quick in-app view.
 class WhatYourChildIsLearningScreen extends StatelessWidget {
   const WhatYourChildIsLearningScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => SessionHistoryScope(
+        builder: (_) => const _WhatYourChildIsLearningScreenContent(),
+      );
+}
+
+class _WhatYourChildIsLearningScreenContent extends StatelessWidget {
+  const _WhatYourChildIsLearningScreenContent();
 
   Future<List<String>> _recentTopics() async {
     final sessions = await SessionHistoryService.instance.load();

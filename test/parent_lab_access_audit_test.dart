@@ -7,8 +7,7 @@ import 'package:unified_math_tutor/dev/parent_intelligence/parent_progress.dart'
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test(
-      'audit: legacy history has no owner filter; scoped parent source excludes it',
+  test('legacy history stays stored but is withheld from both profile views',
       () async {
     SharedPreferences.setMockInitialValues({});
     await OnboardingProfileService.instance.init();
@@ -29,8 +28,10 @@ void main() {
     final b = await LearnerProfilesService.instance.addLearner('Synthetic B');
     await LearnerProfilesService.instance.setActiveLearner(b);
     final legacy = await SessionHistoryService.instance.load();
-    expect(legacy.single.questions.single.question, 'Synthetic A only');
-    expect(legacy.single.toJson().containsKey('learnerId'), isFalse);
+    expect(legacy, isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('practice_session_history'),
+        contains('Synthetic A only'));
     final scoped = await LocalParentProgressSource().load(b);
     expect(scoped.answered, 0);
     expect(scoped.completedSessions, 0);

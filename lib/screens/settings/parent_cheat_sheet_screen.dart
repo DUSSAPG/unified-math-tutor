@@ -1,3 +1,4 @@
+import '../../widgets/shared/session_history_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:unified_math_tutor/l10n/app_localizations.dart';
 
@@ -8,14 +9,25 @@ import '../../services/session_history_service.dart';
 import '../../shared/math_notation_formatter.dart';
 import '../../shared/theme/app_theme.dart';
 
-class ParentCheatSheetScreen extends StatefulWidget {
+class ParentCheatSheetScreen extends StatelessWidget {
   const ParentCheatSheetScreen({super.key});
 
   @override
-  State<ParentCheatSheetScreen> createState() => _ParentCheatSheetScreenState();
+  Widget build(BuildContext context) => SessionHistoryScope(
+        builder: (_) => const _ParentCheatSheetScreenContent(),
+      );
 }
 
-class _ParentCheatSheetScreenState extends State<ParentCheatSheetScreen> {
+class _ParentCheatSheetScreenContent extends StatefulWidget {
+  const _ParentCheatSheetScreenContent();
+
+  @override
+  State<_ParentCheatSheetScreenContent> createState() =>
+      __ParentCheatSheetScreenContentState();
+}
+
+class __ParentCheatSheetScreenContentState
+    extends State<_ParentCheatSheetScreenContent> {
   bool _printMode = false;
   static const _reports = ParentReportService();
 

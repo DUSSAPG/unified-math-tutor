@@ -2112,11 +2112,84 @@ abstract class AppLocalizations {
   /// **'Great work! Keep practising to improve your score.'**
   String get practiceSummaryEncouragement;
 
+  /// Practice summary feedback when fewer than half of the answers were correct, including none. Calm and encouraging; must not praise the score.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite this time. Every question you try helps, so have another go.'**
+  String get practiceSummaryEncouragementLow;
+
+  /// Practice summary feedback when every answer was correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Great work! You got every question right.'**
+  String get practiceSummaryEncouragementFull;
+
   /// No description provided for @practiceSummaryClose.
   ///
   /// In en, this message translates to:
   /// **'Back to Practice'**
   String get practiceSummaryClose;
+
+  /// MI-PRODUCT-23: header of the deterministic next-step card on the practice summary. Not an AI chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested next step'**
+  String get aliRecommendationTitle;
+
+  /// No description provided for @aliRecommendationPractiseHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise {topic}'**
+  String aliRecommendationPractiseHeading(String topic);
+
+  /// No description provided for @aliRecommendationPractiseReason.
+  ///
+  /// In en, this message translates to:
+  /// **'You answered {correct} of your last {answered} {topic} questions correctly.'**
+  String aliRecommendationPractiseReason(
+      int correct, int answered, String topic);
+
+  /// No description provided for @aliRecommendationRepeatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these mistakes happened in more than one session.'**
+  String get aliRecommendationRepeatedNote;
+
+  /// No description provided for @aliRecommendationTryHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Try {topic} next'**
+  String aliRecommendationTryHeading(String topic);
+
+  /// No description provided for @aliRecommendationTryReason.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not practised {topic} at {stage} yet, and practice questions are ready for it.'**
+  String aliRecommendationTryReason(String topic, String stage);
+
+  /// No description provided for @aliRecommendationStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {topic} practice'**
+  String aliRecommendationStartAction(String topic);
+
+  /// No description provided for @aliRecommendationNeedMoreEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer a few more questions on a topic and we will suggest what to practise next.'**
+  String get aliRecommendationNeedMoreEvidence;
+
+  /// No description provided for @aliRecommendationOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent answers are on track. Keep practising to build up more evidence.'**
+  String get aliRecommendationOnTrack;
+
+  /// No description provided for @aliRecommendationBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on your recent practice answers in this app.'**
+  String get aliRecommendationBasis;
 
   /// No description provided for @helpFeatureRequestButton.
   ///
@@ -10980,6 +11053,12 @@ abstract class AppLocalizations {
   /// **'This saved session cannot be resumed. No new session was started.'**
   String get homeResumeUnavailable;
 
+  /// MI-CURR-20B: Home Continue Learning message when the saved practice session includes a question held for integrity review; the session is kept, not deleted or replaced. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved session includes a question that is being reviewed, so it can\'t be resumed right now. Your saved answers are kept and no new session was started.'**
+  String get homeResumeOnHold;
+
   /// No description provided for @practiceSaveExit.
   ///
   /// In en, this message translates to:
@@ -10991,6 +11070,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your checked answers will be saved. You can resume this practice session from Home.'**
   String get practiceSaveExitBody;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor availability'**
+  String get availabilityNavTutor;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice, interactive maths labs and saved-session resume are available. AI Tutor and Oxford Track are not yet available.'**
+  String get availabilityHomeWhatsNewBody;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Local practice and saved progress'**
+  String get availabilityOnboardingTechBadge;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet available'**
+  String get availabilityHomePremiumRequired;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxford Track is not yet available. No subscription unlocks it.'**
+  String get availabilityHomeOxfordTrackSubtitle;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet available. No subscription unlocks this track.'**
+  String get availabilityTopicsTrackOxfordSub;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'A separate Foundation tier is not yet available. Practice offers a shared KS4 question pool.'**
+  String get availabilityTopicsTrackGcseFoundationSub;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'A separate Higher tier is not yet available. Practice offers the same shared KS4 question pool.'**
+  String get availabilityTopicsTrackGcseHigherSub;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet available'**
+  String get availabilityTopicsPremiumComingSoon;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT YET AVAILABLE'**
+  String get availabilityTopicsPremiumLabel;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'KS2-KS5 practice is available. GCSE tier-specific packs, Oxford Track and AI Tutor are not yet available.'**
+  String get availabilityExamPacksCtaSubtitle;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an available stage practice pool. Separate GCSE tiers, Oxford Track and Tutor Credits are not yet available.'**
+  String get availabilityExamPacksIntro;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared KS4 practice pool; not separated or calibrated by GCSE tier.'**
+  String get availabilityExamPackGcseSubtitle;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet available. Credits cannot unlock an AI Tutor.'**
+  String get availabilityExamPackTutorCreditsSubtitle;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet available'**
+  String get availabilityExamPackTopUp;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get availabilityExamPackIncluded;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor Credits are not yet available.'**
+  String get availabilityTutorCreditComingSoon;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription currently unlocks AI Tutor, Oxford Track or separate GCSE tiers. Existing stage practice remains available.'**
+  String get availabilityUpgradeBody;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature availability'**
+  String get availabilityUpgradeTitle;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Tutor is not yet available.'**
+  String get availabilityExploreTutorConversationsBody;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Tutor - not yet available'**
+  String get availabilityTutorTitle;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'An AI mathematics tutor is not available in this app. The previous conversation screen used preset text, not verified answers. No tips or credits are consumed here. Use Practice, worked material where available, or ask your teacher for help.'**
+  String get availabilityTutorBody;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Foundation option - shared KS4 pool'**
+  String get availabilityGcseFoundationOption;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher option - same shared KS4 pool'**
+  String get availabilityGcseHigherOption;
+
+  /// MI-PRODUCT-22 truthful availability source copy. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Both options use the same KS4 questions. They are not separate tier papers or exam-board-calibrated assessments.'**
+  String get availabilitySharedPoolNotice;
+
+  /// MI-DEVICE-12 truthful replacement for the Explore practice card body; no adaptive or personalisation claim. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice sessions for your chosen key stage and topics, with a suggested next step based on your recent answers.'**
+  String get availabilityExplorePracticeBody;
+
+  /// MI-DEVICE-12 truthful onboarding supporting line; no personalisation or measurement claim. Two short lines. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise at your level.\nSee your progress.'**
+  String get availabilityOnboardingSupportingStatement;
+
+  /// MI-DEVICE-12 truthful replacement for the Help learning-analytics bullet formerly claiming topic mastery. Other locales use English fallback pending linguistic review; no approval implied.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic practice history'**
+  String get availabilityHelpTopicPracticeBullet;
 }
 
 class _AppLocalizationsDelegate

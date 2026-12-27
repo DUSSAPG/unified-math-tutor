@@ -22,6 +22,12 @@ enum QuarantineReason {
   /// mathematically inexact (see `ks4InexactPercentageQuestionIds`). It stays
   /// in the pack file for audit but is never served to a learner.
   knownInexactAnswer,
+
+  /// MI-CURR-20B: the exact (asset path, question id) is held for integrity
+  /// review by the MI-CURR-20A hold manifest (see
+  /// `QuestionIntegrityHolds`). The row and its answer key stay in the pack
+  /// unchanged; it is simply not served while the review is pending.
+  integrityHold,
 }
 
 /// One quarantined row, kept for audit/diagnostics — never shown to a

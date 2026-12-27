@@ -54,8 +54,8 @@ class ExamPacksScreen extends StatelessWidget {
       SnackBar(
         content: Text(
           pack.badge == _Badge.topup
-              ? l10n.tutorCreditComingSoon
-              : l10n.upgradeBody,
+              ? l10n.availabilityTutorCreditComingSoon
+              : l10n.availabilityUpgradeBody,
         ),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -82,7 +82,7 @@ class ExamPacksScreen extends StatelessWidget {
       ),
       _Pack(
         title: l10n.examPackKs4Title,
-        subtitle: l10n.examPackGcseSubtitle,
+        subtitle: l10n.availabilityExamPackGcseSubtitle,
         badge: _Badge.included,
         curriculumKey: 'ks4',
       ),
@@ -94,22 +94,22 @@ class ExamPacksScreen extends StatelessWidget {
       ),
       _Pack(
         title: l10n.topicsTrackGcseFoundation,
-        subtitle: l10n.topicsTrackGcseFoundationSub,
+        subtitle: l10n.availabilityTopicsTrackGcseFoundationSub,
         badge: _Badge.premium,
       ),
       _Pack(
         title: l10n.topicsTrackGcseHigher,
-        subtitle: l10n.topicsTrackGcseHigherSub,
+        subtitle: l10n.availabilityTopicsTrackGcseHigherSub,
         badge: _Badge.premium,
       ),
       _Pack(
         title: l10n.topicsTrackOxford,
-        subtitle: l10n.topicsTrackOxfordSub,
+        subtitle: l10n.availabilityTopicsTrackOxfordSub,
         badge: _Badge.premium,
       ),
       _Pack(
         title: l10n.examPackTutorCreditsTitle,
-        subtitle: l10n.examPackTutorCreditsSubtitle,
+        subtitle: l10n.availabilityExamPackTutorCreditsSubtitle,
         badge: _Badge.topup,
       ),
     ];
@@ -134,7 +134,7 @@ class ExamPacksScreen extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                l10n.examPacksIntro,
+                l10n.availabilityExamPacksIntro,
                 style: TextStyle(
                     color: context.appColors.secondaryText, fontSize: 14),
               ),
@@ -162,9 +162,9 @@ class _PackCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final (badgeLabel, badgeColor) = switch (pack.badge) {
-      _Badge.included => (l10n.examPackIncluded, colors.success),
-      _Badge.premium => (l10n.topicsPremiumLabel, colors.warning),
-      _Badge.topup => (l10n.examPackTopUp, colors.accent),
+      _Badge.included => (l10n.availabilityExamPackIncluded, colors.success),
+      _Badge.premium => (l10n.availabilityTopicsPremiumLabel, colors.warning),
+      _Badge.topup => (l10n.availabilityExamPackTopUp, colors.accent),
     };
     final badgeBackground = badgeColor.withValues(alpha: 0.12);
 

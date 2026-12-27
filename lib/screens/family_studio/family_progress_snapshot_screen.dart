@@ -1,3 +1,4 @@
+import '../../widgets/shared/session_history_scope.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/safe_navigation.dart';
@@ -32,6 +33,15 @@ class _Snapshot {
 /// revisit" names topics, not the learner.
 class FamilyProgressSnapshotScreen extends StatelessWidget {
   const FamilyProgressSnapshotScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => SessionHistoryScope(
+        builder: (_) => const _FamilyProgressSnapshotScreenContent(),
+      );
+}
+
+class _FamilyProgressSnapshotScreenContent extends StatelessWidget {
+  const _FamilyProgressSnapshotScreenContent();
 
   Future<_Snapshot> _load() async {
     final sessions = await SessionHistoryService.instance.load();

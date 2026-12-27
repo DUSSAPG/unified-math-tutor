@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../core/integrity_holds/question_integrity_holds.dart';
 import '../core/ks4_inexact_percentage_question_ids.dart';
 import '../core/question_id_rule.dart';
 import '../models/pack_quarantine_diagnostic.dart';
@@ -69,10 +70,41 @@ class JsonlPackLoader {
     }
 
     if (!_quarantinedStages.contains(pack.id.toLowerCase())) {
-      _quarantineByPath[pack.path] = const [];
-      return parsed;
+      return _excludeIntegrityHoldsOnly(pack.path, parsed);
     }
     return _quarantine(pack.path, parsed);
+  }
+
+  /// MI-CURR-20B: non-practice registry entries (e.g. the unscored Tutor
+  /// corpus) keep their own shapes, but an exact integrity-hold selector
+  /// for that asset still excludes its row. Assets with no holds are
+  /// returned unchanged.
+  List<Map<String, dynamic>> _excludeIntegrityHoldsOnly(
+    String path,
+    List<Map<String, dynamic>> rows,
+  ) {
+    if (QuestionIntegrityHolds.heldIdsForAsset(path).isEmpty) {
+      _quarantineByPath[path] = const [];
+      return rows;
+    }
+    final kept = <Map<String, dynamic>>[];
+    final diagnostics = <PackQuarantineDiagnostic>[];
+    for (var i = 0; i < rows.length; i++) {
+      final rawId = rows[i]['id'];
+      final id = rawId is String ? rawId : null;
+      if (QuestionIntegrityHolds.isHeldInAsset(path, id)) {
+        diagnostics.add(PackQuarantineDiagnostic(
+          path: path,
+          lineNumber: i + 1,
+          reason: QuarantineReason.integrityHold,
+          rawId: id,
+        ));
+        continue;
+      }
+      kept.add(rows[i]);
+    }
+    _quarantineByPath[path] = diagnostics;
+    return kept;
   }
 
   /// Excludes rows that fail id/uniqueness/answer-shape validation —
@@ -97,6 +129,17 @@ class JsonlPackLoader {
           path: path,
           lineNumber: lineNumber,
           reason: QuarantineReason.missingOrInvalidId,
+          rawId: idString,
+        ));
+        continue;
+      }
+      // Checked before the duplicate-id rule so every occurrence of a held
+      // id in this asset is excluded, never just the first.
+      if (QuestionIntegrityHolds.isHeldInAsset(path, idString)) {
+        diagnostics.add(PackQuarantineDiagnostic(
+          path: path,
+          lineNumber: lineNumber,
+          reason: QuarantineReason.integrityHold,
           rawId: idString,
         ));
         continue;

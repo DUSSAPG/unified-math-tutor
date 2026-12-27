@@ -225,7 +225,7 @@ void main() {
       await tester.pump();
       _expectOnlySelected(tester, const [foundation, higher], foundation);
       expect(_data(tester, find.byKey(foundation)).label,
-          l10n.topicsTrackGcseFoundation);
+          l10n.availabilityGcseFoundationOption);
       handle.dispose();
     });
   });

@@ -9,7 +9,7 @@ import '../../widgets/shared/fade_in.dart';
 
 // ─── Filter ───────────────────────────────────────────────────────────────────
 
-enum _Filter { all, practice, recommended, oxfordTrack, gcse, more }
+enum _Filter { all, practice, oxfordTrack, gcse, more }
 
 // ─── Topic model ─────────────────────────────────────────────────────────────
 
@@ -18,13 +18,10 @@ class _Topic {
   final IconData icon;
   final Color iconColor;
   final Color iconBg;
-  final double progress;
   final bool inPractice;
-  final bool inRecommended;
   final bool inOxfordTrack;
   final bool inGcse;
   final bool premium;
-  final String? nextUp;
   final String? textIcon;
 
   const _Topic({
@@ -32,20 +29,16 @@ class _Topic {
     required this.icon,
     required this.iconColor,
     required this.iconBg,
-    this.progress = 0.0,
     this.inPractice = false,
-    this.inRecommended = false,
     this.inOxfordTrack = false,
     this.inGcse = false,
     this.premium = false,
-    this.nextUp,
     this.textIcon,
   });
 
   bool matches(_Filter filter) => switch (filter) {
         _Filter.all || _Filter.more => true,
         _Filter.practice => inPractice,
-        _Filter.recommended => inRecommended,
         _Filter.oxfordTrack => inOxfordTrack,
         _Filter.gcse => inGcse,
       };
@@ -76,25 +69,20 @@ class _TopicsContentState extends State<_TopicsContent> {
       icon: Icons.grid_3x3,
       iconColor: Color(0xFF5B8EFF),
       iconBg: Color(0xFF0D1F40),
-      progress: 0.6,
       inPractice: true,
-      inRecommended: true,
     ),
     _Topic(
       id: 'fractions',
       icon: Icons.pie_chart,
       iconColor: Color(0xFF00BCD4),
       iconBg: Color(0xFF003040),
-      progress: 0.45,
       inPractice: true,
-      inRecommended: true,
     ),
     _Topic(
       id: 'decimals',
       icon: Icons.format_list_numbered,
       iconColor: Color(0xFF34C759),
       iconBg: Color(0xFF0A2015),
-      progress: 0.3,
       inPractice: true,
     ),
     _Topic(
@@ -102,7 +90,6 @@ class _TopicsContentState extends State<_TopicsContent> {
       icon: Icons.percent,
       iconColor: Color(0xFFFF9500),
       iconBg: Color(0xFF2A1A00),
-      progress: 0.2,
       inPractice: true,
     ),
     _Topic(
@@ -110,7 +97,6 @@ class _TopicsContentState extends State<_TopicsContent> {
       icon: Icons.balance,
       iconColor: Color(0xFFFF6B35),
       iconBg: Color(0xFF2A1008),
-      progress: 0.1,
       inPractice: true,
     ),
     _Topic(
@@ -118,12 +104,9 @@ class _TopicsContentState extends State<_TopicsContent> {
       icon: Icons.functions,
       iconColor: Color(0xFF7B3FFF),
       iconBg: Color(0xFF130A30),
-      progress: 0.5,
       inPractice: true,
-      inRecommended: true,
       inOxfordTrack: true,
       inGcse: true,
-      nextUp: 'Equations',
       textIcon: 'Σ',
     ),
     _Topic(
@@ -131,7 +114,6 @@ class _TopicsContentState extends State<_TopicsContent> {
       icon: Icons.explore,
       iconColor: Color(0xFFFF6B35),
       iconBg: Color(0xFF2A1008),
-      progress: 0.05,
       inPractice: true,
       inGcse: true,
     ),
@@ -351,21 +333,16 @@ class _FilterRowState extends State<_FilterRow> {
     super.dispose();
   }
 
-  // "All", "Practice" and "Recommended" always stay on-screen; curriculum
+  // "All" and "Practice" stay on-screen; curriculum
   // filters (and any future ones added here) live behind "More" so the
   // primary row never crowds out on narrow phones.
-  static const _primaryFilters = [
-    _Filter.all,
-    _Filter.practice,
-    _Filter.recommended
-  ];
+  static const _primaryFilters = [_Filter.all, _Filter.practice];
   static const _secondaryFilters = [_Filter.oxfordTrack, _Filter.gcse];
 
   static String _labelFor(AppLocalizations l10n, _Filter filter) =>
       switch (filter) {
         _Filter.all => l10n.topicsFilterAll,
         _Filter.practice => l10n.topicsFilterPractice,
-        _Filter.recommended => l10n.topicsFilterRecommended,
         _Filter.oxfordTrack => l10n.topicsFilterOxfordTrack,
         _Filter.gcse => l10n.topicsFilterGcse,
         _Filter.more => l10n.topicsFilterMore,
@@ -593,21 +570,21 @@ class _TrackPanel extends StatelessWidget {
           const SizedBox(height: 8),
           _TrackCard(
             title: l10n.topicsTrackGcseFoundation,
-            subtitle: l10n.topicsTrackGcseFoundationSub,
+            subtitle: l10n.availabilityTopicsTrackGcseFoundationSub,
             premium: true,
             onTap: () => onPremiumTap(l10n.topicsTrackGcseFoundation),
           ),
           const SizedBox(height: 8),
           _TrackCard(
             title: l10n.topicsTrackGcseHigher,
-            subtitle: l10n.topicsTrackGcseHigherSub,
+            subtitle: l10n.availabilityTopicsTrackGcseHigherSub,
             premium: true,
             onTap: () => onPremiumTap(l10n.topicsTrackGcseHigher),
           ),
           const SizedBox(height: 8),
           _TrackCard(
             title: l10n.topicsTrackOxford,
-            subtitle: l10n.topicsTrackOxfordSub,
+            subtitle: l10n.availabilityTopicsTrackOxfordSub,
             premium: true,
             onTap: () => onPremiumTap(l10n.topicsTrackOxford),
           ),
@@ -683,7 +660,7 @@ class _TrackCard extends StatelessWidget {
                     border: Border.all(color: const Color(0xFFFF9500)),
                   ),
                   child: Text(
-                    AppLocalizations.of(context).topicsPremiumLabel,
+                    AppLocalizations.of(context).availabilityTopicsPremiumLabel,
                     style: const TextStyle(
                       color: Color(0xFFFF9500),
                       fontSize: 10,
@@ -794,31 +771,6 @@ class _TopicCard extends StatelessWidget {
                           style: TextStyle(
                               color: colors.secondaryText, fontSize: 13),
                         ),
-                        if (topic.nextUp != null) ...[
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.play_circle_outline,
-                                size: 12,
-                                color: colors.accent,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  AppLocalizations.of(context)
-                                      .nextUp(topic.nextUp!),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: colors.accent,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -829,19 +781,6 @@ class _TopicCard extends StatelessWidget {
                     Icon(Icons.chevron_right, color: colors.tertiaryText),
                 ],
               ),
-              // Progress bar (only when progress > 0)
-              if (topic.progress > 0) ...[
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                    value: topic.progress,
-                    minHeight: 3,
-                    backgroundColor: colors.divider,
-                    valueColor: AlwaysStoppedAnimation<Color>(topic.iconColor),
-                  ),
-                ),
-              ],
               // Premium badge
               if (topic.premium) ...[
                 const SizedBox(height: 8),
@@ -856,7 +795,8 @@ class _TopicCard extends StatelessWidget {
                         border: Border.all(color: const Color(0xFFFF9500)),
                       ),
                       child: Text(
-                        AppLocalizations.of(context).topicsPremiumLabel,
+                        AppLocalizations.of(context)
+                            .availabilityTopicsPremiumLabel,
                         style: const TextStyle(
                           color: Color(0xFFFF9500),
                           fontSize: 10,
@@ -958,7 +898,7 @@ class _ExamPacksCta extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n.examPacksCtaSubtitle,
+                      l10n.availabilityExamPacksCtaSubtitle,
                       style: TextStyle(
                         color: colors.secondaryText,
                         fontSize: 13,

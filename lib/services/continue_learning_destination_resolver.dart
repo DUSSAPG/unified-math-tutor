@@ -1,5 +1,6 @@
 import 'package:flutter_shared_models/question_item.dart';
 
+import '../core/integrity_holds/question_integrity_holds.dart';
 import '../models/continue_learning_checkpoint.dart';
 import '../models/graph_question.dart';
 import '../models/practice_session_restoration_payload.dart';
@@ -165,5 +166,23 @@ class ContinueLearningDestinationResolver {
       // Pack failed to load/parse — unavailable, not a crash.
       return null;
     }
+  }
+
+  /// MI-CURR-20B: whether this practice-session checkpoint's saved question
+  /// list includes a question now held for integrity review. Such a session
+  /// cannot be resolved (the held row is no longer served), but it is not
+  /// stale: the caller keeps it — no deletion, no replacement question, no
+  /// cleared answers, no new session. Reads only the checkpoint itself;
+  /// held ids are the same in every locale variant of a stage pack.
+  static bool referencesIntegrityHold(ContinueLearningCheckpoint checkpoint) {
+    if (checkpoint.activityType !=
+        ContinueLearningActivityType.practiceSession) {
+      return false;
+    }
+    final payload = PracticeSessionRestorationPayload.tryDecode(
+        checkpoint.restorationPayload);
+    if (payload == null) return false;
+    return payload.questionIds.any((id) =>
+        QuestionIntegrityHolds.isHeldQuestion(checkpoint.curriculumLevel, id));
   }
 }
